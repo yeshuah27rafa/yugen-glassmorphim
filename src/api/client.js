@@ -45,4 +45,36 @@ async function apiRequest(path, method, body, csrf) {
   return data;
 }
 
-// Rutas de administraci√≥n y p√∫blicas: usan e∂ªßq´^
+// Rutas de administraci√≥n y p√∫blicas: usan el token de administraci√≥n en escrituras.
+export function apiGet(path) {
+  return apiRequest(path, "GET", undefined, adminCsrf);
+}
+
+export function apiPost(path, body) {
+  return apiRequest(path, "POST", body, adminCsrf);
+}
+
+export function apiPut(path, body) {
+  return apiRequest(path, "PUT", body, adminCsrf);
+}
+
+export function apiDelete(path) {
+  return apiRequest(path, "DELETE", undefined, adminCsrf);
+}
+
+// Rutas de cliente: usan el token de cliente.
+export function clienteGet(path) {
+  return apiRequest(path, "GET", undefined, customerCsrf);
+}
+
+export function clientePut(path, body) {
+  return apiRequest(path, "PUT", body, customerCsrf);
+}
+
+export function clienteDelete(path, body) {
+  return apiRequest(path, "DELETE", body, customerCsrf);
+}
+
+export function clientePost(path, body) {
+  return apiRequest(path, "POST", body, customerCsrf);
+}

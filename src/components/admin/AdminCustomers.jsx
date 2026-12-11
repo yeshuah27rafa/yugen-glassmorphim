@@ -30,4 +30,23 @@ export default function AdminCustomers() {
       render={(items) => (
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Ver¶»§q«^
+            <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Verificada</th><th scope="col">Solicitudes</th><th scope="col">Registro</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td data-label="Nombre">{item.name}</td>
+                  <td data-label="Correo">{item.email}</td>
+                  <td data-label="Verificada">{item.verified ? "SÃ­" : "No"}</td>
+                  <td data-label="Solicitudes">{item.requestCount}</td>
+                  <td data-label="Registro">{new Date(item.createdAt).toLocaleDateString()}</td>
+                  <td data-label="Acciones"><button className="link-button link-button--danger" type="button" onClick={() => removeCustomer(item)}>Eliminar</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    />
+    </>
+  );
+}

@@ -30,4 +30,50 @@ export default function WishlistDrawer() {
       const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled])')];
       if (!focusable.length) { event.preventDefault(); return; }
       if (event.shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable.at(-1).focus(); }
-∂ªßq´^
+      else if (!event.shiftKey && document.activeElement === focusable.at(-1)) { event.preventDefault(); focusable[0].focus(); }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prior;
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onKey);
+      previousFocus.current?.focus?.({ preventScroll: true });
+    };
+  }, [open]);
+
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+  if (!open) return null;
+
+  return (
+    <div className="cart-drawer-layer wishlist-drawer-layer">
+      <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar lista de deseos" onClick={() => setOpen(false)} />
+      <aside className="cart-drawer wishlist-drawer" role="dialog" aria-modal="true" aria-labelledby="wishlist-drawer-title">
+        <header className="cart-drawer__head">
+          <div><p className="micro">Piezas para volver a mirar</p><h2 id="wishlist-drawer-title">Mi lista <span>{count}</span></h2></div>
+          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar lista">√ó</button>
+        </header>
+        {syncError ? <p className="status status--error wishlist-drawer__error" role="alert">{syncError}</p> : null}
+        {items.length === 0 ? (
+          <div className="cart-drawer__empty"><span aria-hidden="true">‚ô°</span><h3>Tu lista est√° empezando.</h3><p>Guarda las piezas que te interesan y vuelve a ellas cuando quieras.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar cat√°logo</Link></div>
+        ) : (
+          <ul className="cart-drawer__lines wishlist-drawer__lines">
+            {items.map((item) => (
+              <li className="cart-drawer__line" key={item.id}>
+                <Link className="cart-drawer__image" to={item.slug ? `/producto/${item.slug}` : "/favoritos"} onClick={() => setOpen(false)}>
+                  <ProductImage image={item.mainImage} product={item} />
+                </Link>
+                <div className="cart-drawer__info">
+                  <p className="micro">{item.work?.title || "Archivo Yugen"}</p>
+                  <h3><Link to={item.slug ? `/producto/${item.slug}` : "/favoritos"} onClick={() => setOpen(false)}>{item.name}</Link></h3>
+                  <p>{formatPrice(item.price)}</p>
+                  <button className="link-button link-button--danger" type="button" onClick={() => remove(item.id)}>Quitar de mi lista</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {items.length > 0 ? <footer className="cart-drawer__foot"><Link className="button cart-drawer__checkout" to="/favoritos" onClick={() => setOpen(false)}>Ver lista completa</Link><button className="link-button cart-drawer__continue" type="button" onClick={() => setOpen(false)}>Seguir explorando</button></footer> : null}
+      </aside>
+    </div>
+  );
+}

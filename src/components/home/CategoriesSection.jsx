@@ -22,4 +22,33 @@ export default function CategoriesSection({ state }) {
           <p className="micro">Explorar · Formatos</p>
           <h2 id="categories-title">Maneras de llevarse una obra.</h2>
         </div>
-        <p>Una misma conexión puede acompañarte de distintas maneras. Desliza para recorrer las pi���q�^
+        <p>Una misma conexión puede acompañarte de distintas maneras. Desliza para recorrer las piezas.</p>
+      </header>
+      {isLoading ? (
+        <div className="cats cats--loading" aria-hidden="true">{[0, 1, 2, 3].map((index) => <span className="cat-skeleton" key={index} />)}</div>
+      ) : categories.length > 0 ? (
+        <div className="cats-viewport" role="region" aria-label="Categorías de productos; desplázate horizontalmente" tabIndex={0}>
+          <div className="cats">
+            {categories.map((category, index) => (
+              <Link key={category._id || category.slug} className="cat" to={`/catalogo?category=${category.slug}`} style={{ "--cat-index": index }}>
+                <CategoryArtwork category={category} />
+                {category.kanji ? <span className="cat__jp" aria-hidden="true" lang="ja">{category.kanji}</span> : null}
+                <span className="cat__body">
+                  <span className="micro">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{category.name}</h3>
+                  <p>{category.description}</p>
+                  <span className="cat__explore">Explorar piezas ↗</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <p className="status categories-empty">Las categorías aparecerán aquí cuando estén configuradas desde administración.</p>
+      )}
+      {!isLoading && categories.length > 0 ? (
+        <p className="cats__scroll-hint" aria-hidden="true">Desplaza aquí <span>→</span></p>
+      ) : null}
+    </section>
+  );
+}

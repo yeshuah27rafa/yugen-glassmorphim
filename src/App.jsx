@@ -23,4 +23,40 @@ const CuentaSolicitud = lazy(() => import("./pages/cuenta/CuentaSolicitud.jsx"))
 const CuentaConfirmarCorreo = lazy(() => import("./pages/cuenta/CuentaConfirmarCorreo.jsx"));
 const Carrito = lazy(() => import("./pages/tienda/Carrito.jsx"));
 const Solicitud = lazy(() => import("./pages/tienda/Solicitud.jsx"));
-const Fa∂ªßq´^
+const Favoritos = lazy(() => import("./pages/Favoritos.jsx"));
+
+const LOADING = <section className="admin-page"><p className="status">Cargando‚Ä¶</p></section>;
+
+// Envuelve una p√°gina diferida con su estado de carga.
+function lazyPage(element) {
+  return <Suspense fallback={LOADING}>{element}</Suspense>;
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="manifiesto" element={<Manifiesto />} />
+        <Route path="colecciones" element={<Colecciones />} />
+        <Route path="colecciones/:slug" element={<Coleccion />} />
+        <Route path="catalogo" element={<Catalog />} />
+        <Route path="producto/:slug" element={<ProductDetail />} />
+        <Route path="carrito" element={lazyPage(<Carrito />)} />
+        <Route path="favoritos" element={lazyPage(<Favoritos />)} />
+        <Route path="solicitud" element={lazyPage(<Solicitud />)} />
+        <Route path="cuenta" element={lazyPage(<Cuenta />)} />
+        <Route path="cuenta/registro" element={lazyPage(<CuentaRegistro />)} />
+        <Route path="cuenta/entrar" element={lazyPage(<CuentaEntrar />)} />
+        <Route path="cuenta/verificar" element={lazyPage(<CuentaVerificar />)} />
+        <Route path="cuenta/recuperar" element={lazyPage(<CuentaRecuperar />)} />
+        <Route path="cuenta/restablecer" element={lazyPage(<CuentaRestablecer />)} />
+        <Route path="cuenta/solicitudes" element={lazyPage(<CuentaSolicitudes />)} />
+        <Route path="cuenta/solicitudes/:code" element={lazyPage(<CuentaSolicitud />)} />
+        <Route path="cuenta/correo/confirmar" element={lazyPage(<CuentaConfirmarCorreo />)} />
+        <Route path="admin" element={lazyPage(<Admin />)} />
+        <Route path="*" element={<ComingSoon title="P√°gina no encontrada" stage="" />} />
+      </Route>
+    </Routes>
+  );
+}

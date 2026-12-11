@@ -37,4 +37,20 @@ export default function AdminLogin({ onLogin }) {
       <form className="admin-stack" onSubmit={handleSubmit}>
         <label className="field">
           Correo
-          <input name="email" type="email" required autoComplete=∂ªßq´^
+          <input name="email" type="email" required autoComplete="username" />
+        </label>
+        <label className="field">
+          Contrase√±a
+          <PasswordField name="password" required autoComplete="current-password" />
+        </label>
+        <div className="form-foot">
+          <button className="button" type="submit" disabled={sending}>
+            {sending ? "Entrando‚Ä¶" : "Entrar"}
+          </button>
+          <p className="status status--error" role="alert">{error}</p>
+          <LoginAttemptsNotice remainingAttempts={attempts.remainingAttempts} retryAfterSeconds={attempts.retryAfterSeconds} />
+        </div>
+      </form>
+    </div>
+  );
+}

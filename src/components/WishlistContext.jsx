@@ -31,4 +31,115 @@ function normalizeProduct(product) {
 
 function uniqueProducts(products) {
   const map = new Map();
-  products.forEach((p¶»§q«^
+  products.forEach((product) => {
+    const normalized = normalizeProduct(product);
+    if (normalized && !map.has(normalized.id)) map.set(normalized.id, normalized);
+  });
+  return [...map.values()].slice(0, 200);
+}
+
+export function WishlistProvider({ children }) {
+  const location = useLocation();
+  const [items, setItems] = useState(() => uniqueProducts(readWishlist()));
+  const [account, setAccount] = useState(false);
+  const [syncError, setSyncError] = useState("");
+
+  // Detecta inicio/cierre de sesiÃ³n al cambiar de pÃ¡gina y fusiona los deseos del navegador con la cuenta.
+  useEffect(() => {
+    let active = true;
+    async function hydrate() {
+      try {
+        const session = await clienteGet("/cuenta/me");
+        if (!active) return;
+        setCustomerCsrfToken(session.csrfToken);
+        const remote = await clienteGet("/cuenta/favoritos");
+        const guest = readWishlist();
+        const remoteProducts = uniqueProducts(remote.products || []);
+        const remoteIds = new Set(remoteProducts.map((item) => item.id));
+        const missingGuest = guest.filter((item) => !remoteIds.has(item.id));
+        let normalized = remoteProducts;
+        if (missingGuest.length > 0) {
+          const merged = uniqueProducts([...remoteProducts, ...missingGuest]);
+          const saved = await clientePut("/cuenta/favoritos", { productIds: merged.map((item) => item.id) });
+          normalized = uniqueProducts(saved.products || []);
+        }
+        if (!active) return;
+        setAccount(true);
+        setItems(normalized);
+        setSyncError("");
+        clearWishlist();
+      } catch (failure) {
+        if (!active) return;
+        if (failure.status === 401) {
+          setCustomerCsrfToken("");
+          setAccount(false);
+          setItems(uniqueProducts(readWishlist()));
+        } else {
+          // Un error de red no debe vaciar una lista que ya se habÃ­a cargado desde la cuenta.
+          setSyncError(failure.message || "No pudimos sincronizar tu lista de deseos.");
+        }
+      }
+    }
+    hydrate();
+    return () => { active = false; };
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (account) return undefined;
+    function refresh() { setItems(uniqueProducts(readWishlist())); }
+    window.addEventListener(WISHLIST_EVENT, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(WISHLIST_EVENT, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [account]);
+
+  const update = useCallback(async (nextItems) => {
+    const normalized = uniqueProducts(nextItems);
+    const previous = items;
+    setItems(normalized);
+    setSyncError("");
+    if (!account) {
+      writeWishlist(normalized);
+      return { ok: true };
+    }
+    try {
+      const response = await clientePut("/cuenta/favoritos", { productIds: normalized.map((item) => item.id) });
+      const fresh = uniqueProducts(response.products || []);
+      setItems(fresh);
+      return { ok: true };
+    } catch (failure) {
+      if (failure.status === 401) {
+        // Conserva la acciÃ³n del cliente en el navegador para fusionarla al volver a entrar.
+        setCustomerCsrfToken("");
+        setAccount(false);
+        setItems(normalized);
+        writeWishlist(normalized);
+      } else {
+        setItems(previous);
+      }
+      setSyncError(failure.message || "No pudimos actualizar tu lista de deseos.");
+      return { ok: false, message: failure.message };
+    }
+  }, [account, items]);
+
+  const toggle = useCallback((product) => {
+    const normalized = normalizeProduct(product);
+    if (!normalized) return Promise.resolve({ ok: false });
+    const exists = items.some((item) => item.id === normalized.id);
+    return update(exists ? items.filter((item) => item.id !== normalized.id) : [...items, normalized]);
+  }, [items, update]);
+
+  const remove = useCallback((id) => update(items.filter((item) => item.id !== String(id))), [items, update]);
+  const isSaved = useCallback((id) => items.some((item) => item.id === String(id)), [items]);
+  const value = useMemo(() => ({ items, count: items.length, account, syncError, toggle, remove, isSaved }), [items, account, syncError, toggle, remove, isSaved]);
+
+  return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
+}
+
+export function useWishlist() {
+  const value = useContext(WishlistContext);
+  if (!value) throw new Error("useWishlist debe utilizarse dentro de WishlistProvider.");
+  return value;
+}

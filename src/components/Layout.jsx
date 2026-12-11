@@ -30,4 +30,39 @@ function LayoutContent() {
     if (location.hash === "") window.scrollTo({ top: 0 });
   }, [location.pathname]);
 
-  // La tienda es una sola: si hay sesi贸n de admin痘玘
+  // La tienda es una sola: si hay sesi贸n de administraci贸n, se muestran accesos de edici贸n.
+  useEffect(() => {
+    let active = true;
+    apiGet("/auth/me").then(() => { if (active) setIsAdmin(true); }).catch(() => { if (active) setIsAdmin(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    function refreshCatalog() {
+      categories.reload();
+      works.reload();
+    }
+    window.addEventListener("yugen:catalog-updated", refreshCatalog);
+    return () => window.removeEventListener("yugen:catalog-updated", refreshCatalog);
+  }, [categories.reload, works.reload]);
+
+  return (
+    <AdminContext.Provider value={{ isAdmin, setIsAdmin }}>
+      <CatalogProvider categories={categories.status === "ready" ? categories.data : []}>
+        <a className="skip-link" href="#main">Saltar al contenido</a>
+        <Header works={works} categories={categories} cartCount={cartCount} onOpenCart={openCartDrawer} wishlistCount={wishlist.count} onOpenWishlist={openWishlistDrawer} />
+        <main id="main" tabIndex={-1}>
+          <Outlet />
+        </main>
+        <Footer categories={categories} />
+        <CartDrawer />
+        <WishlistDrawer />
+        {isAdmin ? <Link className="admin-pill" to="/admin">Modo administraci贸n</Link> : null}
+      </CatalogProvider>
+    </AdminContext.Provider>
+  );
+}
+
+export default function Layout() {
+  return <WishlistProvider><LayoutContent /></WishlistProvider>;
+}

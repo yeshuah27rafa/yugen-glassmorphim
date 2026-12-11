@@ -27,4 +27,72 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
     } else {
       setNotice({ kind: "error", text: "No encontramos esa pieza en administraci贸n. Puedes localizarla en el listado." });
     }
-  }, [initialProductSlug, products.status, products.data]痘玘
+  }, [initialProductSlug, products.status, products.data]);
+
+  function handleSaved() {
+    setEditing(null);
+    setNotice({ kind: "success", text: "Cambios guardados." });
+    products.reload();
+  }
+
+  async function handleDelete(product) {
+    const confirmed = window.confirm(`驴Eliminar "${product.name}"? Esta acci贸n no se puede deshacer.`);
+    if (confirmed === false) return;
+    try {
+      await apiDelete(`/admin/products/${product._id}`);
+      setNotice({ kind: "success", text: "Pieza eliminada." });
+      products.reload();
+    } catch (error) {
+      setNotice({ kind: "error", text: error.message });
+    }
+  }
+
+  return (
+    <div className="admin-panel">
+      <header className="admin-panel__head">
+        <div>
+          <h1>Piezas</h1>
+          <p className="status">Sesi贸n: {email}</p>
+        </div>
+        <div className="admin-panel__actions">
+          {editing === null ? (
+            <button className="button" type="button" onClick={() => { setNotice({ kind: "", text: "" }); setEditing("new"); }}>
+              Nueva pieza
+            </button>
+          ) : null}
+          <button className="btn-ghost" type="button" onClick={onLogout}>Cerrar sesi贸n</button>
+        </div>
+      </header>
+
+      {notice.text !== "" ? <p className={notice.kind === "error" ? "status status--error" : "status"} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p> : null}
+      {logoutError !== "" ? <p className="status status--error" role="alert">{logoutError}</p> : null}
+
+      {sessionExpired ? (
+        <div className="status status--error">
+          Tu sesi贸n expir贸. <button className="link-button" type="button" onClick={onLogout}>Vuelve a iniciar sesi贸n</button>
+        </div>
+      ) : editing === null ? (
+        <DataState
+          state={products}
+          emptyText="Todav铆a no hay piezas. Crea la primera con 芦Nueva pieza禄."
+          render={(items) => (
+            <ProductList
+              products={items}
+              categories={categories.status === "ready" ? categories.data : []}
+              onEdit={(product) => { setNotice({ kind: "", text: "" }); setEditing(product); }}
+              onDelete={handleDelete}
+            />
+          )}
+        />
+      ) : (
+        <ProductForm
+          product={editing === "new" ? null : editing}
+          worksState={works}
+          categoriesState={categories}
+          onSaved={handleSaved}
+          onCancel={() => setEditing(null)}
+        />
+      )}
+    </div>
+  );
+}

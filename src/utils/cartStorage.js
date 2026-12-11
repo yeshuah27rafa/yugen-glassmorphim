@@ -38,4 +38,24 @@ export function writeCart(lines) {
 // Agrega una pieza. Devuelve { ok, message } para mostrar el resultado al usuario.
 export function addToCart(productId, quantity) {
   const lines = readCart();
-  const index = lines.findIndex((line) =¶»§q«^
+  const index = lines.findIndex((line) => line.productId === productId);
+  if (index === -1) {
+    if (lines.length >= MAX_LINES) {
+      return { ok: false, message: `Tu carrito puede tener como mÃ¡ximo ${MAX_LINES} piezas distintas.` };
+    }
+    lines.push({ productId, quantity: Math.min(MAX_QTY, quantity) });
+  } else {
+    lines[index] = { productId, quantity: Math.min(MAX_QTY, lines[index].quantity + quantity) };
+  }
+  writeCart(lines);
+  return { ok: true, message: "" };
+}
+
+export function setCartQuantity(productId, quantity) {
+  const safe = Math.max(1, Math.min(MAX_QTY, quantity));
+  writeCart(readCart().map((line) => (line.productId === productId ? { productId, quantity: safe } : line)));
+}
+
+export function removeFromCart(productId) {
+  writeCart(readCart().filter((line) => line.productId !== productId));
+}

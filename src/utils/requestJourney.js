@@ -39,4 +39,47 @@ function previousStatusBeforeTerminal(history, terminalStatus) {
   const terminalIndex = entries.findIndex((entry) => entry?.to === terminalStatus);
   if (terminalIndex < 0) return "nueva";
 
-  for (let in¶»§q«^
+  for (let index = terminalIndex - 1; index >= 0; index -= 1) {
+    if (Object.prototype.hasOwnProperty.call(STAGE_INDEX, entries[index]?.to)) {
+      return entries[index].to;
+    }
+  }
+  return "nueva";
+}
+
+export function buildRequestJourney(request) {
+  const status = String(request?.status || "nueva");
+  const terminal = TERMINAL_STATUS[status];
+
+  if (terminal) {
+    const previousStatus = previousStatusBeforeTerminal(request?.history, status);
+    const previousIndex = STAGE_INDEX[previousStatus] ?? STAGE_INDEX.nueva;
+    const steps = FLOW_STAGES.slice(0, previousIndex + 1).map((stage) => ({ ...stage, state: "done" }));
+    steps.push({ ...terminal, state: "current" });
+    return { steps, message: terminal.message, terminal: true, currentLabel: terminal.label };
+  }
+
+  const currentIndex = STAGE_INDEX[status] ?? STAGE_INDEX.nueva;
+  const steps = FLOW_STAGES.map((stage, index) => ({
+    ...stage,
+    state: index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming"
+  }));
+
+  return {
+    steps,
+    message: ACTIVE_MESSAGES[status] || ACTIVE_MESSAGES.nueva,
+    terminal: status === "completada",
+    currentLabel: FLOW_STAGES[currentIndex]?.label || FLOW_STAGES[1].label
+  };
+}
+
+export function getCurrentHistoryIndex(history, status) {
+  const entries = Array.isArray(history) ? history : [];
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    if (entries[index]?.to === status) return index;
+  }
+  for (let index = entries.length - 1; index >= 0; index -= 1) {
+    if (entries[index]?.to !== "contactado") return index;
+  }
+  return entries.length - 1;
+}

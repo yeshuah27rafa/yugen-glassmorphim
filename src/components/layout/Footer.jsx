@@ -26,4 +26,14 @@ export default function Footer({ categories }) {
         <div>
           <h2>Contacto</h2>
           {info.email !== "" ? <a href={`mailto:${info.email}`}>{info.email}</a> : null}
-          {whatsappDigits !== "" ? <a className="button button--whatsapp site-fo¶»§q«^
+          {whatsappDigits !== "" ? <a className="button button--whatsapp site-footer__whatsapp" href={`https://wa.me/507${whatsappDigits}?text=${encodeURIComponent("Hola, Yugen. Quisiera realizar una consulta general.")}`} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a> : null}
+          <Link to="/#contacto">EscrÃ­benos</Link>
+        </div>
+      </div>
+      <div className="site-footer__base">
+        <span>Â© Yugen Â· PanamÃ¡</span>
+        <Link to="/admin">AdministraciÃ³n</Link>
+      </div>
+    </footer>
+  );
+}

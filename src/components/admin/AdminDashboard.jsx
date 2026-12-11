@@ -29,4 +29,46 @@ export default function AdminDashboard({ onNavigate }) {
     setRunning(true);
     setReport({ kind: "", text: "" });
     try {
-      const result =���q�^
+      const result = await apiPost("/admin/retencion/ejecutar", {});
+      setReport({
+        kind: "success",
+        text: `Solicitudes anonimizadas: ${result.requestsAnonymized}. Cuentas sin verificar eliminadas: ${result.unverifiedAccountsRemoved}.`
+      });
+      summary.reload();
+    } catch (failure) {
+      setReport({ kind: "error", text: failure.message || "No pudimos ejecutar la retención." });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <>
+      <DataState
+        state={summary.status === "ready" ? { status: "ready", data: [summary.data] } : summary}
+        emptyText="Sin datos."
+        render={(items) => (
+          <div className="admin-cards">
+            {CARDS.map((card) => (
+              <button className="admin-card admin-card--button" key={card.key} type="button" onClick={() => onNavigate(card.section)} aria-label={`${card.label}: abrir ${card.section}`}>
+                <span className="admin-card__value">{items[0][card.key]}</span>
+                <span className="status">{card.label}</span>
+                <span className="admin-card__hint">Abrir sección ↗</span>
+              </button>
+            ))}
+          </div>
+        )}
+      />
+      <nav className="admin-quicklinks" aria-label="Configuración de la tienda">
+        <button type="button" className="btn-ghost" onClick={() => onNavigate("categorias")}>Administrar categorías ↗</button>
+        <button type="button" className="btn-ghost" onClick={() => onNavigate("obras")}>Administrar obras ↗</button>
+      </nav>
+      <div className="form-foot">
+        <button className="btn-ghost" type="button" onClick={runRetention} disabled={running}>
+          {running ? "Ejecutando…" : "Ejecutar retención ahora"}
+        </button>
+        {report.text !== "" ? <p className={report.kind === "error" ? "status status--error" : "status"} role={report.kind === "error" ? "alert" : "status"}>{report.text}</p> : null}
+      </div>
+    </>
+  );
+}

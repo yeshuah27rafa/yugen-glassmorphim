@@ -43,4 +43,15 @@ export function useScrollBands(containerRef) {
       if (frame === 0) frame = requestAnimationFrame(tick);
     }
 
-    measure();¶»§q«^
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [containerRef]);
+}

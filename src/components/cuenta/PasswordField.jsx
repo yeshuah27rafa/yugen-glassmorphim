@@ -31,4 +31,11 @@ export default function PasswordField({ id, className = "", ...props }) {
           </svg>
         ) : (
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M2.2 12s3.5-6.4 9.8-6.4 9.8 6.4 9.8¶»§q«^
+            <path d="M2.2 12s3.5-6.4 9.8-6.4 9.8 6.4 9.8 6.4-3.5 6.4-9.8 6.4S2.2 12 2.2 12z" />
+            <circle cx="12" cy="12" r="2.7" />
+          </svg>
+        )}
+      </button>
+    </span>
+  );
+}

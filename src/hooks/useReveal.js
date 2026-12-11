@@ -35,4 +35,14 @@ export function useReveal() {
     observe(document);
     const mutations = new MutationObserver((records) => {
       records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.ELEMENT_¶»§q«^
+        if (node.nodeType === Node.ELEMENT_NODE) observe(node);
+      }));
+    });
+    mutations.observe(document.querySelector("#root") || document.body, { childList: true, subtree: true });
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+    };
+  }, []);
+}

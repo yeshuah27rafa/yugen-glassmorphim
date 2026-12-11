@@ -42,4 +42,23 @@ export default function ContactSection() {
   const whatsappUrl = whatsappLink(whatsapp);
 
   return (
-    <section id="contacto" className="contact" aria-labelledby="contact-title"¶»§q«^
+    <section id="contacto" className="contact" aria-labelledby="contact-title">
+      <div className="contact__intro">
+        <h2 id="contact-title">EscrÃ­benos</h2>
+        <p className="contact__lead">Â¿Buscas una serie o una pieza en especÃ­fico? CuÃ©ntanos y la buscamos.</p>
+        {whatsappUrl ? <a className="button button--whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a> : null}
+      </div>
+      <form className="contact-form" onSubmit={handleSubmit}>
+        <input name="name" placeholder="Nombre" required aria-label="Nombre" />
+        <input name="email" type="email" placeholder="Correo" required aria-label="Correo" />
+        <textarea name="message" rows="4" placeholder="Tu mensaje" required aria-label="Mensaje" />
+        <div className="form-foot">
+          <button className="button" type="submit" disabled={sending}>
+            {sending ? "Enviandoâ€¦" : "Enviar mensaje"}
+          </button>
+          <p className="status" role="status">{message}</p>
+        </div>
+      </form>
+    </section>
+  );
+}

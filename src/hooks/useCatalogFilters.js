@@ -40,4 +40,17 @@ export function useCatalogFilters() {
     if (value) query.set(key, value);
   });
 
-  const hasActiveFilters = f¶»§q«^
+  const hasActiveFilters = filters.category !== ""
+    || filters.work !== ""
+    || filters.availability !== ""
+    || filters.q !== ""
+    || filters.sort !== DEFAULT_SORT;
+
+  return {
+    filters,
+    updateFilter,
+    clearFilters,
+    queryString: query.toString(),
+    hasActiveFilters
+  };
+}

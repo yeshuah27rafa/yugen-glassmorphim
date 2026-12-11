@@ -39,4 +39,34 @@ export default function ProductInquiry({ product }) {
         productSlug: product.slug
       });
       form.reset();
-      setFeedback({ kind: "ok", text: "Recibimos tu consulta. Te escribimos pa¶»§q«^
+      setFeedback({ kind: "ok", text: "Recibimos tu consulta. Te escribimos para coordinar." });
+    } catch (error) {
+      setFeedback({ kind: "error", text: error.message });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const whatsappUrl = whatsappLink(shop?.whatsapp, `Hola, Yugen. Quisiera realizar una consulta adicional sobre ${product.name}${product.slug ? ` (${product.slug})` : ""}.`);
+
+  return (
+    <section className="inquiry" aria-labelledby="inquiry-title">
+      <h2 id="inquiry-title">Consultas adicionales</h2>
+      <p className="inquiry__lead">
+        Este espacio es para resolver dudas sobre la pieza. Para solicitarla, utiliza el carrito; tambiÃ©n puedes escribirnos directamente por WhatsApp.
+      </p>
+      <form className="inquiry__form" onSubmit={handleSubmit}>
+        <input name="name" placeholder="Nombre" required aria-label="Nombre" />
+        <input name="email" type="email" placeholder="Correo" required aria-label="Correo" />
+        <textarea name="message" rows="3" placeholder="Â¿QuÃ© quieres saber sobre esta pieza?" required aria-label="Mensaje" />
+        <div className="inquiry__actions">
+          <button className="button" type="submit" disabled={sending}>
+            {sending ? "Enviandoâ€¦" : inquiryLabel(product.availability)}
+          </button>
+          {whatsappUrl ? <a className="button button--whatsapp" href={whatsappUrl} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a> : null}
+          <p className={`status${feedback.kind === "error" ? " status--error" : ""}`} role="status">{feedback.text}</p>
+        </div>
+      </form>
+    </section>
+  );
+}

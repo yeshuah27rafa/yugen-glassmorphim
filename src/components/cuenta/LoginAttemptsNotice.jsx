@@ -37,4 +37,18 @@ export default function LoginAttemptsNotice({ remainingAttempts, retryAfterSecon
   if (typeof remainingAttempts === "number" && remainingAttempts > 0) {
     return (
       <p className="status" role="status">
-        Te quedan {remainingAtt¶»§q«^
+        Te quedan {remainingAttempts} {remainingAttempts === 1 ? "intento" : "intentos"} antes de un bloqueo temporal.
+      </p>
+    );
+  }
+
+  if (typeof remainingAttempts === "number" && remainingAttempts === 0) {
+    return (
+      <p className="status status--error" role="alert">
+        Este era tu Ãºltimo intento. Si vuelves a fallar, la cuenta quedarÃ¡ bloqueada temporalmente.
+      </p>
+    );
+  }
+
+  return null;
+}

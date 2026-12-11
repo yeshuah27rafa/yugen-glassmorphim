@@ -34,4 +34,6 @@ export const AVAILABILITY_OPTIONS = [
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "Novedades" },
-  { value: "price_asc", label: "Precio: men¶»§q«^
+  { value: "price_asc", label: "Precio: menor a mayor" },
+  { value: "price_desc", label: "Precio: mayor a menor" }
+];

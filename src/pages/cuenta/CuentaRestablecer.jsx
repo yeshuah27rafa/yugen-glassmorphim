@@ -35,4 +35,11 @@ export default function CuentaRestablecer() {
           <PasswordField name="password" required minLength="10" maxLength="128" autoComplete="new-password" />
         </label>
         <div className="form-foot">
-          <button className="button" type="su¶»§q«^
+          <button className="button" type="submit" disabled={sending || token === ""}>{sending ? "Guardandoâ€¦" : "Guardar"}</button>
+        </div>
+        <p className={state.kind === "error" ? "status status--error" : "status"} role="status">{state.message}</p>
+        {state.kind === "ok" ? <Link className="link-button" to="/cuenta/entrar">Ir a entrar</Link> : null}
+      </form>
+    </section>
+  );
+}

@@ -32,4 +32,18 @@ export default function Home() {
     }
   }, [location.hash]);
 
- ¶»§q«^
+  const heroProducts = featured.data !== null && featured.data.length > 0 ? featured.data : null;
+
+  return (
+    <>
+      <Hero products={heroProducts} />
+      <ScrollBands works={works} categories={categories} />
+      <EditorialSection />
+      <FeaturedSection state={recommended} />
+      <CategoriesSection state={categories} />
+      <WorksSection state={works} />
+      <NewSection state={newest} />
+      <ContactSection />
+    </>
+  );
+}

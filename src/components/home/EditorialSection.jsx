@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
 
 const MOMENTS = [
-  { number: "01", title: "La imagen", note: "Lo que recuerdas." , shape: "image"},
-  { number: "02", title: "La atmósfera", note: "Lo que permanece.", shape: "atmosphere"},
-  { number: "03", title: "El vínculo", note: "Lo que haces tuyo.", shape: "connection"}
+  { number: "01", title: "La imagen", note: "Lo que recuerdas.", shape: "image" },
+  { number: "02", title: "La atmósfera", note: "Lo que permanece.", shape: "atmosphere" },
+  { number: "03", title: "El vínculo", note: "Lo que haces tuyo.", shape: "connection" }
 ];
 
 export default function EditorialSection() {
@@ -15,9 +15,9 @@ export default function EditorialSection() {
       </div>
       <div className="manifesto__body" data-reveal>
         <p className="micro">POR QUÉ EXISTE YUGEN</p>
-        <h2 id="editorial-title">Hay cosas que una historia deja contigo.</h2>
-        <p className="manifesto__lead">Yugen existe para acercar esas conexiones a lo cotidiano. Reunimos objetos vinculados a obras que nos dejan una imagen, una atmósfera o una sensación difícil de poner en palabras. No para explicar lo que debes sentir, sino para que puedas volver a encontrarlo.</p>
-        <Link className="manifesto__more" to="/manifiesto">Conoce nuestra mirada <span aria-hidden="true">↗</span></Link>
+        <h2 id="editorial-title">No vendemos lo que más se pide. Guardamos lo que se queda.</h2>
+        <p className="manifesto__lead">Seleccionamos pines, mangas, figuras y mousepads por su conexión con una obra: su estética, su atmósfera y aquello que permanece después de verla.</p>
+        <Link className="manifesto__more" to="/manifiesto">Descubre por qué existe Yugen</Link>
       </div>
       <div className="manifesto__moments" aria-label="Lo que inspira nuestra selección">
         {MOMENTS.map((item) => (

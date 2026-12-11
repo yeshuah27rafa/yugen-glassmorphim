@@ -404,8 +404,9 @@ body{font-family:var(--yp-sans);letter-spacing:-.018em}
 .portal__enter{font-family:var(--yp-mono)!important}
 
 
-/* v0.10 — Manrope ExtraBold preview for the primary editorial heading */
-.new-home .manifesto__body h2{
+
+/* v0.11 — heavier Manrope treatment for the landing hero headline only */
+.portal h1{
   font-family:'Manrope',sans-serif!important;
   font-weight:800!important;
 }

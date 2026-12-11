@@ -285,3 +285,11 @@ html{scroll-behavior:smooth;background:#080912}body{background:#080912;color:#f3
  .menu-accordion__links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-accordion__links a{min-width:0;overflow-wrap:anywhere}
 }
 @media(prefers-reduced-motion:reduce){.manifesto-page__object{transform:none!important}}
+
+@media(max-width:600px){
+ .collections-index__head{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;justify-items:start}
+ .collections-index__head>*{grid-column:1;min-width:0}
+ .collections-index__head h1{width:100%;max-width:100%;word-break:normal;overflow-wrap:break-word}
+ .collections-index__head>p:not(.micro){grid-column:1}
+ .collections-index__folio{max-width:100%;white-space:normal}
+}

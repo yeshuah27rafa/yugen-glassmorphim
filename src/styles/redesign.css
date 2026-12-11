@@ -1,0 +1,42 @@
+/* YUGEN REDESIGN â€” visual layer only. Original components and business logic remain intact. */
+:root {
+  --bg: #09070d;
+  --surface: rgba(27, 19, 34, .72);
+  --surface-2: rgba(43, 27, 52, .58);
+  --text: #f3eadb;
+  --muted: #b9acb8;
+  --line: rgba(245, 229, 244, .13);
+  --line-soft: rgba(245, 229, 244, .075);
+  --wine: #76213f;
+  --burg: #3c1229;
+  --violet: #4a2867;
+  --iris: #a887d4;
+  --gold: #dfbb83;
+  --cream: #f3eadb;
+  --glass-shadow: 0 24px 80px rgba(0, 0, 0, .38);
+  --glass-blur: 22px;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+
+html { background: var(--bg); scroll-behavior: smooth; }
+body {
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 13% 7%, rgba(105, 39, 87, .24), transparent 36rem),
+    radial-gradient(ellipse at 88% 28%, rgba(48, 43, 103, .20), transparent 40rem),
+    radial-gradient(ellipse at 48% 90%, rgba(83, 25, 49, .17), transparent 45rem),
+    var(--bg);
+  background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,.018), transparent 45%, rgba(170,130,190,.025));
+}
+::selection { color: #120b15; background: #d8b9d0; }
+
+/* Navigation: translucent floating instrument panel. */
+.site-top, .site-header {
+  background: rgba(12, 8, 17, .72) !important;
+  border-color: rgba(241, 224, 239, .12) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%)¶»§q«^

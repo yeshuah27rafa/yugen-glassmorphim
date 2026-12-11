@@ -1,0 +1,39 @@
+/* styles/global.css
+   Sistema visual de Yugen (Fase 12). Atm贸sfera oscura con tintas de vino, violeta, azul medianoche y verde,
+   papel crema para el contraste. Tres voces tipogr谩ficas:
+   路 --serif  Shippori Mincho B1: titulares y marca (serif japonesa expresiva).
+   路 --sans   Instrument Sans: navegaci贸n, descripciones y formularios (legibilidad).
+   路 --mono   Space Mono: n煤meros, etiquetas y microtipograf铆a. */
+
+:root {
+  --ink: #0b0710;
+  --night: #0e1230;
+  --wine: #5a0f26;
+  --burg: #33081a;
+  --violet: #2d1457;
+  --iris: #6a43c0;
+  --moss: #14261d;
+  --cream: #efe6d2;
+  --gold: #d9a441;
+  --vermil: #d4361c;
+  --ash: #a39cad;
+  --err: #ff8f78;
+
+  --bg: #0b0710;
+  --surface: #150d1d;
+  --surface-2: #1d1328;
+  --text: #efe6d2;
+  --muted: #cfc6b6;
+  --line: rgba(239, 230, 210, 0.18);
+  --line-soft: rgba(239, 230, 210, 0.1);
+  --tone-a: #2d1457;
+  --tone-b: #14261d;
+
+  --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Space Mono", ui-monospace, Menlo, monospace;
+
+  --hd: 56px;
+  --gut: clamp(16px, 4vw, 56px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' 痘玘

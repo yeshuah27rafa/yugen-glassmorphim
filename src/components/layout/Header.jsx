@@ -19,6 +19,28 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
 
   useEffect(() => { setOpen(null); setMenuSection(null); }, [location.pathname, location.search]);
 
+  // Atajo global: J vuelve a la portada desde cualquier ruta.
+  useEffect(() => {
+    function returnHome(event) {
+      const target = event.target;
+      const typing = target instanceof HTMLElement &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+      if (event.key.toLowerCase() !== "j" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || typing) return;
+      event.preventDefault();
+      setOpen(null);
+      setMenuSection(null);
+      if (location.pathname === "/" && !location.search) {
+        const hero = document.getElementById("hero");
+        if (hero) hero.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        navigate("/#hero");
+      }
+    }
+    document.addEventListener("keydown", returnHome);
+    return () => document.removeEventListener("keydown", returnHome);
+  }, [location.pathname, location.search, navigate]);
+
   useEffect(() => {
     function onKey(event) { if (event.key === "Escape") setOpen(null); }
     function onDown(event) {

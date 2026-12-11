@@ -297,9 +297,9 @@ html{scroll-behavior:smooth;background:#080912}body{background:#080912;color:#f3
 
 /* v0.7 — keyboard return, expressive typography and visual-first editorial */
 :root{
-  --yp-display:'Bodoni Moda',Georgia,serif;
-  --yp-sans:'Space Grotesk',Arial,sans-serif;
-  --yp-mono:'IBM Plex Mono',monospace;
+  --yp-display:var(--serif);
+  --yp-sans:'Space Grotesk',var(--sans),sans-serif;
+  --yp-mono:var(--mono);
 }
 body{font-family:var(--yp-sans);letter-spacing:-.018em}
 .site-header .nav-link,.site-header button{font-family:var(--yp-sans);font-weight:600;letter-spacing:.045em}
@@ -373,3 +373,32 @@ body{font-family:var(--yp-sans);letter-spacing:-.018em}
  .manifesto__art{height:100%;min-height:106px}
  .manifesto__moment-copy{align-self:center}
 }
+
+
+/* v0.8 — restore Yugen's original display voice; keep a distinct editorial voice for secondary copy */
+.portal h1,.manifesto-page__head h1,.new-home .manifesto__body h2,
+.manifesto-page__field-copy h2,.manifesto-page__principles h2,
+.manifesto-page__works h2,.manifesto-page__meaning h2,
+.manifesto-page__closing h2,.section__head h1,.section__head h2,
+.works__title,.cat h3,.manifesto-work__copy h3{
+  font-family:var(--serif)!important;
+}
+.manifesto-page__field-copy>p:not(.micro),
+.manifesto-page__principle p,.manifesto-page__works>header>p:last-child,
+.manifesto-page__meaning p:not(.micro),.manifesto-page__intro,
+.manifesto__lead,.manifesto__moment-copy p{
+  font-family:var(--yp-sans)!important;
+  font-weight:400;
+  letter-spacing:-.018em;
+}
+.manifesto-page__field-copy>p:not(.micro){
+  max-width:54ch;
+  font-size:clamp(16px,1.25vw,18px);
+  line-height:1.85;
+  color:#e4dced;
+}
+.manifesto-page__field-copy h2{
+  max-width:12ch;
+  line-height:.98;
+}
+.portal__enter{font-family:var(--yp-mono)!important}

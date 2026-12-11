@@ -702,3 +702,57 @@ body {
   .site-header .nav-link,
   .site-footer__cols a { transition: none; }
 }
+
+
+/* v0.13 — preserve the original Yugen wordmark character and scale */
+.site-footer__mark {
+  font-family: var(--serif, Georgia, serif) !important;
+  font-weight: 800 !important;
+  font-size: clamp(64px, 17vw, 250px) !important;
+  line-height: .85 !important;
+  letter-spacing: .04em !important;
+}
+.site-footer__mark span {
+  font-family: var(--serif, Georgia, serif) !important;
+  font-size: .35em !important;
+  letter-spacing: .1em !important;
+  vertical-align: baseline;
+}
+.site-header .wordmark {
+  gap: 10px;
+  font-size: 25px !important;
+  letter-spacing: .22em !important;
+}
+.site-header .wordmark span {
+  display: inline !important;
+  font-family: var(--serif, Georgia, serif) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: .1em !important;
+}
+.site-header .wordmark__home {
+  width: 25px !important;
+  height: 25px !important;
+  flex: 0 0 25px !important;
+  padding: 2px;
+  opacity: 1 !important;
+  color: #c8b5ff;
+  stroke-width: 1.45;
+}
+@media (max-width: 600px) {
+  .site-header .wordmark {
+    gap: 5px;
+    font-size: 18px !important;
+    letter-spacing: .12em !important;
+  }
+  .site-header .wordmark span {
+    display: inline !important;
+    font-size: 9px !important;
+    letter-spacing: .06em !important;
+  }
+  .site-header .wordmark__home {
+    width: 22px !important;
+    height: 22px !important;
+    flex-basis: 22px !important;
+  }
+}

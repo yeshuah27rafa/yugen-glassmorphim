@@ -15,8 +15,8 @@ export default function EditorialSection() {
       </div>
       <div className="manifesto__body" data-reveal>
         <p className="micro">POR QUÉ EXISTE YUGEN</p>
-        <h2 id="editorial-title">Hay historias que se quedan.</h2>
-        <p className="manifesto__lead">Yugen reúne objetos para volver a ellas. Elegidos por lo que nos hicieron sentir.</p>
+        <h2 id="editorial-title">Hay cosas que una historia deja contigo.</h2>
+        <p className="manifesto__lead">Yugen existe para acercar esas conexiones a lo cotidiano. Reunimos objetos vinculados a obras que nos dejan una imagen, una atmósfera o una sensación difícil de poner en palabras. No para explicar lo que debes sentir, sino para que puedas volver a encontrarlo.</p>
         <Link className="manifesto__more" to="/manifiesto">Conoce nuestra mirada <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="manifesto__moments" aria-label="Lo que inspira nuestra selección">

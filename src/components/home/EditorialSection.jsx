@@ -1,27 +1,38 @@
-// components/home/EditorialSection.jsx
-// Por qué existe Yugen: criterio de selección. Texto propio, sin atribuir significados a productos concretos.
 import { Link } from "react-router-dom";
+
+const SIGNALS = [
+  { number: "01", title: "Una imagen", text: "Un detalle visual que sigue apareciendo en la memoria." },
+  { number: "02", title: "Una atmósfera", text: "El tono de una obra, incluso cuando ya terminó." },
+  { number: "03", title: "Una conexión", text: "Algo personal que cada quien reconoce a su manera." }
+];
 
 export default function EditorialSection() {
   return (
     <section className="manifesto" id="manifiesto" aria-labelledby="editorial-title">
-      <span className="manifesto__kanji" aria-hidden="true" lang="ja">幽玄</span>
-      <div className="manifesto__body" data-reveal>
-        <p className="micro">Por qué existe Yugen</p>
-        <h2 id="editorial-title">No vendemos lo que más se pide. Guardamos lo que se queda.</h2>
-        <p className="manifesto__lead">
-          Seleccionamos pines, mangas, figuras y mousepads por su conexión con una obra: su estética, su atmósfera y aquello que permanece después de verla.
-        </p>
-        <dl className="criteria">
-          <div><dt>Conexión</dt><dd>Una pieza debe conectar con una obra, no con una moda.</dd></div>
-          <div><dt>Criterio</dt><dd>Elegimos con intención y sabemos por qué está aquí.</dd></div>
-          <div><dt>Atmósfera</dt><dd>Buscamos que conserve algo de su esencia.</dd></div>
-        </dl>
+      <div className="manifesto__rail">
+        <span>YUGEN / NOTA 001</span>
+        <span>POR QUÉ EXISTIMOS</span>
       </div>
-      <aside className="manifesto__def" data-reveal>
-        <p className="micro" lang="ja">幽玄 · yūgen</p>
-        <p>Lo profundo y sutil; aquello que sugiere más de lo que muestra.</p>
-        <Link className="text-link" to="/manifiesto">Descubre por qué existe Yugen</Link>
+      <div className="manifesto__body" data-reveal>
+        <p className="micro">No es una tienda de tendencias.</p>
+        <h2 id="editorial-title">Hay cosas que una historia deja contigo.</h2>
+        <p className="manifesto__lead">
+          Yugen existe para acercar esas conexiones a lo cotidiano. Reunimos objetos vinculados a obras que nos dejan una imagen, una atmósfera o una sensación difícil de poner en palabras. No para explicar lo que debes sentir, sino para que puedas volver a encontrarlo.
+        </p>
+        <div className="manifesto__signals">
+          {SIGNALS.map((item) => (
+            <article className="manifesto__signal" key={item.number}>
+              <span>{item.number}</span>
+              <div><h3>{item.title}</h3><p>{item.text}</p></div>
+            </article>
+          ))}
+        </div>
+        <Link className="manifesto__more" to="/manifiesto">Conoce nuestra mirada <span aria-hidden="true">↗</span></Link>
+      </div>
+      <aside className="manifesto__signature" data-reveal>
+        <span className="manifesto__signature-kanji" lang="ja" aria-hidden="true">幽玄</span>
+        <p>YŪGEN</p>
+        <span>LO QUE PERMANECE MÁS ALLÁ DE LO EVIDENTE.</span>
       </aside>
     </section>
   );

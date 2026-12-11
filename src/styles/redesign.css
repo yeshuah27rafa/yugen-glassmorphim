@@ -32,3 +32,54 @@ html{scroll-behavior:smooth;background:#080912}body{background:#080912;color:#f3
 .catalog-page .catalog-shelf{margin:60px 0}.catalog-page .catalog-shelf__head{display:flex;align-items:end;justify-content:space-between;margin-bottom:22px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:14px}.catalog-page .catalog-shelf__head h2{font:clamp(28px,4vw,52px) var(--yp-display);letter-spacing:-.07em;text-transform:uppercase}.catalog-page .catalog-shelf__track,.collection-products__track,.detail__related-track{gap:16px;padding:8px 2px 24px}.catalog-page .product-card,.collection-page .product-card,.detail__related .product-card{min-width:250px;border:1px solid rgba(255,255,255,.17);border-radius:5px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.025));box-shadow:0 24px 60px rgba(0,0,0,.24);backdrop-filter:blur(18px);overflow:hidden}.catalog-page .product-card__media,.collection-page .product-card__media{background:radial-gradient(ellipse at 50% 35%,rgba(169,146,225,.2),transparent 70%),rgba(255,255,255,.035)}
 .collection-hero{position:relative;min-height:55vh;display:flex;align-items:end;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.015)),radial-gradient(ellipse at 80% 20%,rgba(129,99,195,.5),transparent 55%);backdrop-filter:blur(22px);padding:clamp(28px,6vw,80px)}.collection-hero__copy{position:relative;z-index:2;max-width:760px}.collection-hero__synopsis{max-width:540px;color:rgba(245,241,251,.72);line-height:1.9}.collection-hero__cover{position:absolute;inset:0 0 0 auto;width:48%;opacity:.62;mask-image:linear-gradient(90deg,transparent,black 30%)}.collection-hero__cover img{width:100%;height:100%;object-fit:cover}.collection-products{padding-top:70px}
 .detail__layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:clamp(30px,6vw,100px);align-items:start}.detail__gallery-shell{position:sticky;top:105px;border:1px solid rgba(255,255,255,.2);border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(161,136,215,.23),transparent 60%),linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.025));backdrop-filter:blur(24px);box-shadow:0 28px 80px rgba(0,0,0,.28)}.detail__info{padding:clamp(18px,3vw,42px) 0}.detail__meta{font:10px var(--yp-mono);letter-spacing:.12em;text-transform:uppercase;color:#b8a5ef}.detail__price{font:clamp(26px,4vw,46px) var(--yp-display);color:#fff}.detail__description{color:rgba(245,241,251,.7);line-height:1.9}.detail__related{padding-top:60px}.detail__related h2{font:clamp(32px,5vw,64px) var(--yp-display);letter-spacing:-.07em;text-transform:uppercase}
+
+
+/* v0.4 — responsive polish for the Studio portal */
+.portal{min-height:max(760px,calc(100svh - 74px))}
+.portal__backdrop{background-color:#11101c}
+.portal__orb--one{pointer-events:none;will-change:transform}
+.portal__orb--two{pointer-events:none}
+.portal__intro,.portal__specimen,.portal__masthead,.portal__foot{min-width:0}
+.portal__enter:focus-visible,.specimen:focus-visible{outline:2px solid #d8caff;outline-offset:5px}
+.specimen--1{transform:translateY(0) rotate(-1.5deg)}
+.specimen--2{transform:translateY(-18px) rotate(1.2deg)}
+.specimen--3{transform:translateY(7px) rotate(-.8deg)}
+.specimen--1:hover{transform:translateY(-10px) rotate(-.5deg)}
+.specimen--2:hover{transform:translateY(-28px) rotate(.2deg)}
+.specimen--3:hover{transform:translateY(-5px) rotate(.2deg)}
+.portal__image img{transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.specimen:hover .portal__image img{transform:scale(1.045)}
+.portal__placeholder{display:grid;place-items:center;width:100%;height:100%;border:1px solid rgba(255,255,255,.13);background:radial-gradient(ellipse at 50% 42%,rgba(183,161,255,.19),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.06),rgba(8,10,25,.22))}
+.portal__caption{z-index:1}
+@media(max-width:760px){
+ .portal{min-height:0;padding:18px 18px 20px}
+ .portal__masthead{padding-bottom:34px}
+ .portal__intro{padding-top:42px}
+ .portal h1{font-size:clamp(43px,12.4vw,82px);line-height:.9;letter-spacing:-.085em}
+ .portal h1 span{white-space:normal}
+ .portal h1 .portal__outline{padding-left:3vw}
+ .portal__under{margin:24px 0 0 3vw;gap:18px}
+ .portal__under p{max-width:34ch;font-size:12px}
+ .portal__enter{min-height:48px;padding:14px 16px;gap:18px}
+ .portal__specimen{margin:44px 0 34px;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .specimen,.specimen:nth-of-type(3){display:block;height:clamp(190px,58vw,270px)}
+ .specimen--1{transform:translateY(0) rotate(-1deg)}
+ .specimen--2{transform:translateY(10px) rotate(1deg)}
+ .specimen--3{display:none!important}
+ .portal__specimen-label{position:static;grid-column:1/-1;display:flex;flex-direction:row;justify-content:space-between;margin:0 0 2px}
+ .portal__vertical{display:none}
+ .portal__foot{gap:12px;align-items:center;font-size:7px;line-height:1.5}
+ .portal__foot span:first-child{max-width:48%;line-height:1.6}
+ .portal__foot a{white-space:nowrap}
+}
+@media(max-width:380px){
+ .portal h1{font-size:clamp(39px,11.8vw,48px)}
+ .portal__masthead,.portal__foot{letter-spacing:.07em}
+ .portal__foot span:first-child{max-width:42%}
+ .portal__caption{padding:8px 9px}
+ .portal__caption strong{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .specimen,.portal__enter,.portal__image img{transition:none!important}
+ .specimen,.specimen--1,.specimen--2,.specimen--3{transform:none!important}
+}

@@ -28,11 +28,11 @@ export default function Colecciones() {
       <header className="collections-index__head">
         <p className="micro">Archivo Yugen · Obras</p>
         <h1>Historias que dejan algo en nosotros.</h1>
-        <p>Explora las obras que dan contexto a las piezas de Yugen. Cada colección tiene su propio tono, recorrido y selección; puedes entrar en la que despierte tu curiosidad.</p>
+        <p>Obras que dan contexto a las piezas. Cada una, con su propio universo.</p>
         <span className="collections-index__folio">COLECCIONES / ÍNDICE COMPLETO</span>
       </header>
       <section className="collections-index__body" aria-labelledby="collections-index-title">
-        <header className="section__head"><div><p className="micro">Todas las obras</p><h2 id="collections-index-title">El archivo, abierto.</h2></div><p>Las reunimos por la conexión que pueden despertar, no para ponerlas en una misma categoría.</p></header>
+        <header className="section__head"><div><p className="micro">Todas las obras</p><h2 id="collections-index-title">El archivo, abierto.</h2></div><p>Un archivo de historias y piezas conectadas.</p></header>
         <DataState state={works} emptyText="Pronto añadiremos nuevas obras al archivo." render={(items) => (
           <>
             <div className="collections-index__grid">

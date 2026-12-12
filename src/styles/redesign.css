@@ -764,8 +764,6 @@ body {
   --yp-definition: 'Coiny', cursive;
 }
 /* Secondary hierarchy: section headings, distinct from Archivo Black display headlines. */
-.section__head h2,
-.detail__related h2,
 .catalog-page .catalog-shelf__head h2,
 .manifesto-page__principles h2,
 .manifesto-page__works h2,
@@ -796,4 +794,19 @@ body {
   font-weight: 400 !important;
   letter-spacing: 0 !important;
   line-height: 1.65;
+}
+
+
+/* v0.15 — prominent editorial section titles stay in Archivo Black */
+.new-home .section__head h2,
+.new-home .manifesto__body h2,
+.detail__related h2 {
+  font-family: var(--yp-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -.035em !important;
+}
+/* Spicy Rice is reserved for genuinely secondary subheads, not main section titles. */
+.new-home .manifesto__moment-copy h3 {
+  font-family: var(--yp-section) !important;
+  font-weight: 400 !important;
 }

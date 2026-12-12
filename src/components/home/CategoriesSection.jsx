@@ -22,7 +22,7 @@ export default function CategoriesSection({ state }) {
           <p className="micro">Explorar · Formatos</p>
           <h2 id="categories-title">Maneras de llevarse una obra.</h2>
         </div>
-        <p>Una misma conexión puede acompañarte de distintas maneras. Desliza para recorrer las piezas.</p>
+        <p>Una obra. Distintas formas de llevarla contigo.</p>
       </header>
       {isLoading ? (
         <div className="cats cats--loading" aria-hidden="true">{[0, 1, 2, 3].map((index) => <span className="cat-skeleton" key={index} />)}</div>

@@ -9,7 +9,7 @@ export default function NewSection({ state }) {
     <section className="section section--new" aria-labelledby="new-title">
       <header className="section__head" data-reveal>
         <div>
-          <p className="micro">Novedades</p>
+          <p className="micro">Lo último</p>
           <h2 id="new-title">Recién llegadas.</h2>
         </div>
         <Link className="text-link" to="/catalogo">Ver todo el catálogo</Link>

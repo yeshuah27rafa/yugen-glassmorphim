@@ -760,7 +760,7 @@ body {
 
 /* v0.14 — three-level editorial typography */
 :root {
-  --yp-section: 'Spicy Rice', cursive;
+  --yp-section: 'Lilita One', cursive;
   --yp-definition: 'Coiny', cursive;
 }
 /* Secondary hierarchy: section headings, distinct from Archivo Black display headlines. */
@@ -805,7 +805,7 @@ body {
   font-weight: 400 !important;
   letter-spacing: -.035em !important;
 }
-/* Spicy Rice is reserved for genuinely secondary subheads, not main section titles. */
+/* Lilita One is reserved for genuinely secondary subheads, not main section titles. */
 .new-home .manifesto__moment-copy h3 {
   font-family: var(--yp-section) !important;
   font-weight: 400 !important;

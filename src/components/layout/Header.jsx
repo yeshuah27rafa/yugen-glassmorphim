@@ -132,8 +132,8 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
             <Link className="nav-link" to="/colecciones" aria-expanded={open === "col"} aria-controls="panel-col" onClick={(event) => handlePreviewNavigation(event, "col", "/colecciones")} onMouseEnter={() => hoverOpen("col")} onMouseLeave={hoverLeave} onFocus={() => setOpen("col")}>Colecciones</Link>
             <Link className="nav-link nav-link--editorial" to="/manifiesto">Por qué existe Yugen</Link>
           </span>
-          <button type="button" className="nav-link nav-menu" aria-expanded={open === "menu"} aria-controls="panel-menu" onClick={() => toggle("menu")}>
-            {open === "menu" ? "Cerrar" : "Menú"}
+          <button type="button" className="nav-link nav-menu" aria-label={open === "menu" ? "Cerrar menú" : "Abrir menú"} aria-expanded={open === "menu"} aria-controls="panel-menu" onClick={() => toggle("menu")}>
+            <svg className="nav-icon nav-icon--menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18" /></svg>
           </button>
         </nav>
 
@@ -146,14 +146,14 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
         </Link>
 
         <nav className="nav nav--right" aria-label="Búsqueda, cuenta, lista de deseos y carrito">
-          {trigger("search", "Buscar", { className: "nav-link nav-hide-sm" })}
+          {trigger("search", <svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>, { className: "nav-link nav-hide-sm", "aria-label": "Buscar" })}
           <Link className="nav-link nav-hide-sm" to="/cuenta" onMouseEnter={() => hoverOpen("acc")} onMouseLeave={hoverLeave}>Cuenta</Link>
-          <button type="button" className="nav-link nav-show-sm" aria-expanded={open === "search"} aria-controls="panel-search" onClick={() => toggle("search")}>Buscar</button>
+          <button type="button" className="nav-link nav-show-sm" aria-label="Buscar" aria-expanded={open === "search"} aria-controls="panel-search" onClick={() => toggle("search")}><svg className="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
           <button className="nav-link nav-wishlist" type="button" onClick={onOpenWishlist} aria-label={`Abrir lista de deseos, ${wishlistCount} ${wishlistCount === 1 ? "pieza" : "piezas"}`}>
-            <span aria-hidden="true">♡</span> <span className="nav-wishlist__label">Deseos</span> <span className="badge" aria-hidden="true">{wishlistCount}</span>
+            <svg className="nav-icon nav-icon--heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 5.8a5.1 5.1 0 0 0-7.2 0L12 7l-1.2-1.2a5.1 5.1 0 0 0-7.2 7.2l1.2 1.2L12 21l7.2-6.8 1.2-1.2a5.1 5.1 0 0 0 0-7.2Z"/></svg><span className="nav-wishlist__label">Deseos</span><span className="badge" aria-hidden="true">{wishlistCount}</span>
           </button>
           <button className="nav-link nav-cart" type="button" onClick={onOpenCart} aria-label={`Abrir vista rápida del carrito, ${cartCount} ${cartCount === 1 ? "pieza" : "piezas"}`}>
-            Carrito <span className="badge" aria-hidden="true">{cartCount}</span>
+            <svg className="nav-icon nav-icon--bag" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15l-1 13h-13l-1-13Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span className="nav-cart__label">Carrito</span><span className="badge" aria-hidden="true">{cartCount}</span>
           </button>
         </nav>
       </header>
@@ -183,6 +183,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
         </form>
       </div>
 
+      <button className="menu-drawer-backdrop" type="button" aria-label="Cerrar menú" hidden={open !== "menu"} onClick={() => setOpen(null)} />
       <div className={`panel panel--menu${open === "menu" ? " is-on" : ""}`} id="panel-menu" hidden={open !== "menu"}>
         <p className="panel__label">Explora Yugen</p>
         <ul className="menu-accordion">

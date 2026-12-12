@@ -78,7 +78,7 @@ export default function CartDrawer() {
       <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar vista rápida del carrito" onClick={() => setOpen(false)} />
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <header className="cart-drawer__head">
-          <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Carrito <span>{count}</span></h2></div>
+          <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Tu carrito <span aria-live="polite" aria-atomic="true">{count}</span></h2></div>
           <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar carrito">×</button>
         </header>
         {detail.status === "loading" ? <div className="cart-drawer__state"><p className="status status--loading">Comprobando piezas…</p></div> : null}
@@ -86,7 +86,7 @@ export default function CartDrawer() {
           <div className="cart-drawer__state"><p className="status status--error" role="alert">{detail.error}</p><button className="btn-ghost" type="button" onClick={() => setRetry((value) => value + 1)}>Reintentar</button></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length === 0 ? (
-          <div className="cart-drawer__empty"><span aria-hidden="true">✳</span><h3>Aún no hay piezas aquí.</h3><p>Explora el catálogo y guarda las que quieras tener cerca.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
+          <div className="cart-drawer__empty"><span aria-hidden="true">✳</span><h3>Aún no hay piezas aquí.</h3><p>Tu próxima pieza puede estar esperándote.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length > 0 ? (
           <>

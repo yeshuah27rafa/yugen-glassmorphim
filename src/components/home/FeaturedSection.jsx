@@ -11,7 +11,7 @@ export default function FeaturedSection({ state }) {
           <p className="micro">Selección</p>
           <h2 id="featured-title">Piezas que hoy recomendamos.</h2>
         </div>
-        <p>Elegidas por su diseño y su conexión con la obra. Cuando hay una historia que contar, también la encontrarás en su ficha.</p>
+        <p>Una selección guiada por el diseño y la conexión con cada obra.</p>
       </header>
       <DataState
         state={state}

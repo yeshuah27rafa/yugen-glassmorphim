@@ -756,3 +756,44 @@ body {
     flex-basis: 22px !important;
   }
 }
+
+
+/* v0.14 — three-level editorial typography */
+:root {
+  --yp-section: 'Spicy Rice', cursive;
+  --yp-definition: 'Coiny', cursive;
+}
+/* Secondary hierarchy: section headings, distinct from Archivo Black display headlines. */
+.section__head h2,
+.detail__related h2,
+.catalog-page .catalog-shelf__head h2,
+.manifesto-page__principles h2,
+.manifesto-page__works h2,
+.manifesto-page__meaning h2,
+.manifesto-page__closing h2,
+.collections-index__head h2,
+.collection-hero__copy h2,
+.works__title,
+.manifesto-work__copy h3,
+.manifesto__moment-copy h3 {
+  font-family: var(--yp-section) !important;
+  font-weight: 400 !important;
+  letter-spacing: .015em !important;
+}
+/* Definition and explanatory copy: expressive rounded lettering, not a generic system sans. */
+.manifesto-page__field-copy > p:not(.micro),
+.manifesto-page__principle p,
+.manifesto-page__works > header > p:last-child,
+.manifesto-page__meaning p:not(.micro),
+.manifesto-page__intro,
+.manifesto__lead,
+.manifesto__moment-copy p,
+.collection-hero__copy > p,
+.detail__description,
+.detail__copy,
+.editorial-card p {
+  font-family: var(--yp-definition) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  line-height: 1.65;
+}

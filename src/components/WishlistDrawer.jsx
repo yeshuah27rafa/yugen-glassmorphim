@@ -50,11 +50,11 @@ export default function WishlistDrawer() {
       <aside className="cart-drawer wishlist-drawer" role="dialog" aria-modal="true" aria-labelledby="wishlist-drawer-title">
         <header className="cart-drawer__head">
           <div><p className="micro">Piezas para volver a mirar</p><h2 id="wishlist-drawer-title">Mi lista <span>{count}</span></h2></div>
-          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar lista">×</button>
+          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar lista">Cerrar</button>
         </header>
         {syncError ? <p className="status status--error wishlist-drawer__error" role="alert">{syncError}</p> : null}
         {items.length === 0 ? (
-          <div className="cart-drawer__empty"><span aria-hidden="true">♡</span><h3>Tu lista está empezando.</h3><p>Guarda las piezas que te interesan y vuelve a ellas cuando quieras.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
+          <div className="cart-drawer__empty"><h3>Tu lista está empezando.</h3><p>Guarda las piezas que te interesan y vuelve a ellas cuando quieras.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
         ) : (
           <ul className="cart-drawer__lines wishlist-drawer__lines">
             {items.map((item) => (

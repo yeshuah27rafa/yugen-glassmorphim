@@ -86,7 +86,7 @@ export default function CartDrawer() {
           <div className="cart-drawer__state"><p className="status status--error" role="alert">{detail.error}</p><button className="btn-ghost" type="button" onClick={() => setRetry((value) => value + 1)}>Reintentar</button></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length === 0 ? (
-          <div className="cart-drawer__empty"><span aria-hidden="true">✳</span><h3>Aún no hay piezas aquí.</h3><p>Explora el catálogo y guarda las que quieras tener cerca.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
+          <div className="cart-drawer__empty"><h3>Aún no hay piezas aquí.</h3><p>Explora el catálogo y guarda las que quieras tener cerca.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length > 0 ? (
           <>

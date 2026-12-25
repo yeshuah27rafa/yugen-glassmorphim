@@ -65,7 +65,7 @@ export default function Carrito() {
       <section className="cart-page">
         <BackLink to="/catalogo">Seguir explorando</BackLink>
         <p className="micro">Tu selección</p>
-        <h1>Tu carrito está vacío</h1>
+        <h1>Tu selección está vacía</h1>
         <p className="status">Todavía no agregas piezas. Explora el catálogo y guarda aquí las que te interesan.</p>
         <Link className="button" to="/catalogo">Ver catálogo</Link>
       </section>
@@ -76,7 +76,7 @@ export default function Carrito() {
     <section className="cart-page">
       <BackLink to="/catalogo">Seguir explorando</BackLink>
       <p className="micro">Tu selección · {totalUnits} {totalUnits === 1 ? "pieza" : "piezas"}</p>
-      <h1>Tu carrito</h1>
+      <h1>Tu selección</h1>
       <p className="status">Se guarda en este navegador. Puedes crear tu cuenta después y seguirá aquí.</p>
 
       {detail.status === "loading" ? <p className="status status--loading" role="status">Comprobando precios y disponibilidad…</p> : null}
@@ -148,7 +148,7 @@ export default function Carrito() {
           <div className="cart-summary">
             <p>Total de piezas con precio: <strong>{formatPrice(total)}</strong></p>
             {hasUnpriced ? <p className="status">Algunas piezas se consultan por precio y no suman al total.</p> : null}
-            <p className="status">El pago es contra entrega o al retirar, según lo coordinemos.</p>
+            <p className="status">No pagas nada ahora. Yugen confirma disponibilidad y coordina contigo.</p>
           </div>
         </>
       ) : null}

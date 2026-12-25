@@ -79,7 +79,7 @@ export default function CartDrawer() {
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <header className="cart-drawer__head">
           <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Tu selección <span>{count}</span></h2></div>
-          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar selección">×</button>
+          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar selección">Cerrar</button>
         </header>
         {detail.status === "loading" ? <div className="cart-drawer__state"><p className="status status--loading">Comprobando piezas…</p></div> : null}
         {detail.status === "error" ? (

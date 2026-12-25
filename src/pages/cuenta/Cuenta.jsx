@@ -218,8 +218,8 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       {notice.text !== "" ? <p className={notice.kind === "error" ? "status status--error account-notice" : "status account-notice"} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p> : null}
 
       <nav className="account-shortcuts" aria-label="Navegación de tu cuenta">
-        <Link to="/cuenta/solicitudes"><span className="account-shortcuts__index">01</span><strong>Mis solicitudes</strong><span>Consultar actividad ↗</span></Link>
-        <Link to="/favoritos"><span className="account-shortcuts__index">02</span><strong>Lista de deseos</strong><span>{wishlist.count} {wishlist.count === 1 ? "pieza guardada" : "piezas guardadas"} ↗</span></Link>
+        <Link to="/cuenta/solicitudes"><span className="account-shortcuts__index">01</span><strong>Mis solicitudes</strong><span>Consultar actividad</span></Link>
+        <Link to="/favoritos"><span className="account-shortcuts__index">02</span><strong>Lista de deseos</strong><span>{wishlist.count} {wishlist.count === 1 ? "pieza guardada" : "piezas guardadas"}</span></Link>
         <a href="#datos-cuenta"><span className="account-shortcuts__index">03</span><strong>Mis datos</strong><span>Perfil y seguridad ↓</span></a>
       </nav>
 
@@ -233,14 +233,14 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       </section>
 
       <section className="account-recent" aria-labelledby="account-recent-title">
-        <div className="account-recent__head"><div><p className="micro">Actividad reciente</p><h2 id="account-recent-title">Tus últimas solicitudes.</h2></div><Link className="text-link" to="/cuenta/solicitudes">Ver historial ↗</Link></div>
-        {requestsLoading ? <p className="status status--loading">Cargando tu actividad…</p> : requests.length === 0 ? <div className="account-recent__empty"><div><strong>Aquí comenzará tu historial.</strong><p>Cuando envíes una solicitud, podrás consultar su evolución desde este espacio.</p></div><Link className="link-button" to="/catalogo">Explorar catálogo ↗</Link></div> : (
+        <div className="account-recent__head"><div><p className="micro">Actividad reciente</p><h2 id="account-recent-title">Tus últimas solicitudes.</h2></div><Link className="text-link" to="/cuenta/solicitudes">Ver historial</Link></div>
+        {requestsLoading ? <p className="status status--loading">Cargando tu actividad…</p> : requests.length === 0 ? <div className="account-recent__empty"><div><strong>Aquí comenzará tu historial.</strong><p>Cuando envíes una solicitud, podrás consultar su evolución desde este espacio.</p></div><Link className="link-button" to="/catalogo">Explorar catálogo</Link></div> : (
           <div className="account-recent__list">{requests.slice(0, 3).map((request) => { const first = request.items?.[0]; return <article className="account-recent__item" key={request.code}>
             <Link className="account-recent__item-main" to={`/cuenta/solicitudes/${encodeURIComponent(request.code)}`} aria-label={`Abrir seguimiento de la solicitud ${request.code}`}>
               <div className="account-recent__image">{first?.image?.url ? <ProductImage image={first.image} product={{ name: first.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
               <div className="account-recent__copy"><small>{request.code} · {new Date(request.createdAt).toLocaleDateString("es-PA")}</small><strong>{first?.name || "Solicitud"}{request.items?.length > 1 ? ` y ${request.items.length - 1} más` : ""}</strong><span>{request.items?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) || 0} piezas</span></div>
               <span className={`request-status request-status--${request.status === "nueva" ? "process" : ["rechazada", "cancelada"].includes(request.status) ? "danger" : "success"}`}>{request.status === "nueva" ? "En proceso" : ["rechazada", "cancelada"].includes(request.status) ? "Cancelada" : "Aprobada"}</span>
-              <span className="account-recent__arrow" aria-hidden="true">↗</span>
+              <span className="account-recent__arrow" aria-hidden="true"></span>
             </Link>
             <button className="btn-ghost account-recent__preview" type="button" onClick={() => setPreviewRequest(request)} aria-label={`Previsualizar solicitud ${request.code}`}>Vista previa</button>
           </article>; })}</div>

@@ -30,7 +30,7 @@ export default function WishlistToggle({ product, variant = "floating", classNam
       disabled={busy}
       onClick={handleClick}
     >
-      <span aria-hidden="true">{saved ? "♥" : "♡"}</span>
+      <span>{saved ? "Guardado" : "Guardar"}</span>
       {variant === "inline" ? <span>{saved ? "Guardado en mi lista" : "Guardar en mi lista de deseos"}</span> : null}
     </button>
     {error ? <span className="wishlist-toggle__error" role="alert">{error}</span> : null}

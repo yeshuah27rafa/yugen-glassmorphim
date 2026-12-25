@@ -111,7 +111,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
             <Link className="nav-link nav-link--editorial" to="/manifiesto">Por qué existe Yugen</Link>
           </span>
           <button type="button" className="nav-link nav-menu" aria-expanded={open === "menu"} aria-controls="panel-menu" onClick={() => toggle("menu")}>
-            {open === "menu" ? "Cerrar" : "Menú"}
+            <span className="menu-glyph" aria-hidden="true"><i/><i/><i/></span><span className="menu-word">{open === "menu" ? "Cerrar" : "Explorar"}</span>
           </button>
         </nav>
 
@@ -125,7 +125,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
 
         <nav className="nav nav--right" aria-label="Búsqueda, cuenta, lista de deseos y carrito">
           {trigger("search", "Buscar", { className: "nav-link nav-hide-sm" })}
-          <Link className="nav-link nav-hide-sm" to="/cuenta" onMouseEnter={() => hoverOpen("acc")} onMouseLeave={hoverLeave}>Cuenta</Link>
+          <Link className="nav-link nav-hide-sm nav-account" to="/cuenta" aria-label="Mi cuenta" onMouseEnter={() => hoverOpen("acc")} onMouseLeave={hoverLeave}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.7-4 3.2-6 7.5-6s6.8 2 7.5 6"/></svg><span>Cuenta</span></Link>
           <button type="button" className="nav-link nav-show-sm" aria-expanded={open === "search"} aria-controls="panel-search" onClick={() => toggle("search")}>Buscar</button>
           <button className="nav-link nav-wishlist" type="button" onClick={onOpenWishlist} aria-label={`Abrir lista de deseos, ${wishlistCount} ${wishlistCount === 1 ? "pieza" : "piezas"}`}>
             <span aria-hidden="true">♡</span> <span className="nav-wishlist__label">Deseos</span> <span className="badge" aria-hidden="true">{wishlistCount}</span>

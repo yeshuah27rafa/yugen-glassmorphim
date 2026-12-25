@@ -36,14 +36,16 @@ export default function Home() {
 
   return (
     <>
-      <Hero products={heroProducts} />
-      <ScrollBands works={works} categories={categories} />
-      <EditorialSection />
-      <FeaturedSection state={recommended} />
-      <CategoriesSection state={categories} />
-      <WorksSection state={works} />
-      <NewSection state={newest} />
-      <ContactSection />
+      <div className="neo-home">
+        <Hero products={heroProducts} />
+        <ScrollBands works={works} categories={categories} />
+        <FeaturedSection state={recommended} />
+        <CategoriesSection state={categories} />
+        <WorksSection state={works} />
+        <EditorialSection />
+        <NewSection state={newest} />
+        <ContactSection />
+      </div>
     </>
   );
 }

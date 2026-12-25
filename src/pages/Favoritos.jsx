@@ -10,7 +10,6 @@ export default function Favoritos() {
       <BackLink to="/catalogo">Volver al catálogo</BackLink>
       <header className="wishlist-page__head">
         <div><p className="micro">Tu selección personal · {String(count).padStart(2, "0")} piezas</p><h1>Una lista para volver.</h1><p>Guarda aquí aquello que te gustaría encontrar de nuevo.</p></div>
-        <span aria-hidden="true">♡</span>
       </header>
       {syncError ? <p className="status status--error" role="alert">{syncError}</p> : null}
       {items.length === 0 ? (

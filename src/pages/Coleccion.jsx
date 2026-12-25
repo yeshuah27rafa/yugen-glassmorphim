@@ -36,7 +36,7 @@ export default function Coleccion() {
           <h1>{item.title}</h1>
           {item.year ? <p className="collection-hero__year">{item.year}</p> : null}
           {item.synopsis ? <p className="collection-hero__synopsis">{item.synopsis}</p> : <p className="collection-hero__synopsis">Una colección de piezas vinculadas a este universo.</p>}
-          <Link className="text-link" to={`/catalogo?work=${encodeURIComponent(item.slug)}`}>Ver todas las piezas de esta obra ↗</Link>
+          <Link className="text-link" to={`/catalogo?work=${encodeURIComponent(item.slug)}`}>Ver todas las piezas de esta obra</Link>
         </div>
         <span className="collection-hero__ghost" aria-hidden="true">{item.title.slice(0, 1)}</span>
       </header>

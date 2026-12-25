@@ -75,11 +75,11 @@ export default function CartDrawer() {
 
   return (
     <div className="cart-drawer-layer">
-      <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar vista rápida del carrito" onClick={() => setOpen(false)} />
+      <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar vista rápida de tu selección" onClick={() => setOpen(false)} />
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <header className="cart-drawer__head">
-          <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Carrito <span>{count}</span></h2></div>
-          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar carrito">×</button>
+          <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Tu selección <span>{count}</span></h2></div>
+          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar selección">×</button>
         </header>
         {detail.status === "loading" ? <div className="cart-drawer__state"><p className="status status--loading">Comprobando piezas…</p></div> : null}
         {detail.status === "error" ? (
@@ -117,7 +117,7 @@ export default function CartDrawer() {
             <footer className="cart-drawer__foot">
               <div className="cart-drawer__total"><span>Total de piezas con precio</span><strong>{formatPrice(total)}</strong></div>
               {hasUnpriced ? <p className="status">Algunas piezas se consultan por precio.</p> : null}
-              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Ver carrito completo</Link>
+              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Ver selección completa</Link>
               <button className="link-button cart-drawer__continue" type="button" onClick={() => setOpen(false)}>Seguir explorando</button>
             </footer>
           </>

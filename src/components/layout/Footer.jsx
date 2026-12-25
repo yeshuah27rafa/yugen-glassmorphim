@@ -14,7 +14,7 @@ export default function Footer({ categories }) {
         <nav aria-label="Catálogo">
           <h2>Catálogo</h2>
           {(categories && categories.status === "ready" ? categories.data.slice(0, 4) : []).map((c) => <Link key={c.slug} to={`/catalogo?category=${c.slug}`}>{c.name}</Link>)}
-          <Link to="/catalogo">Ver todo el catálogo ↗</Link>
+          <Link to="/catalogo">Ver todo el catálogo</Link>
         </nav>
         <nav aria-label="Cuenta">
           <h2>Cuenta</h2>

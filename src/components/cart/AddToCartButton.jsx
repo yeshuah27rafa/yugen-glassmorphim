@@ -23,7 +23,7 @@ export default function AddToCartButton({ productId, availability }) {
       {message !== "" ? (
         <div className="add-to-cart__feedback" role="status" aria-live="polite">
           <p className={added ? "status" : "status status--error"}>{message}</p>
-          {added ? <Link className="link-button" to="/carrito">Ver carrito →</Link> : null}
+          {added ? <Link className="link-button" to="/carrito">Ver carrito</Link> : null}
         </div>
       ) : null}
     </div>

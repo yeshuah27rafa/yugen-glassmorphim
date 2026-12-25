@@ -26,7 +26,7 @@ function WorkCard({ work, index }) {
       <div className="manifesto-work__copy">
         <div><h3>{work.title}</h3>{work.year ? <span>{work.year}</span> : null}</div>
         {work.synopsis ? <p className="manifesto-work__synopsis">{work.synopsis}</p> : <p>Una obra que puede abrir distintas formas de mirar y conectar.</p>}
-        <span className="manifesto-work__link">Explorar colección ↗</span>
+        <span className="manifesto-work__link">Explorar colección</span>
       </div>
     </Link>
   );
@@ -97,7 +97,7 @@ export default function Manifiesto() {
         ) : (
           <div className="manifesto-discover__loading" aria-hidden="true"><span /><span /><span /></div>
         )}
-        <Link className="text-link manifesto-discover__all" to="/colecciones">Explorar todas las colecciones ↗</Link>
+        <Link className="text-link manifesto-discover__all" to="/colecciones">Explorar todas las colecciones</Link>
       </section>
 
       <section className="manifesto-page__origin manifesto-origin" aria-labelledby="manifesto-origin-title">

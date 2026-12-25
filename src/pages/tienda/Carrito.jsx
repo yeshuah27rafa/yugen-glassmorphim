@@ -64,9 +64,9 @@ export default function Carrito() {
     return (
       <section className="cart-page">
         <BackLink to="/catalogo">Seguir explorando</BackLink>
-        <p className="micro">Tu selección</p>
-        <h1>Tu selección está vacía</h1>
-        <p className="status">Todavía no agregas piezas. Explora el catálogo y guarda aquí las que te interesan.</p>
+        <p className="micro">Carrito</p>
+        <h1>Carrito está vacía</h1>
+        <p className="status">Todavía no has añadido piezas. Explora el catálogo para empezar.</p>
         <Link className="button" to="/catalogo">Ver catálogo</Link>
       </section>
     );
@@ -75,9 +75,9 @@ export default function Carrito() {
   return (
     <section className="cart-page">
       <BackLink to="/catalogo">Seguir explorando</BackLink>
-      <p className="micro">Tu selección · {totalUnits} {totalUnits === 1 ? "pieza" : "piezas"}</p>
-      <h1>Tu selección</h1>
-      <p className="status">Se guarda en este navegador. Puedes crear tu cuenta después y seguirá aquí.</p>
+      <p className="micro">Carrito · {totalUnits} {totalUnits === 1 ? "pieza" : "piezas"}</p>
+      <h1>Carrito</h1>
+      <p className="status">Tu carrito se conserva en este navegador. Puedes crear tu cuenta después y seguirá aquí.</p>
 
       {detail.status === "loading" ? <p className="status status--loading" role="status">Comprobando precios y disponibilidad…</p> : null}
       {detail.status === "error" ? (
@@ -178,7 +178,7 @@ export default function Carrito() {
           onClick={handleRequest}
           disabled={detail.status !== "ready" || priced.length === 0}
         >
-          Solicitar piezas
+          Continuar con la solicitud
         </button>
       ) : loggedIn === null ? <p className="status status--loading" role="status">Comprobando tu cuenta…</p> : null}
     </section>

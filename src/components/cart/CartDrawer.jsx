@@ -16,8 +16,8 @@ export default function CartDrawer() {
   const previousFocus = useRef(null);
   const linesKey = JSON.stringify(lines);
   const count = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const total = useMemo(() => detail.lines.reduce((sum, line) => sum + (!line.missing && line.price !== null ? line.price * line.quantity : 0), 0), [detail.lines]);
-  const hasUnpriced = detail.lines.some((line) => !line.missing && line.price === null);
+  const total = useMemo(() => detail.lines.reduce((sum, line) => sum + (line.missing === false && line.price !== null ? line.price * line.quantity : 0), 0), [detail.lines]);
+  const hasUnpriced = detail.lines.some((line) => line.missing === false && line.price === null);
 
   useEffect(() => {
     function show() {
@@ -75,18 +75,18 @@ export default function CartDrawer() {
 
   return (
     <div className="cart-drawer-layer">
-      <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar vista rápida de tu selección" onClick={() => setOpen(false)} />
+      <button className="cart-drawer-backdrop" type="button" aria-label="Cerrar vista rápida del carrito" onClick={() => setOpen(false)} />
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <header className="cart-drawer__head">
-          <div><p className="micro">Tu selección</p><h2 id="cart-drawer-title">Tu selección <span>{count}</span></h2></div>
-          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar selección">Cerrar</button>
+          <div><p className="micro">Carrito</p><h2 id="cart-drawer-title">Carrito <span>{count}</span></h2></div>
+          <button className="cart-drawer__close" ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label="Cerrar carrito">Cerrar</button>
         </header>
         {detail.status === "loading" ? <div className="cart-drawer__state"><p className="status status--loading">Comprobando piezas…</p></div> : null}
         {detail.status === "error" ? (
           <div className="cart-drawer__state"><p className="status status--error" role="alert">{detail.error}</p><button className="btn-ghost" type="button" onClick={() => setRetry((value) => value + 1)}>Reintentar</button></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length === 0 ? (
-          <div className="cart-drawer__empty"><h3>Aún no hay piezas aquí.</h3><p>Explora el catálogo y guarda las que quieras tener cerca.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
+          <div className="cart-drawer__empty"><h3>Aún no hay piezas aquí.</h3><p>Explora el catálogo y añade las piezas que quieras solicitar.</p><Link className="button" to="/catalogo" onClick={() => setOpen(false)}>Explorar catálogo</Link></div>
         ) : null}
         {detail.status === "ready" && detail.lines.length > 0 ? (
           <>
@@ -117,8 +117,8 @@ export default function CartDrawer() {
             <footer className="cart-drawer__foot">
               <div className="cart-drawer__total"><span>Total de piezas con precio</span><strong>{formatPrice(total)}</strong></div>
               {hasUnpriced ? <p className="status">Algunas piezas se consultan por precio.</p> : null}
-              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Ver selección completa</Link>
-              <button className="link-button cart-drawer__continue" type="button" onClick={() => setOpen(false)}>Seguir explorando</button>
+              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Ver carrito</Link>
+              <button className="link-button cart-drawer__continue" type="button" onClick={() => setOpen(false)}>Seguir viendo</button>
             </footer>
           </>
         ) : null}

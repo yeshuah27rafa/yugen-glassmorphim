@@ -133,7 +133,7 @@ export default function Cuenta() {
       : '<p class="empty">Todavía no hay solicitudes registradas.</p>';
     const wishlistHtml = (data.wishlist || []).length
       ? `<ul class="wishlist">${data.wishlist.map((item) => `<li><strong>${escapeExport(item.name)}</strong><span>${escapeExport(item.category || "Pieza")}</span></li>`).join("")}</ul>`
-      : '<p class="empty">No hay piezas guardadas en tu lista de deseos.</p>';
+      : '<p class="empty">No hay piezas guardadas en tu Favoritos.</p>';
 
     return `<!doctype html>
 <html lang="es">

@@ -27,7 +27,7 @@
 .menu-drawer__categories{display:grid;gap:7px}.menu-drawer__categories>a{display:flex;align-items:center;gap:12px;color:var(--perla);text-decoration:none;font-size:14px;min-height:52px}
 .menu-drawer__category-art{width:42px;height:42px;overflow:hidden;background:var(--perla);display:grid;place-items:center}.menu-drawer__category-art>*{width:100%;height:100%;object-fit:cover}
 .menu-drawer__works{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.menu-drawer__works>a{display:grid;gap:5px;color:var(--perla);font-size:12px;text-decoration:none}
-.menu-drawer__works img,.menu-drawer__work-placeholder{width:100%;height:88px;object-fit:cover;background:var(--ciruela}
+.menu-drawer__works img,.menu-drawer__work-placeholder{width:100%;height:88px;object-fit:cover;background:var(--ciruela)}
 .menu-drawer__retry{font-size:13px;color:#d9d0e3}.menu-drawer__retry button{border:0;background:none;text-decoration:underline}
 .menu-drawer__skeleton{display:grid;gap:9px}.menu-drawer__skeleton span{height:48px;background:#ffffff16;animation:menu-pulse 1.1s ease-in-out infinite alternate}
 .menu-drawer__skeleton--works{grid-template-columns:repeat(2,1fr)}.menu-drawer__skeleton--works span{height:100px}

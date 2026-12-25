@@ -2,7 +2,7 @@
 // Formulario de solicitud. Requiere sesión de cliente. WhatsApp obligatorio, o correo si no hay WhatsApp.
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
-import { clientePost, clienteGet, setCustomerCsrfToken } from "../../api/client.js";
+import { apiPost, clientePost, clienteGet, setCustomerCsrfToken } from "../../api/client.js";
 import { useCart } from "../../hooks/useCart.js";
 import { writeCart } from "../../utils/cartStorage.js";
 import BackLink from "../../components/layout/BackLink.jsx";
@@ -47,8 +47,14 @@ export default function Solicitud() {
     setSending(true);
     setError("");
     try {
+      const latestCart = await apiPost("/carrito/resumen", { items: lines });
+      const availableLines = (latestCart.lines || []).filter((line) => line.missing === false);
+      if (availableLines.length === 0) {
+        setError("No hay piezas disponibles para incluir en la solicitud. Vuelve al carrito para revisar el catálogo.");
+        return;
+      }
       const response = await clientePost("/solicitudes", {
-        items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+        items: availableLines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
         deliveryMethod: data.get("deliveryMethod"),
         whatsapp: String(data.get("whatsapp") || ""),
         useEmailOnly: useEmail,

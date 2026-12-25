@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..500&family=Shippori+Mincho+B1:wght@800&display=swap');
+
+/* YUGEN — Segunda ronda / paleta de crepúsculo */
+:root{
+ --noche:#221B3A;
+ --ciruela:#4A2147;
+ --pino:#1F4D45;
+ --bruma:#DCD5E6;
+ --perla:#F1ECF4;
+ --linterna:#F0A63A;
+ --texto-suave:#4E4668;
+ --favorito:#C2415A;
+ --estado-disponible:#1F5C50;
+ --estado-aviso:#7A4E00;
+ --estado-error:#A3203A;
+ --papel:var(--bruma);
+ --hoja:var(--perla);
+ --tinta:var(--noche);
+ --grafito:var(--texto-suave);
+ --linea:#BDB3CB;
+ --cobalto:var(--linterna);
+ --cobalto-hondo:#D78A20;
+ --disponible:var(--estado-disponible);
+ --aviso:var(--estado-aviso);
+ --error:var(--estado-error);
+ --font-display:"Shippori Mincho B1",Georgia,serif;
+ --font-heading:"Bricolage Grotesque",Arial,sans-serif;
+ --font-ui:"Instrument Sans",Arial,sans-serif;
+ --edition-gutter:clamp(16px,4vw,64px);
+ --night:var(--noche);
+ --ink:var(--noche);
+ --wine:var(--ciruela);
+ --burg:var(--ciruela);
+ --violet:var(--ciruela);
+ --iris:var(--favorito);
+ --moss:var(--pino);
+ --cream:var(--perla);
+ --gold:var(--linterna);
+ --vermil:var(--favorito);
+ --ash:#BDB3CB;
+ --err:#F0A6B0;
+ --bg:var(--bruma);
+ --surface:var(--perla);
+ --surface-2:#E7DFED;
+ --text:var(--noche);
+ --muted:var(--texto-suave);
+ --line:rgba(34,27,58,.22);
+ --line-soft:rgba(34,27,58,.12);
+ color-scheme:light;
+}
+html,body{background:var(--bruma);color:var(--noche)}
+body{font-family:var(--font-ui);font-size:16px;line-height:1.6}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2.5rem,6vw,6rem)}
+h2,h3,h4,.edition-section-head h2,.edition-category-list strong,.edition-product__copy strong,.detail__title,.admin-panel__head h1{font-family:var(--font-heading);font-weight:700}
+p,li,label,input,select,textarea,button{font-family:var(--font-ui)}
+.micro,.edition-intro span,.edition-library__heading,.edition-open__folio,.edition-product__copy>span,.edition-product__copy small,.edition-section-head>div>span,.edition-manifesto__sticky>span,.edition-colophon>div>span,.catalog-count,.edition-search__top,.edition-search__panel>p{font-size:13px;letter-spacing:.08em}
+.edition-header{background:var(--noche);color:var(--perla);border-color:#ffffff2b}
+.edition-header a,.edition-header button{color:var(--perla);font-size:13px}
+.edition-header a:hover,.edition-header button:hover{color:var(--linterna)}
+.edition-wordmark{color:var(--perla);font-family:var(--font-display)}
+.edition-wordmark span{color:#DCD5E6;font-size:10px}
+.edition-header__right span{color:var(--linterna)}
+.edition-header kbd{border-color:#ffffff60;color:var(--perla)}
+.edition-mobile-nav{background:var(--noche);color:var(--perla);border-color:#ffffff30}
+.edition-mobile-nav a,.edition-mobile-nav button{color:var(--perla)}
+.edition-mobile-nav a[aria-current=page],.edition-mobile-nav button[aria-current=page]{color:var(--linterna)}
+.edition-search{background:#221B3Aeb}
+.edition-search__panel{background:var(--perla);color:var(--noche)}
+.edition-search input{color:var(--noche);border-color:var(--noche);font-family:var(--font-heading)}
+.edition-search form button,.button,.edition-open__obi>a{background:var(--linterna);border-color:var(--linterna);color:var(--noche);font-weight:700}
+.edition-search form button:hover,.button:hover,.edition-open__obi>a:hover{background:#D78A20;border-color:#D78A20;color:var(--noche)}
+.edition-home{background:var(--bruma)}
+.edition-intro{background:var(--bruma);color:var(--texto-suave);border-color:var(--linea)}
+.edition-intro p{color:var(--noche)}
+.edition-library{background:var(--bruma)}
+.edition-shelf{background:var(--perla);border-color:var(--linea)}
+.edition-spines{background:#C8BED4}
+.edition-open{background:var(--perla);color:var(--noche)}
+.edition-open__image{background:var(--noche)}
+.edition-open__folio{color:var(--texto-suave)}
+.edition-open__obi{border-color:var(--work-ink,var(--ciruela))}
+.edition-open__obi>div>span,.edition-open__obi p{color:var(--texto-suave)}
+.edition-arrivals,.edition-categories,.edition-featured{background:var(--bruma);border-color:var(--linea);color:var(--noche)}
+.edition-section-head>div>span,.edition-manifesto__sticky>span,.edition-colophon>div>span{color:var(--texto-suave)}
+.edition-section-head>p{color:var(--texto-suave)}
+.edition-section-head>a,.edition-category-list a:hover{color:var(--ciruela)}
+.edition-product__image{background:var(--perla)}
+.edition-product__image img{mix-blend-mode:multiply}
+.edition-product__obi{border-color:var(--ciruela)}
+.edition-product__copy>span,.edition-product__copy small{color:var(--texto-suave)}
+.edition-product__price{color:var(--noche);font-family:var(--font-heading);font-size:16px}
+.edition-product__action .button{background:var(--noche);border-color:var(--noche);color:var(--perla)}
+.edition-product__action .button:hover{background:var(--ciruela);border-color:var(--ciruela)}
+.edition-manifesto{background:var(--ciruela);color:var(--perla)}
+.edition-manifesto__sticky p,.edition-manifesto__steps p{color:#E3D6E3}
+.edition-manifesto__sticky a{color:var(--linterna);border-color:var(--linterna)}
+.edition-manifesto__steps article{border-color:#ffffff40}
+.edition-manifesto__steps article>span{color:var(--linterna)}
+.edition-featured{background:var(--pino);color:var(--perla)}
+.edition-featured .edition-section-head>div>span,.edition-featured .edition-section-head>p{color:#E0E9E5}
+.edition-featured .edition-section-head>a{color:var(--linterna)}
+.edition-colophon{background:var(--noche);color:var(--perla)}
+.edition-colophon__contact p{color:#DCD5E6}
+.edition-colophon__contact a{color:var(--linterna);border-color:var(--linterna)}
+.catalog-page,.detail,.detail-status,.cart-page,.cuenta-page,.admin-page,.soon,.wishlist-page{color:var(--noche)}
+.catalog-page,.wishlist-page,.cuenta-page,.cart-page{background:var(--bruma)}
+.filter-bar{background:#DCD5E6ed;border-color:var(--linea)}
+.chip,.field input,.field select,.field textarea{background:var(--perla);color:var(--noche);border-color:var(--linea)}
+.chip[aria-pressed=true]{background:var(--noche);color:var(--perla);border-color:var(--noche)}
+.field{color:var(--texto-suave)}
+.catalog-shelf{border-color:var(--linea)}
+.catalog-shelf__head .micro,.catalog-count{color:var(--texto-suave)}
+.product-card,.edition-product{color:var(--noche)}
+.product-card__media{background:var(--perla)}
+.product-card__body{background:var(--perla)}
+.product-card__work,.product-card__meta,.product-card__reason{color:var(--texto-suave)}
+.product-card__price{font-family:var(--font-heading);font-weight:700;font-variant-numeric:tabular-nums}
+.avail--en_stock,.detail__availability--en_stock{color:var(--estado-disponible)}
+.avail--agotado,.detail__availability--agotado{color:var(--estado-error)}
+.detail__gallery-shell{background:var(--noche);color:var(--perla)}
+.detail__gallery-shell .gallery__main{background:var(--noche)}
+.detail__gallery-shell .gallery__thumbs button{background:var(--perla);border-color:#ffffff50}
+.detail__info{background:var(--perla);color:var(--noche);padding:clamp(20px,3vw,36px)}
+.detail__meta,.detail__description,.ficha p{color:var(--texto-suave)}
+.detail__price{font:700 clamp(28px,3vw,40px)/1.1 var(--font-heading);font-variant-numeric:tabular-nums}
+.detail__availability{color:var(--estado-disponible)}
+.detail__info .add-to-cart{background:var(--perla);border-color:var(--noche)}
+.detail__info .add-to-cart .button{background:var(--linterna);color:var(--noche);border-color:var(--linterna)}
+.detail__related{border-color:var(--linea)}
+.wishlist-page__head{border-color:var(--linea)}
+.wishlist-page__head>span{color:var(--favorito)}
+.account-empty,.cuenta-form,.cart-login-required{background:var(--perla);color:var(--noche)}
+.cart-drawer-layer{background:#221B3A99}
+.cart-drawer{background:var(--perla);color:var(--noche)}
+.cart-drawer__head,.cart-drawer__foot{border-color:var(--linea)}
+.cart-drawer__line{border-color:var(--linea)}
+.cart-drawer__qty button,.cart-quantity__controls button{background:var(--perla);color:var(--noche);border-color:var(--linea)}
+.admin-page{background:var(--bruma)}
+.admin-nav{background:var(--noche);color:var(--perla);border-color:#ffffff30}
+.admin-nav__item{color:var(--perla)}
+.admin-nav__item--on{color:var(--linterna);border-color:var(--linterna)}
+.admin-panel,.admin-dashboard,.admin-requests,.admin-customers,.admin-messages,.admin-works,.admin-audit-log{background:var(--perla);color:var(--noche);border-color:var(--linea)}
+.admin-page th{background:#E4DDEA;color:var(--texto-suave)}
+.admin-page td{color:var(--noche)}
+.admin-page input,.admin-page select,.admin-page textarea{background:var(--perla);color:var(--noche);border-color:var(--linea)}
+.button:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--linterna);outline-offset:3px}
+@media(max-width:767px){.edition-intro{align-items:flex-start;flex-direction:column;gap:5px}.edition-intro p{text-align:left}.edition-featured{background:var(--pino)}.detail__gallery-shell{background:var(--noche)}.detail__info{background:var(--perla)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

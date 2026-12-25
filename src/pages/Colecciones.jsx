@@ -42,7 +42,7 @@ export default function Colecciones() {
                   <div className="collections-index-card__meta"><span className="micro">{String(index + 1).padStart(2,"0")} · COLECCIÓN</span>{work.year ? <span>{work.year}</span> : null}</div>
                   <h3>{work.title}</h3>
                   <p>{work.synopsis || "Explora las piezas vinculadas a esta obra."}</p>
-                  <span className="text-link">Entrar en la colección ↗</span>
+                  <span className="text-link">Entrar en la colección</span>
                 </Link>
               ))}
             </div>
@@ -59,7 +59,7 @@ export default function Colecciones() {
                             <p className="micro">{String(index + 1).padStart(2,"0")} · COLECCIÓN{work.year ? ` · ${work.year}` : ""}</p>
                             <h3 id={`collections-work-${work._id}`}>{work.title}</h3>
                             {work.synopsis ? <p>{work.synopsis}</p> : null}
-                            <Link className="text-link" to={`/colecciones/${work.slug}`} state={{ returnTo: "/colecciones" }}>Ver colección ↗</Link>
+                            <Link className="text-link" to={`/colecciones/${work.slug}`} state={{ returnTo: "/colecciones" }}>Ver colección</Link>
                           </div>
                         </header>
                         {pieces.length > 0 ? (

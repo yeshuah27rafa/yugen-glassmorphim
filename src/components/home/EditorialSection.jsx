@@ -1,35 +1,27 @@
+// components/home/EditorialSection.jsx
+// Por qué existe Yugen: criterio de selección. Texto propio, sin atribuir significados a productos concretos.
 import { Link } from "react-router-dom";
-
-const MOMENTS = [
-  { number: "01", title: "La imagen", note: "Lo que recuerdas.", shape: "image" },
-  { number: "02", title: "La atmósfera", note: "Lo que permanece.", shape: "atmosphere" },
-  { number: "03", title: "El vínculo", note: "Lo que haces tuyo.", shape: "connection" }
-];
 
 export default function EditorialSection() {
   return (
     <section className="manifesto" id="manifiesto" aria-labelledby="editorial-title">
-      <div className="manifesto__rail">
-        <span>YUGEN / NOTA 001</span>
-        <span>UNA MIRADA, NO UN MANUAL</span>
-      </div>
+      <span className="manifesto__kanji" aria-hidden="true" lang="ja">幽玄</span>
       <div className="manifesto__body" data-reveal>
-        <p className="micro">POR QUÉ EXISTE YUGEN</p>
+        <p className="micro">Por qué existe Yugen</p>
         <h2 id="editorial-title">No vendemos lo que más se pide. Guardamos lo que se queda.</h2>
-        <p className="manifesto__lead">Seleccionamos pines, mangas, figuras y mousepads por su conexión con una obra: su estética, su atmósfera y aquello que permanece después de verla.</p>
-        <Link className="manifesto__more" to="/manifiesto">Descubre por qué existe Yugen</Link>
+        <p className="manifesto__lead">
+          Seleccionamos pines, mangas, figuras y mousepads por su conexión con una obra: su estética, su atmósfera y aquello que permanece después de verla.
+        </p>
+        <dl className="criteria">
+          <div><dt>Conexión</dt><dd>Una pieza debe conectar con una obra, no con una moda.</dd></div>
+          <div><dt>Criterio</dt><dd>Elegimos con intención y sabemos por qué está aquí.</dd></div>
+          <div><dt>Atmósfera</dt><dd>Buscamos que conserve algo de su esencia.</dd></div>
+        </dl>
       </div>
-      <div className="manifesto__moments" aria-label="Lo que inspira nuestra selección">
-        {MOMENTS.map((item) => (
-          <article className={`manifesto__moment manifesto__moment--${item.shape}`} key={item.number}>
-            <div className="manifesto__art" aria-hidden="true"><span /><i /><b /></div>
-            <div className="manifesto__moment-copy"><span>{item.number}</span><h3>{item.title}</h3><p>{item.note}</p></div>
-          </article>
-        ))}
-      </div>
-      <aside className="manifesto__signature" aria-label="Yugen">
-        <span className="manifesto__signature-kanji" lang="ja" aria-hidden="true">幽玄</span>
-        <p>YŪGEN</p>
+      <aside className="manifesto__def" data-reveal>
+        <p className="micro" lang="ja">幽玄 · yūgen</p>
+        <p>Lo profundo y sutil; aquello que sugiere más de lo que muestra.</p>
+        <Link className="text-link" to="/manifiesto">Descubre por qué existe Yugen</Link>
       </aside>
     </section>
   );

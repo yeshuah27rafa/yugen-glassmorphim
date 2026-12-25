@@ -35,7 +35,7 @@ export default function ProductDetail() {
   return (
     <article className="detail">
       <div className="detail__top">
-        <BackLink to="/catalogo">Catálogo</BackLink>
+        <BackLink to="/catalogo">Volver al catálogo</BackLink>
         {isAdmin ? <Link className="edit-link" to={`/admin?section=piezas&edit=${encodeURIComponent(item.slug)}`}>Editar esta pieza</Link> : null}
       </div>
 

@@ -9,8 +9,8 @@ export default function ScrollBands({ works, categories }) {
   const ref = useRef(null);
   useScrollBands(ref);
   const titles = works.status === "ready" && works.data.length > 0
-    ? works.data.map((w) => w.title).join("   /   ") + "   /   "
-    : "Serial Experiments Lain   /   Perfect Blue   /   Evangelion   /   Akira   /   Paprika   /   Madoka   /   ";
+    ? works.data.map((w) => w.title).join("   ✦   ") + "   ✦   "
+    : "Serial Experiments Lain   ✦   Perfect Blue   ✦   Evangelion   ✦   Akira   ✦   Paprika   ✦   Madoka   ✦   ";
   const cats = categories.status === "ready" && categories.data.length > 0
     ? categories.data.map((item) => item.name).join(" — ") + " — Piezas elegidas por una razón — "
     : "Pines — Mangas — Figuras — Mousepads — Piezas elegidas por una razón — ";

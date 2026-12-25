@@ -1,7 +1,7 @@
 // api/client.js
 // Única puerta de salida del frontend hacia la API.
 // Dos sesiones independientes: administración y cliente. Cada una con su token CSRF, guardado solo en memoria.
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 let adminCsrf = "";
 let customerCsrf = "";

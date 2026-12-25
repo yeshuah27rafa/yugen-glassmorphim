@@ -30,9 +30,7 @@ export default function CatalogFilters({ filters, works, categories, onChange })
   const categoryOptions = categoryOptionsFromState(categories, true);
 
   return (
-    <details className="filter-bar filter-bar--disclosure">
-      <summary><span>Filtrar selección</span><span className="filter-bar__summary-mark" aria-hidden="true">＋</span></summary>
-      <div className="filter-bar__content">
+    <div className="filter-bar">
       <div className="chips" role="group" aria-label="Categorías">
         {categoryOptions.map((option) => (
           <button
@@ -86,7 +84,6 @@ export default function CatalogFilters({ filters, works, categories, onChange })
       {works.status === "error" ? (
         <p className="status status--error" role="alert">No pudimos cargar la lista de obras. Los demás filtros siguen funcionando.</p>
       ) : null}
-      </div>
-    </details>
+    </div>
   );
 }

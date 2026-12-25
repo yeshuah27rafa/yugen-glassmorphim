@@ -31,7 +31,7 @@ export default function WorksSection({ state }) {
           <p className="micro">Colecciones</p>
           <h2 id="works-title">Una selección por obra.</h2>
         </div>
-        <div className="works__intro"><p>Historias distintas, reunidas por lo que dejan en nosotros.</p><Link className="text-link" to="/colecciones">Ver todas las colecciones ↗</Link></div>
+        <div className="works__intro"><p>No comparten género ni estética: las une una forma de sentir. Entra a la que te interese.</p><Link className="text-link" to="/colecciones">Ver todas las colecciones ↗</Link></div>
       </header>
       <DataState
         state={state}

@@ -43,7 +43,7 @@ export default function Coleccion() {
       <section className="collection-products" aria-labelledby="collection-products-title">
         <header className="section__head">
           <div><p className="micro">Dentro de esta colección</p><h2 id="collection-products-title">Piezas relacionadas.</h2></div>
-          <p>Piezas reunidas alrededor de una misma obra.</p>
+          <p>Objetos distintos, conectados por una misma obra.</p>
         </header>
         <DataState state={products} emptyText="Todavía no hay piezas asociadas a esta obra." render={(items) => (
           <div className="collection-products__track" aria-label={`Piezas de ${item.title}`} tabIndex={0}>{items.map((product) => <ProductCard key={product._id} product={product} />)}</div>

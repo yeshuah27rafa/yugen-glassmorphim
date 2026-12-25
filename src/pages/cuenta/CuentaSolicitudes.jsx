@@ -91,7 +91,7 @@ export default function CuentaSolicitudes() {
                   <button className="btn-ghost request-history__preview" type="button" onClick={() => setPreview(item)} aria-label={`Previsualizar solicitud ${item.code}`}>
                     <span aria-hidden="true">◉</span> Vista previa
                   </button>
-                  <Link className="text-link request-history__open" to={detailPath}>Ver solicitud ↗</Link>
+                  <Link className="text-link request-history__open" to={detailPath}>Ver solicitud</Link>
                 </div>
               </article>
             );

@@ -44,8 +44,8 @@ export default function ProductGallery({ images, name, product }) {
         <ProductImage image={current} product={product} eager />
         {list.length > 1 ? (
           <div className="gallery__arrows">
-            <button type="button" className="gallery__arrow gallery__arrow--previous" onClick={showPrevious} aria-label="Ver imagen anterior">‹</button>
-            <button type="button" className="gallery__arrow gallery__arrow--next" onClick={showNext} aria-label="Ver imagen siguiente">›</button>
+            <button type="button" className="gallery__arrow gallery__arrow--previous" onClick={showPrevious} aria-label="Ver imagen anterior">Anterior</button>
+            <button type="button" className="gallery__arrow gallery__arrow--next" onClick={showNext} aria-label="Ver imagen siguiente">Siguiente</button>
           </div>
         ) : null}
       </div>

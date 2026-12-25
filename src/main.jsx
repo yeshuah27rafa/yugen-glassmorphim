@@ -6,6 +6,7 @@ import App from "./App.jsx";
 import "./styles/global.css";
 import "./styles/edition-con-faja.css";
 import "./styles/edition-pages.css";
+import "./styles/edition-round-two.css";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>

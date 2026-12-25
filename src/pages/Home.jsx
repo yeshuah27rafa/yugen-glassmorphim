@@ -1,11 +1,9 @@
-// pages/Home.jsx
-// Portada editorial: conserva la secuencia original y suma las capacidades dinámicas del catálogo.
+// Home: nueva arquitectura editorial y comercial. Conserva los datos y las rutas del backend.
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useApi } from "../hooks/useApi.js";
 import { useReveal } from "../hooks/useReveal.js";
 import Hero from "../components/home/Hero.jsx";
-import ScrollBands from "../components/home/ScrollBands.jsx";
 import EditorialSection from "../components/home/EditorialSection.jsx";
 import FeaturedSection from "../components/home/FeaturedSection.jsx";
 import CategoriesSection from "../components/home/CategoriesSection.jsx";
@@ -23,29 +21,24 @@ export default function Home() {
   useReveal();
 
   useEffect(() => {
-    if (location.hash !== "") {
-      const target = document.getElementById(location.hash.slice(1));
-      if (target !== null) {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-      }
+    if (!location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     }
   }, [location.hash]);
 
-  const heroProducts = featured.data !== null && featured.data.length > 0 ? featured.data : null;
-
+  const heroProduct = featured.data?.[0] || recommended.data?.[0] || null;
   return (
-    <>
-      <div className="neo-home">
-        <Hero products={heroProducts} />
-        <ScrollBands works={works} categories={categories} />
-        <FeaturedSection state={recommended} />
-        <CategoriesSection state={categories} />
-        <WorksSection state={works} />
-        <EditorialSection />
-        <NewSection state={newest} />
-        <ContactSection />
-      </div>
-    </>
+    <div className="neo-home neo-home--reframed">
+      <Hero products={heroProduct ? [heroProduct] : null} />
+      <CategoriesSection state={categories} />
+      <NewSection state={newest} />
+      <EditorialSection />
+      <FeaturedSection state={recommended} />
+      <WorksSection state={works} />
+      <ContactSection />
+    </div>
   );
 }

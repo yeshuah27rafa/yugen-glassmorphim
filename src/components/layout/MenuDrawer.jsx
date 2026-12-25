@@ -35,7 +35,6 @@ export default function MenuDrawer({ open, onClose, categories, works, isAdmin }
     };
   }, [open]);
 
-  useEffect(() => { onClose(); }, [location.pathname, location.search]);
 
   if (open === false) return null;
   const categoryItems = categories.status === "ready" ? categories.data.filter((item) => item.active !== false) : [];

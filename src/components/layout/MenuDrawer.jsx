@@ -31,7 +31,7 @@ export default function MenuDrawer({ open, onClose, categories, works, isAdmin }
       document.removeEventListener("keydown", handleKey);
       previousFocus?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   useEffect(() => { onClose(); }, [location.pathname, location.search]);
 

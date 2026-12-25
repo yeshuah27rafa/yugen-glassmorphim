@@ -1,5 +1,5 @@
 // Encabezado global: navegación editorial, acceso a compra y búsqueda.
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useIsAdmin } from "../AdminContext.jsx";
 import MenuDrawer from "./MenuDrawer.jsx";
@@ -22,8 +22,9 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
   const location = useLocation();
   const navigate = useNavigate();
   const isAdmin = useIsAdmin();
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  useEffect(() => { setSearchOpen(false); setMenuOpen(false); }, [location.pathname, location.search]);
+  useEffect(() => { setSearchOpen(false); closeMenu(); }, [location.pathname, location.search, closeMenu]);
   useEffect(() => { if (searchOpen && searchRef.current) searchRef.current.focus(); }, [searchOpen]);
 
   useEffect(() => {
@@ -71,7 +72,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
       <button type="button" onClick={onOpenCart}><Icon name="bag" size={17}/>Carrito{cartCount > 0 ? <b>{cartCount}</b> : null}</button>
       <Link to="/cuenta" aria-current={location.pathname.startsWith("/cuenta") ? "page" : undefined}><Icon name="user" size={17}/>Cuenta</Link>
     </nav>
-    <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} categories={categories} works={works} isAdmin={isAdmin}/>
+    <MenuDrawer open={menuOpen} onClose={closeMenu} categories={categories} works={works} isAdmin={isAdmin}/>
     {searchOpen ? <div className="edition-search" role="dialog" aria-modal="true" aria-label="Buscar en Yugen" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
       <div className="edition-search__panel">
         <div className="edition-search__top"><span>BUSCAR EN EL ARCHIVO</span><button type="button" onClick={() => setSearchOpen(false)} aria-label="Cerrar búsqueda">Cerrar</button></div>

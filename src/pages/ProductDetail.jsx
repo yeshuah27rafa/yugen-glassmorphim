@@ -2,10 +2,11 @@
 // Detalle de producto: lee el slug de la URL y pide el producto y sus relacionados a la API.
 import { Link, useParams } from "react-router-dom";
 import { useApi } from "../hooks/useApi.js";
-import { availabilityLabel, categoryLabel, formatPrice } from "../utils/format.js";
+import { categoryLabel } from "../utils/format.js";
 import ProductGallery from "../components/product/ProductGallery.jsx";
 import ProductInquiry from "../components/product/ProductInquiry.jsx";
 import AddToCartButton from "../components/cart/AddToCartButton.jsx";
+import PriceBlock from "../components/cart/PriceBlock.jsx";
 import WishlistToggle from "../components/WishlistToggle.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import DataState from "../components/DataState.jsx";
@@ -34,6 +35,7 @@ export default function ProductDetail() {
 
   return (
     <article className="detail">
+      <nav className="detail__breadcrumbs" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/catalogo">Catálogo</Link><span aria-hidden="true">/</span>{item.work ? <><Link to={`/colecciones/${item.work.slug}`}>{item.work.title}</Link><span aria-hidden="true">/</span></> : null}<span aria-current="page">{item.name}</span></nav>
       <div className="detail__top">
         <BackLink to="/catalogo">Volver al catálogo</BackLink>
         {isAdmin ? <Link className="edit-link" to={`/admin?section=piezas&edit=${encodeURIComponent(item.slug)}`}>Editar esta pieza</Link> : null}
@@ -42,7 +44,6 @@ export default function ProductDetail() {
       <div className="detail__layout">
         <div className="detail__gallery-shell">
           <ProductGallery images={item.images} name={item.name} product={item} />
-          <WishlistToggle product={item} variant="floating" className="detail__wishlist-float" />
         </div>
 
         <div className="detail__info">
@@ -56,20 +57,20 @@ export default function ProductDetail() {
             ) : null}
           </p>
           <h1 className="detail__title">{item.name}</h1>
-          <p className="detail__price">{formatPrice(item.price)}</p>
-          <p className={`detail__availability detail__availability--${item.availability}`}>
-            {availabilityLabel(item.availability)}
-            {inStock && item.stock > 0 ? ` · ${item.stock} disponibles` : ""}
-          </p>
+          <PriceBlock price={item.price} availability={item.availability}/>
+          {inStock && item.stock > 0 ? <p className="detail__availability">{item.stock} disponibles</p> : null}
 
+          <div className="detail__purchase">
+            <AddToCartButton productId={item._id} availability={item.availability}/>
+            <WishlistToggle product={item} variant="inline" className="detail__wishlist-inline"/>
+          </div>
+          <ProductInquiry product={item}/>
           {item.contexto ? (
             <section className="ficha" aria-labelledby="ficha-title">
               <h2 id="ficha-title">Por qué está aquí</h2>
               <p>{item.contexto}</p>
             </section>
           ) : null}
-
-          <ProductInquiry product={item} />
 
           {item.description ? <p className="detail__description">{item.description}</p> : null}
 
@@ -84,14 +85,12 @@ export default function ProductDetail() {
             </dl>
           ) : null}
 
-          <AddToCartButton productId={item._id} availability={item.availability} />
-          <WishlistToggle product={item} variant="inline" className="detail__wishlist-inline" />
         </div>
       </div>
 
       <section className="detail__related" aria-labelledby="related-title">
         <header className="section__head">
-          <h2 id="related-title">Piezas cercanas</h2>
+          <h2 id="related-title">Piezas relacionadas</h2>
         </header>
         <DataState
           state={related}

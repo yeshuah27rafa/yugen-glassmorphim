@@ -1,12 +1,15 @@
+// Arranque React: estilos editoriales activos, sin las capas visuales heredadas.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-import Anime80sMotion from "./components/Anime80sMotion.jsx";
-import "./styles/anime80s.css";
 import "./styles/global.css";
-import "./styles/neo-tokyo-system.css";
-import "./styles/night-transmission.css";
 import "./styles/edition-con-faja.css";
 import "./styles/edition-pages.css";
-createRoot(document.getElementById("root")).render(<StrictMode><BrowserRouter><Anime80sMotion/><App/></BrowserRouter></StrictMode>);
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+);

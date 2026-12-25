@@ -8,6 +8,7 @@ import Anime80sMotion from "./components/Anime80sMotion.jsx";
 import "./styles/anime80s.css";
 import "./styles/global.css";
 import "./styles/neo-tokyo-system.css";
+import "./styles/night-transmission.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

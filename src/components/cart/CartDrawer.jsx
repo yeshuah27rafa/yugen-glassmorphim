@@ -117,7 +117,7 @@ export default function CartDrawer() {
             <footer className="cart-drawer__foot">
               <div className="cart-drawer__total"><span>Total de piezas con precio</span><strong>{formatPrice(total)}</strong></div>
               {hasUnpriced ? <p className="status">Algunas piezas se consultan por precio.</p> : null}
-              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Ver carrito</Link>
+              <Link className="button cart-drawer__checkout" to="/carrito" onClick={() => setOpen(false)}>Continuar con la solicitud</Link>
               <button className="link-button cart-drawer__continue" type="button" onClick={() => setOpen(false)}>Seguir viendo</button>
             </footer>
           </>

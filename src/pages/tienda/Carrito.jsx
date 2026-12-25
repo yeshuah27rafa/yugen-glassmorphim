@@ -65,7 +65,7 @@ export default function Carrito() {
       <section className="cart-page">
         <BackLink to="/catalogo">Seguir explorando</BackLink>
         <p className="micro">Carrito</p>
-        <h1>Carrito está vacía</h1>
+        <h1>Tu carrito está vacío</h1>
         <p className="status">Todavía no has añadido piezas. Explora el catálogo para empezar.</p>
         <Link className="button" to="/catalogo">Ver catálogo</Link>
       </section>

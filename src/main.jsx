@@ -8,4 +8,5 @@ import "./styles/global.css";
 import "./styles/neo-tokyo-system.css";
 import "./styles/night-transmission.css";
 import "./styles/edition-con-faja.css";
+import "./styles/edition-pages.css";
 createRoot(document.getElementById("root")).render(<StrictMode><BrowserRouter><Anime80sMotion/><App/></BrowserRouter></StrictMode>);

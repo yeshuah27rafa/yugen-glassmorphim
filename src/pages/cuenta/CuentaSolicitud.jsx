@@ -111,7 +111,7 @@ export default function CuentaSolicitud() {
         <ol className="request-journey">
           {journey.steps.map((step, index) => (
             <li className={`request-journey__step is-${step.state}`} key={step.key} aria-current={step.state === "current" ? "step" : undefined}>
-              <span className="request-journey__marker">{step.state === "done" ? "✓" : String(index + 1).padStart(2, "0")}</span>
+              <span className="request-journey__marker">{step.state === "done" ? "Listo" : String(index + 1).padStart(2, "0")}</span>
               <span className="request-journey__connector" aria-hidden="true" />
               <strong>{step.label}</strong>
             </li>

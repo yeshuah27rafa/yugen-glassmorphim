@@ -43,7 +43,9 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 ### Fase 5 — Páginas
 - [x] Catálogo con vistas Por obra y Lista; el panel de filtros móvil ahora atrapa y restaura el foco.
 - [x] En Inicio, seleccionar una obra carga sus piezas reales desde `/products?work=slug` y muestra precio y acción de carrito en el carril.
-- [ ] Completar vista rápida del catálogo, portada y piezas por categoría en obras, lightbox y transiciones de detalle.
+- [x] Añadir vista rápida de producto en Drawer y galería con miniaturas, swipe y lightbox nativo.
+- [x] Añadir transición de ruta con View Transitions cuando el navegador las soporta y fallback CSS con movimiento reducido.
+- [ ] Revisar la vista rápida, lightbox y transiciones en capturas reales; completar agrupación de obras por categoría.
 - [x] Crear indicador compartido de pasos Carrito, Datos y Confirmación; conservar PriceBlock existente.
 - [x] Guardar el borrador de contacto y entrega en sessionStorage durante la sesión y limpiarlo al enviar correctamente.
 - [x] Organizar Cuenta en tabs Solicitudes, Datos, Seguridad y Privacidad, conservando perfil, correo, contraseña, exportación y eliminación de cuenta.

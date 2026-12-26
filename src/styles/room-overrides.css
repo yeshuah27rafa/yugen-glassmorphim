@@ -152,3 +152,14 @@ body::before {
 /* Sala Ma: las superficies de trabajo permanecen lisas y separadas. */
 :root[data-surface="ma"] .cart-page, :root[data-surface="ma"] .cuenta-page, :root[data-surface="ma"] .admin-page { background: transparent; }
 @media (prefers-reduced-motion: reduce) { :root[data-surface="showa"] .catalog-product-grid .product-card { transition: none; } }
+
+/* Transición nativa cuando el navegador la admite y entrada CSS como fallback SPA. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: yugen-view-out .22s ease both; }
+::view-transition-new(root) { animation: yugen-view-in .34s ease both; }
+@keyframes yugen-view-out { to { opacity: 0; } }
+@keyframes yugen-view-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+#main { animation: yugen-view-in .3s ease both; }
+@media(prefers-reduced-motion:reduce) {
+  #main,::view-transition-old(root),::view-transition-new(root) { animation: none; }
+}

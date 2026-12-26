@@ -61,7 +61,7 @@ function StoreLayoutContent() {
       <CatalogProvider categories={categories.status === "ready" ? categories.data : []}>
         <a className="skip-link" href="#main">Saltar al contenido</a>
         <Header works={works} categories={categories} cartCount={cartCount} onOpenCart={openCartDrawer} wishlistCount={wishlist.count} onOpenWishlist={openWishlistDrawer} />
-        <main id="main" tabIndex={-1}>
+        <main id="main" key={location.pathname} tabIndex={-1}>
           <Outlet />
         </main>
         <Footer categories={categories} />

@@ -19,7 +19,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [ ] Revisar todos los usos heredados de colores directos y migrar reglas restantes a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de trabajo no pudo clonar GitHub por resolución DNS.
-- [x] Build de producción Vercel confirmado en el commit `3bb5766`: `npm run build`, 119 módulos transformados, 2.21 s; preview responde HTTP 200.
+- [x] Build de producción Vercel confirmado en el commit `4c58f8b`: `npm run build`, 119 módulos transformados, 2.05 s; preview responde HTTP 200.
 
 ### Fase 2 — Regresiones
 - [~] Montar el formulario de contacto en Inicio y conservar el endpoint existente.
@@ -58,7 +58,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 
 ### Fase 6 — Administración
 - [~] Separar StoreLayout y AdminLayout; el área administrativa ya no monta el header, footer ni drawers comerciales.
-- [~] Topbar separada, breadcrumbs por sección y navegación lateral sticky en escritorio; móvil conserva navegación desplazable.
+- [~] Topbar separada, breadcrumbs por sección, sidebar sticky en escritorio y drawer de módulos con showModal en móvil.
 - [~] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
 - [~] Editor de piezas en Drawer con vista previa principal, indicador de cambios sin guardar y confirmación antes de descartar.
 - [ ] Convertir la cola de trabajo en una vista priorizada por urgencia y tiempo pendiente.

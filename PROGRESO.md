@@ -23,7 +23,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] El sistema de tokens por sala proporciona texto oscuro y superficies claras para las rutas de cuenta y administración; pendiente de inspección visual AA.
 - [x] Mostrar piezas, cantidad, disponibilidad y precio revalidado antes de enviar la solicitud; conservar el resumen de confirmación.
 - [x] Unificar etiquetas Carrito y Favoritos; retirar 'Guardar pieza' y reemplazar flechas/cierres tipográficos usados como iconos por SVG.
-- [x] Header móvil mantiene Menú a la izquierda, marca centrada y Buscar a la derecha; el acceso admin queda en el header/drawer y no como banner flotante sobre botones.
+- [x] Header móvil mantiene Menú a la izquierda, marca centrada y Buscar a la derecha; el aviso de administración se mantiene fuera del flujo de compra.
 - [ ] Revisar contraste visual y accesibilidad del header y aviso en capturas.
 
 ### Fase 3 — Dirección de arte
@@ -50,7 +50,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] Guardar el borrador de contacto y entrega en sessionStorage durante la sesión y limpiarlo al enviar correctamente.
 - [x] Organizar Cuenta en tabs Solicitudes, Datos, Seguridad y Privacidad, conservando perfil, correo, contraseña, exportación y eliminación de cuenta.
 - [x] La pantalla Datos muestra la revisión de piezas, disponibilidad y precio, permite reintentar y revalida antes del envío.
-- [ ] Completar resumen sticky, selección de entrega y vista de privacidad.
+- [x] Hacer sticky el resumen de piezas en escritorio y convertir la entrega en opciones seleccionables por fila; el flujo sigue sin cobro en línea.
+- [ ] Completar estados visuales de solicitud y vista de privacidad.
 
 ### Fase 6 — Administración
 - [x] Separar StoreLayout y AdminLayout; el área administrativa ya no monta el header, footer ni drawers comerciales.

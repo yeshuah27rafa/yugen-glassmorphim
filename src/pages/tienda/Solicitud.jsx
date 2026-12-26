@@ -169,6 +169,7 @@ export default function Solicitud() {
       <BackLink to="/carrito">Volver al carrito</BackLink>
       <p className="micro">Carrito / Datos</p>
       <h1>Solicitud</h1>
+      <div className={styles.layout}>
       <section className={styles.review} aria-labelledby="request-review-title">
         <header><p className="micro">Antes de continuar</p><h2 id="request-review-title">Piezas incluidas</h2></header>
         {review.status === "loading" ? <p className="status status--loading" role="status">Comprobando piezas y precios…</p> : null}
@@ -205,14 +206,12 @@ export default function Solicitud() {
             <input name="contactEmail" type="email" required autoComplete="email" maxLength="254" defaultValue={draft.contactEmail || ""} />
           </label>
         ) : null}
-        <label className="field">
-          Forma de entrega
-          <select name="deliveryMethod" required defaultValue={draft.deliveryMethod || "retiro"}>
-            <option value="retiro">Retiro personal</option>
-            <option value="entrega_personal">Entrega personal</option>
-            <option value="envio_nacional">Envío nacional en Panamá</option>
-          </select>
-        </label>
+        <fieldset className={styles.deliveryOptions}>
+          <legend>Forma de entrega</legend>
+          <label><input type="radio" name="deliveryMethod" value="retiro" required defaultChecked={draft.deliveryMethod === "retiro" || draft.deliveryMethod === undefined || draft.deliveryMethod === ""}/><span><strong>Retiro personal</strong><small>Coordinamos el punto contigo.</small></span></label>
+          <label><input type="radio" name="deliveryMethod" value="entrega_personal" required defaultChecked={draft.deliveryMethod === "entrega_personal"}/><span><strong>Entrega personal</strong><small>Confirmamos lugar y horario.</small></span></label>
+          <label><input type="radio" name="deliveryMethod" value="envio_nacional" required defaultChecked={draft.deliveryMethod === "envio_nacional"}/><span><strong>Envío nacional</strong><small>Coordinamos cobertura y costo.</small></span></label>
+        </fieldset>
         <label className="field">
           Comentario (opcional, máximo 500 caracteres)
           <textarea name="comment" rows="3" maxLength="500" defaultValue={draft.comment || ""} />
@@ -222,6 +221,7 @@ export default function Solicitud() {
         </div>
         <p className="status status--error" role="alert">{error}</p>
       </form>
+      </div>
     </section>
   );
 }

@@ -2,17 +2,17 @@
 // Estructura común de todas las páginas: encabezado fijo con carrito, contenido y pie.
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { apiGet } from "../api/client.js";
-import { useApi } from "../hooks/useApi.js";
-import { useCart } from "../hooks/useCart.js";
-import { AdminContext } from "./AdminContext.jsx";
-import { CatalogProvider } from "./CatalogContext.jsx";
-import Header from "./layout/Header.jsx";
-import Footer from "./layout/Footer.jsx";
-import CartDrawer from "./cart/CartDrawer.jsx";
-import { openCartDrawer } from "../utils/cartStorage.js";
-import WishlistDrawer from "./WishlistDrawer.jsx";
-import { WishlistProvider, openWishlistDrawer, useWishlist } from "./WishlistContext.jsx";
+import { apiGet } from "../../api/client.js";
+import { useApi } from "../../hooks/useApi.js";
+import { useCart } from "../../hooks/useCart.js";
+import { AdminContext } from "../AdminContext.jsx";
+import { CatalogProvider } from "../CatalogContext.jsx";
+import Header from "./Header.jsx";
+import Footer from "./Footer.jsx";
+import CartDrawer from "../cart/CartDrawer.jsx";
+import { openCartDrawer } from "../../utils/cartStorage.js";
+import WishlistDrawer from "../WishlistDrawer.jsx";
+import { WishlistProvider, openWishlistDrawer, useWishlist } from "../WishlistContext.jsx";
 
 function StoreLayoutContent() {
   const wishlist = useWishlist();

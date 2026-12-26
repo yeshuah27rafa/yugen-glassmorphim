@@ -8,6 +8,7 @@ import { formatPrice } from "../../utils/format.js";
 import DataState from "../DataState.jsx";
 import ProductImage from "../art/ProductImage.jsx";
 import ConfirmDialog from "../ui/ConfirmDialog.jsx";
+import styles from "./AdminRequests.module.css";
 
 const STATUS_LABEL = {
   nueva: "Nueva", aprobada: "Aprobada", en_proceso: "En proceso",
@@ -49,9 +50,9 @@ export default function AdminRequests() {
   return (
     <div className="admin-requests">
       <div className="admin-filters">
-        <div className="admin-status-tabs" role="group" aria-label="Filtrar solicitudes por estado">
-          <button type="button" aria-pressed={status === ""} onClick={() => setStatus("")}>Todas</button>
-          {Object.keys(STATUS_LABEL).map((key) => <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}>{STATUS_LABEL[key]}</button>)}
+        <div className={styles.statusTabs} role="group" aria-label="Filtrar solicitudes por estado">
+          <button className={styles.statusButton} type="button" aria-pressed={status === ""} onClick={() => setStatus("")}>Todas</button>
+          {Object.keys(STATUS_LABEL).map((key) => <button className={styles.statusButton} key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}>{STATUS_LABEL[key]}</button>)}
         </div>
         <form className="field" role="search" onSubmit={handleSearch}>
           Buscar por código, nombre o correo

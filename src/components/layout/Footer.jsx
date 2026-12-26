@@ -9,7 +9,7 @@ export default function Footer({ categories }) {
   const whatsappDigits = String(info.whatsapp || "").replace(/\D/g, "").replace(/^507/, "");
   return (
     <footer className="site-footer">
-      <p className="site-footer__mark" aria-hidden="true">YUGEN<span lang="ja">幽玄</span></p>
+      <p className="site-footer__mark" aria-label="Yugen, profundidad sutil">YUGEN<span lang="ja">幽玄</span><small>Profundidad sutil</small></p>
       <div className="site-footer__cols">
         <nav aria-label="Catálogo">
           <h2>Catálogo</h2>
@@ -32,7 +32,6 @@ export default function Footer({ categories }) {
       </div>
       <div className="site-footer__base">
         <span>© Yugen · Panamá</span>
-        <Link to="/admin">Administración</Link>
       </div>
     </footer>
   );

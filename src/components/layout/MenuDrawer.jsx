@@ -69,7 +69,7 @@ export default function MenuDrawer({ open, onClose, categories, works, isAdmin }
         {works.status === "ready" && workItems.length > 0 ? <div className="menu-drawer__works">{workItems.map((item) => <Link key={item._id} to={`/colecciones/${item.slug}`} aria-current={location.pathname === `/colecciones/${item.slug}` ? "page" : undefined} onClick={onClose}>{item.cover ? <img src={item.cover} alt="" loading="lazy"/> : <span className="menu-drawer__work-placeholder"/>}<span>{item.title}</span></Link>)}</div> : null}
         {works.status === "ready" && workItems.length === 0 ? <p className="menu-drawer__empty">Estamos preparando el índice de obras.</p> : null}
       </section>
-      <nav className="menu-drawer__secondary" aria-label="Cuenta y ayuda"><Link to="/cuenta/solicitudes" onClick={onClose}>Mis solicitudes</Link><Link to="/#contacto" onClick={onClose}>Ayuda y contacto</Link><Link to="/manifiesto" onClick={onClose}>Nuestra mirada</Link>{isAdmin ? <><Link to="/admin" onClick={onClose}>Panel de administración</Link><Link to="/admin" onClick={onClose}>Modo edición</Link></> : null}</nav>
+      <nav className="menu-drawer__secondary" aria-label="Cuenta y ayuda"><Link to="/cuenta/solicitudes" onClick={onClose}>Mis solicitudes</Link><Link to="/#contacto" onClick={onClose}>Ayuda y contacto</Link><Link to="/manifiesto" onClick={onClose}>Nuestra mirada</Link>{isAdmin ? <><Link to="/admin" onClick={onClose}>Panel de administración</Link></> : null}</nav>
       <footer className="menu-drawer__foot"><span>YUGEN · PANAMÁ</span><span>Una pieza, una historia.</span></footer>
     </aside>
   </div>;

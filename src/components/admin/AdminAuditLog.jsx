@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
+import Icon from "../ui/Icon.jsx";
 
 const TYPES = [
   { value: "", label: "Todas las áreas" },
@@ -100,7 +101,7 @@ export default function AdminAuditLog() {
     <section className="admin-audit" aria-labelledby="admin-audit-title">
       <header className="admin-panel__head">
         <div><p className="micro">Trazabilidad · Actividad administrativa</p><h1 id="admin-audit-title">Registro de ediciones</h1><p className="status">Un historial de las modificaciones realizadas en la tienda, ordenado desde la más reciente.</p></div>
-        <button className="btn-ghost" type="button" onClick={state.reload}>Actualizar registro ↻</button>
+        <button className="btn-ghost" type="button" onClick={state.reload}><Icon name="refresh" size={15}/>Actualizar registro</button>
       </header>
       <div className="admin-audit__filters">
         <label className="field">Área del sitio<select className="admin-select" value={type} onChange={(event) => setType(event.target.value)}>{TYPES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
@@ -129,7 +130,7 @@ export default function AdminAuditLog() {
                         {item.details.changes.map((change) => (
                           <article className="admin-audit-entry__change" key={change.field}>
                             <small>{FIELD_LABELS[change.field] || humanizeKey(change.field)}</small>
-                            <div><span className="admin-audit-entry__before">{changeValue(change.before, change.field)}</span><svg className="admin-audit-entry__arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><strong>{changeValue(change.after, change.field)}</strong></div>
+                            <div><span className="admin-audit-entry__before">{changeValue(change.before, change.field)}</span><Icon name="arrow-right" size={16} className="admin-audit-entry__arrow"/><strong>{changeValue(change.after, change.field)}</strong></div>
                           </article>
                         ))}
                       </div>

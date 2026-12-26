@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import ProductImage from "../art/ProductImage.jsx";
 import { formatPrice } from "../../utils/format.js";
+import Icon from "../ui/Icon.jsx";
 
 const STATUS_LABEL = { nueva: "En proceso", aprobada: "Aprobada", en_proceso: "Aprobada", completada: "Aprobada", rechazada: "No aprobada", cancelada: "Cancelada" };
 const DELIVERY_LABEL = { retiro: "Retiro personal", entrega_personal: "Entrega personal", envio_nacional: "Envío nacional en Panamá" };
@@ -45,7 +46,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
       <aside className="request-preview-drawer" role="dialog" aria-modal="true" aria-labelledby="request-preview-title">
         <header className="request-preview-drawer__head">
           <div><p className="micro">Vista rápida · Archivo Yugen</p><h2 id="request-preview-title">Tu solicitud</h2></div>
-          <button className="request-preview-drawer__close" type="button" onClick={onClose} aria-label="Cerrar vista previa" autoFocus><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <button className="request-preview-drawer__close" type="button" onClick={onClose} aria-label="Cerrar vista previa" autoFocus><Icon name="close" size={20}/></button>
         </header>
         <div className="request-preview-drawer__body">
           <div className="request-preview-drawer__identity">

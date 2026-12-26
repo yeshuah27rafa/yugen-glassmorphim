@@ -1,6 +1,7 @@
 // Categorías configurables desde administración; las cuatro originales se mantienen como punto de partida.
 import { Link } from "react-router-dom";
 import CategoryArtwork from "./CategoryArtwork.jsx";
+import Icon from "../ui/Icon.jsx";
 
 const DEFAULT_CATEGORIES = [
   { slug: "pin", name: "Pines", description: "Esmalte, metal y pequeños detalles.", kanji: "ピン", seed: "Lain" },
@@ -37,7 +38,7 @@ export default function CategoriesSection({ state }) {
                   <span className="micro">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{category.name}</h3>
                   <p>{category.description}</p>
-                  <span className="cat__explore">Explorar piezas ↗</span>
+                  <span className="cat__explore">Explorar piezas <Icon name="arrow-up-right" size={14}/></span>
                 </span>
               </Link>
             ))}
@@ -47,7 +48,7 @@ export default function CategoriesSection({ state }) {
         <p className="status categories-empty">Las categorías aparecerán aquí cuando estén configuradas desde administración.</p>
       )}
       {isLoading === false && categories.length > 0 ? (
-        <p className="cats__scroll-hint">Desplaza aquí <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></p>
+        <p className="cats__scroll-hint">Desplaza aquí <Icon name="arrow-right" size={22}/></p>
       ) : null}
     </section>
   );

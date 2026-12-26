@@ -11,6 +11,7 @@ function Icon({ name, size = 18 }) {
   if (name === "search") return <svg {...props}><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>;
   if (name === "user") return <svg {...props}><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>;
   if (name === "home") return <svg {...props}><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg>;
+  if (name === "catalog") return <svg {...props}><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>;
   return <svg {...props}><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>;
 }
 
@@ -67,7 +68,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
     </div>
     <nav className="edition-mobile-nav" aria-label="Navegación móvil">
       <Link to="/" aria-current={location.pathname === "/" ? "page" : undefined}><Icon name="home" size={17}/>Inicio</Link>
-      <Link to="/catalogo" aria-current={location.pathname.startsWith("/catalogo") ? "page" : undefined}>Catálogo</Link>
+      <Link to="/catalogo" aria-current={location.pathname.startsWith("/catalogo") ? "page" : undefined}><Icon name="catalog" size={17}/>Catálogo</Link>
       <Link to="/favoritos" aria-current={location.pathname === "/favoritos" ? "page" : undefined}><Icon name="heart" size={17}/>Favoritos{wishlistCount > 0 ? <b>{wishlistCount}</b> : null}</Link>
       <button type="button" onClick={onOpenCart}><Icon name="bag" size={17}/>Carrito{cartCount > 0 ? <b>{cartCount}</b> : null}</button>
       <Link to="/cuenta" aria-current={location.pathname.startsWith("/cuenta") ? "page" : undefined}><Icon name="user" size={17}/>Cuenta</Link>

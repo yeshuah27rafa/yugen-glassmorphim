@@ -10,7 +10,6 @@ import PriceBlock from "../components/cart/PriceBlock.jsx";
 import WishlistToggle from "../components/WishlistToggle.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import DataState from "../components/DataState.jsx";
-import BackLink from "../components/layout/BackLink.jsx";
 import { useIsAdmin } from "../components/AdminContext.jsx";
 import { useCatalogCategories } from "../components/CatalogContext.jsx";
 
@@ -36,17 +35,13 @@ export default function ProductDetail() {
   return (
     <article className="detail">
       <nav className="detail__breadcrumbs" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/catalogo">Catálogo</Link><span aria-hidden="true">/</span>{item.work ? <><Link to={`/colecciones/${item.work.slug}`}>{item.work.title}</Link><span aria-hidden="true">/</span></> : null}<span aria-current="page">{item.name}</span></nav>
-      <div className="detail__top">
-        <BackLink to="/catalogo">Volver al catálogo</BackLink>
-        {isAdmin ? <Link className="edit-link" to={`/admin?section=piezas&edit=${encodeURIComponent(item.slug)}`}>Editar esta pieza</Link> : null}
-      </div>
-
       <div className="detail__layout">
         <div className="detail__gallery-shell">
           <ProductGallery images={item.images} name={item.name} product={item} />
         </div>
 
         <div className="detail__info">
+          {isAdmin ? <Link className="edit-link detail__admin-edit" to={`/admin?section=piezas&edit=${encodeURIComponent(item.slug)}`}>Editar esta pieza</Link> : null}
           <p className="detail__meta">
             {categoryName}
             {item.work ? (
@@ -86,6 +81,10 @@ export default function ProductDetail() {
           ) : null}
 
         </div>
+      </div>
+      <div className="detail-mobile-purchase" aria-label="Compra rápida">
+        <PriceBlock price={item.price} availability={item.availability}/>
+        <AddToCartButton productId={item._id} availability={item.availability}/>
       </div>
 
       <section className="detail__related" aria-labelledby="related-title">

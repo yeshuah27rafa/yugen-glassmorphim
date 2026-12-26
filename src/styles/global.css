@@ -376,7 +376,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 800; line-height: 1.1; }
 
 /* ---------- Detalle de producto ---------- */
 .detail { padding-top: 28px; }
-.detail__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
 .back-link { font: 700 11px var(--mono); letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: var(--gold); }
 .back-link::before { content: "← "; }
 .detail__layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
@@ -542,7 +541,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 800; line-height: 1.1; }
 .cart-line__description h2 a { text-decoration: none; }
 .cart-line__description h2 a:hover { color: var(--gold); }
 .cart-line__subtotal { font-size: 13px; color: var(--muted); }
-.cart-line__subtotal strong { color: var(--cream); font: 700 13px var(--mono); }
 .cart-line__actions { flex-shrink: 0; }
 .cart-error { padding: 18px; display: grid; justify-items: start; gap: 12px; background: var(--surface); border: 1px solid var(--line); }
 .add-to-cart__feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; }
@@ -716,8 +714,6 @@ html { scroll-behavior: smooth; }
 .cart-drawer__head { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px clamp(20px,4vw,34px); border-bottom: 1px solid var(--line); }
 .cart-drawer__head h2 { margin-top: 4px; font-size: 34px; }
 .cart-drawer__head h2 span { color: var(--gold); font: 400 12px var(--mono); vertical-align: middle; }
-.cart-drawer__close { width: 42px; height: 42px; border: 1px solid var(--line); background: transparent; color: var(--cream); font-size: 28px; cursor: pointer; }
-.cart-drawer__close:hover { background: var(--cream); color: var(--ink); }
 .cart-drawer__state, .cart-drawer__empty { padding: 36px clamp(20px,4vw,34px); }
 .cart-drawer__empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
 .cart-drawer__empty > span { color: var(--gold); font-size: 42px; }
@@ -2798,7 +2794,7 @@ html { scroll-behavior: smooth; }
   font: 700 14.4px/1.25 var(--mono); letter-spacing: .14em;
   text-transform: uppercase; white-space: nowrap;
 }
-.cats__scroll-hint span { font-size: 27px; line-height: .8; }
+.cats__scroll-hint svg { flex: 0 0 auto; }
 
 
 /* Nueva revisión: navegación de galería, exportación y composición editorial móvil. */

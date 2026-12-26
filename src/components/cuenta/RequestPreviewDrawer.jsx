@@ -17,13 +17,13 @@ function requestTotal(request) {
   return (request.items || []).reduce((sum, item) => {
     const price = item.price;
     const quantity = Number(item.quantity || 1);
-    return sum + (price == null || !Number.isFinite(Number(price)) ? 0 : Number(price) * quantity);
+    return sum + (price == null || Number.isFinite(Number(price)) === false ? 0 : Number(price) * quantity);
   }, 0);
 }
 
 export default function RequestPreviewDrawer({ request, onClose, returnLabel = "Seguir en mis solicitudes" }) {
   useEffect(() => {
-    if (!request) return undefined;
+    if (request === null || request === undefined) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function onKeyDown(event) { if (event.key === "Escape") onClose(); }
@@ -34,10 +34,10 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
     };
   }, [request, onClose]);
 
-  if (!request) return null;
+  if (request === null || request === undefined) return null;
   const items = request.items || [];
   const total = requestTotal(request);
-  const hasUnpriced = items.some((item) => item.price == null || !Number.isFinite(Number(item.price)));
+  const hasUnpriced = items.some((item) => item.price == null || Number.isFinite(Number(item.price)) === false);
   const detailPath = `/cuenta/solicitudes/${encodeURIComponent(request.code)}`;
 
   return (

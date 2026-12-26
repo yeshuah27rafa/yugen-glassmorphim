@@ -12,7 +12,7 @@ export function openWishlistDrawer() {
 
 function normalizeProduct(product) {
   const id = String(product?._id || product?.id || product?.productId || "");
-  if (!id) return null;
+  if (id === null || id === undefined || id === "") return null;
   const mainImage = product.mainImage || (Array.isArray(product.images) ? product.images.find((image) => image?.isMain) || product.images[0] : null) || null;
   return {
     id,
@@ -33,7 +33,7 @@ function uniqueProducts(products) {
   const map = new Map();
   products.forEach((product) => {
     const normalized = normalizeProduct(product);
-    if (normalized && !map.has(normalized.id)) map.set(normalized.id, normalized);
+    if (normalized && map.has(normalized.id) === false) map.set(normalized.id, normalized);
   });
   return [...map.values()].slice(0, 200);
 }
@@ -50,26 +50,26 @@ export function WishlistProvider({ children }) {
     async function hydrate() {
       try {
         const session = await clienteGet("/cuenta/me");
-        if (!active) return;
+        if (active === false) return;
         setCustomerCsrfToken(session.csrfToken);
         const remote = await clienteGet("/cuenta/favoritos");
         const guest = readWishlist();
         const remoteProducts = uniqueProducts(remote.products || []);
         const remoteIds = new Set(remoteProducts.map((item) => item.id));
-        const missingGuest = guest.filter((item) => !remoteIds.has(item.id));
+        const missingGuest = guest.filter((item) => remoteIds.has(item.id) === false);
         let normalized = remoteProducts;
         if (missingGuest.length > 0) {
           const merged = uniqueProducts([...remoteProducts, ...missingGuest]);
           const saved = await clientePut("/cuenta/favoritos", { productIds: merged.map((item) => item.id) });
           normalized = uniqueProducts(saved.products || []);
         }
-        if (!active) return;
+        if (active === false) return;
         setAccount(true);
         setItems(normalized);
         setSyncError("");
         clearWishlist();
       } catch (failure) {
-        if (!active) return;
+        if (active === false) return;
         if (failure.status === 401) {
           setCustomerCsrfToken("");
           setAccount(false);
@@ -100,7 +100,7 @@ export function WishlistProvider({ children }) {
     const previous = items;
     setItems(normalized);
     setSyncError("");
-    if (!account) {
+    if (account === null || account === undefined) {
       writeWishlist(normalized);
       return { ok: true };
     }
@@ -126,7 +126,7 @@ export function WishlistProvider({ children }) {
 
   const toggle = useCallback((product) => {
     const normalized = normalizeProduct(product);
-    if (!normalized) return Promise.resolve({ ok: false });
+    if (normalized === null) return Promise.resolve({ ok: false });
     const exists = items.some((item) => item.id === normalized.id);
     return update(exists ? items.filter((item) => item.id !== normalized.id) : [...items, normalized]);
   }, [items, update]);
@@ -140,6 +140,6 @@ export function WishlistProvider({ children }) {
 
 export function useWishlist() {
   const value = useContext(WishlistContext);
-  if (!value) throw new Error("useWishlist debe utilizarse dentro de WishlistProvider.");
+  if (value === null || value === undefined) throw new Error("useWishlist debe utilizarse dentro de WishlistProvider.");
   return value;
 }

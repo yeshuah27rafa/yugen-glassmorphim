@@ -46,7 +46,7 @@ export default function CategoriesSection({ state }) {
       ) : (
         <p className="status categories-empty">Las categorías aparecerán aquí cuando estén configuradas desde administración.</p>
       )}
-      {!isLoading && categories.length > 0 ? (
+      {isLoading === false && categories.length > 0 ? (
         <p className="cats__scroll-hint">Desplaza aquí <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></p>
       ) : null}
     </section>

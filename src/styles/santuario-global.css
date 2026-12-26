@@ -1,0 +1,135 @@
+/* YUGEN SANTUARIO — piel global derivada directamente del HTML de Selección 003. */
+:root,
+:root[data-surface],
+:root[data-surface="night"],
+:root[data-surface="showa"],
+:root[data-surface="ukiyo"],
+:root[data-surface="ma"] {
+  color-scheme: dark;
+  --bg:#0b0c0f;
+  --surface:#13151b;
+  --surface-2:#191c24;
+  --paper:#e6dfd3;
+  --ink:#f3efe8;
+  --muted:#9d9992;
+  --line:rgba(243,239,232,.14);
+  --amber:#c78d46;
+  --carmine:#a93b2f;
+  --ok:#3ea374;
+  --fg:var(--ink);
+  --fg-muted:var(--muted);
+  --link:var(--amber);
+  --border:var(--line);
+  --focus:var(--amber);
+  --noche:var(--bg);
+  --ciruela:#191c24;
+  --pino:#3ea374;
+  --bruma:var(--bg);
+  --perla:var(--paper);
+  --linterna:var(--amber);
+  --texto-suave:var(--muted);
+  --favorito:var(--carmine);
+  --estado-disponible:var(--ok);
+  --estado-aviso:var(--amber);
+  --estado-error:#d46a62;
+  --papel:var(--bg);
+  --hoja:var(--paper);
+  --tinta:var(--ink);
+  --grafito:var(--muted);
+  --linea:var(--line);
+  --cobalto:var(--amber);
+  --cobalto-hondo:#9b682e;
+  --disponible:var(--ok);
+  --aviso:var(--amber);
+  --error:#d46a62;
+  --font-display:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-heading:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-ui:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --font-condensed:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --edition-gutter:clamp(14px,2vw,24px);
+}
+html,body { background:var(--bg)!important; color:var(--ink)!important; font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important; }
+body { min-width:320px; overflow-x:clip; }
+#main { min-height:65vh; background:var(--bg); color:var(--ink); }
+#main > section:not(.s003-home):not(.s003-catalog),
+#main > div:not(.s003-home):not(.s003-catalog),
+.collection-page,.detail,.detail-page,.cuenta-page,.cart-page,.wishlist-page,.request-page,.request-confirmation,.admin-page {
+  background:var(--bg)!important; color:var(--ink)!important;
+}
+h1,h2,h3,h4,p,li,label,button,input,select,textarea,a { font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+h1,h2,h3,h4 { color:var(--ink); }
+a { color:inherit; }
+button,input,select,textarea { color:var(--ink); }
+input,select,textarea {
+  background:var(--surface)!important; color:var(--ink)!important;
+  border:1px solid var(--line)!important; border-radius:3px;
+}
+button,.button,.add-to-cart__button {
+  border-radius:3px;
+}
+:focus-visible { outline:2px solid var(--amber)!important; outline-offset:2px; }
+::selection { background:var(--amber); color:var(--bg); }
+
+/* Header, overlays and footer retain the same charcoal surfaces everywhere. */
+.s003-topline,.s003-header,.s003-mobile-nav { background:rgba(11,12,15,.97)!important; color:var(--ink)!important; border-color:var(--line)!important; }
+.site-footer { background:#08090c!important; color:var(--ink)!important; border-top:1px solid var(--line)!important; }
+.site-footer a,.site-footer__cols h2 { color:var(--muted)!important; }
+.site-footer a:hover { color:var(--ink)!important; }
+.site-footer__mark { color:var(--paper)!important; }
+.site-footer__base { border-color:var(--line)!important; color:var(--muted)!important; }
+
+/* Shared commerce components: product pages, drawers, forms and account states. */
+.product-card,.account-card,.account-empty,.admin-panel,.admin-dashboard,.admin-requests,
+.admin-customers,.admin-messages,.admin-works,.admin-audit-log,.cart-login-required,
+.cart-summary,.request-page form,.cuenta-form,.detail__info,.detail__gallery-shell {
+  background:var(--surface)!important; color:var(--ink)!important; border-color:var(--line)!important;
+}
+.product-card__body,.product-card__media,.detail__info,.detail__gallery-shell { color:var(--ink)!important; }
+.product-card h2,.product-card h3,.product-card strong,.detail__title,
+.account-card h2,.admin-panel h1,.admin-panel h2 { color:var(--ink)!important; }
+.product-card__meta,.product-card__work,.product-card small,.detail__meta,
+.account-dashboard__welcome p,.admin-card__hint { color:var(--muted)!important; }
+.button,.add-to-cart__button,.cart-drawer__checkout,.form-foot button {
+  background:var(--paper)!important; color:var(--bg)!important; border:1px solid var(--paper)!important;
+}
+.button--secondary,.button--outline,.wishlist-toggle--inline,.wishlist-toggle--floating {
+  background:transparent!important; color:var(--ink)!important; border:1px solid var(--line)!important;
+}
+.filter-bar,.catalog-heading,.catalog-shelf,.collection-products,.collection-hero {
+  background:var(--surface)!important; color:var(--ink)!important; border-color:var(--line)!important;
+}
+.catalog-product-grid .product-card { box-shadow:none!important; border:1px solid var(--line)!important; }
+.menu-drawer,.cart-drawer,.wishlist-drawer,.dialog,.modal,.drawer {
+  background:var(--surface)!important; color:var(--ink)!important; border-color:var(--line)!important;
+}
+.admin-nav { background:var(--surface)!important; color:var(--ink)!important; }
+.admin-nav__item { color:var(--muted)!important; }
+.admin-nav__item--on { background:var(--amber)!important; color:var(--bg)!important; }
+
+/* Desktop is calibrated to the 1440×900 reference. */
+@media (max-width:1280px) {
+  .s003-catalog__grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:1024px) {
+  .s003-catalog__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .s003-featured__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:860px) {
+  .s003-home__split { grid-template-columns:1fr; }
+  .s003-catalog__layout { grid-template-columns:1fr; }
+  .s003-filters { position:static; }
+  .s003-author__grid { grid-template-columns:1fr; }
+}
+@media (max-width:780px) {
+  .s003-home__trio { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .s003-home__trio > :nth-child(3) { grid-column:1/-1; }
+  .s003-header__links,.s003-header__actions { display:none!important; }
+  .s003-mobile-menu { display:inline-flex!important; }
+}
+@media (max-width:520px) {
+  .s003-hero { min-height:410px; }
+  .s003-catalog__grid,.s003-featured__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .s003-catalog__heading { align-items:flex-start; flex-direction:column; }
+  .s003-results-head { align-items:stretch; flex-direction:column; }
+  .s003-results-head input { width:100%; }
+}

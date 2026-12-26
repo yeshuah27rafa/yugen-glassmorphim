@@ -69,10 +69,8 @@ export default function Home() {
             </svg>
             <div className="s003-hero__content">
               <div className="s003-hero__pills"><span>SERIES DE CULTO</span><span>EDICIONES SELECCIONADAS</span></div>
-              <p className="s003-kicker">YŪGEN SANTUARIO / 幽玄</p>
-              <h1>Un lugar para las piezas que permanecen.</h1>
-              <p className="s003-hero__description">Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.</p>
-              {heroWork ? <p className="s003-hero__work">EN EL ARCHIVO · {heroWork.title}</p> : null}
+              <h1>YŪGEN SANTUARIO / 幽玄</h1>
+              <p className="s003-hero__description">Edición de Coleccionista — Piezas de Culto, Arte y Santuario.</p>
               <div className="s003-hero__actions"><Link className="s003-button s003-button--light" to="/catalogo">Explorar catálogo</Link><Link className="s003-button s003-button--ghost" to="/manifiesto">Ver manifiesto</Link></div>
             </div>
             <span className="s003-hero__index">YG / 003</span>

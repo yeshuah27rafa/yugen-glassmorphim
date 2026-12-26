@@ -18,8 +18,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Migrar progresivamente reglas heredadas a CSS Modules por componente; el kit y componentes nuevos ya usan módulos.
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [~] Los tokens semánticos ahora incluyen los tonos atmosféricos por sala; las nuevas reglas de atmósfera consumen variables. Revisar y migrar colores crudos que permanecen en CSS heredado a CSS Modules.
-- [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de trabajo no pudo clonar GitHub por resolución DNS.
-- [x] Build de producción Vercel confirmado en el commit `4c58f8b`: `npm run build`, 119 módulos transformados, 2.05 s; preview responde HTTP 200.
+- [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de ejecución no permitió preparar un clon local para ejecutarlo.
+- [x] Build de producción Vercel confirmado en el commit `699bcd4`: `npm run build`, 1762 módulos transformados, 2.59 s; preview responde HTTP 200.
 
 ### Fase 2 — Regresiones
 - [~] Montar el formulario de contacto en Inicio y conservar el endpoint existente.
@@ -61,8 +61,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Topbar separada, breadcrumbs por sección, sidebar sticky en escritorio y drawer de módulos con showModal en móvil.
 - [~] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
 - [~] Editor de piezas en Drawer con vista previa principal, indicador de cambios sin guardar y confirmación antes de descartar.
-- [x] Indicadores del resumen abren Solicitudes, Clientes, Piezas y Mensajes con filtros iniciales por estado, verificación, disponibilidad o stock.
-- [x] Resumen incorpora cola de trabajo con las cinco solicitudes nuevas más antiguas, enlazadas a su detalle por `?id=`.
+- [~] Indicadores del resumen abren Solicitudes, Clientes, Piezas y Mensajes con filtros iniciales por estado, verificación, disponibilidad o stock.
+- [~] Resumen incorpora cola de trabajo con las cinco solicitudes nuevas más antiguas, enlazadas a su detalle por `?id=`.
 - [ ] Añadir prioridad por tiempo pendiente cuando la API proporcione reglas de SLA o vencimiento.
 - [~] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, piezas, obras, categorías, mensajes y solicitudes; la eliminación de cuentas ofrece elección explícita para anonimizar o eliminar el historial.
 
@@ -80,5 +80,5 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - `npm ci` aún no se ejecuta. Vercel ejecutó `npm install` y `npm run build` correctamente.
 - axe-core y contraste AA por ruta: no se ejecutó auditoría automatizada.
 - Playwright con API simulada: no hay Playwright ni suite de pruebas en el repositorio actual; no se ejecutó.
-- Medición LCP menor a 2.5 s y CLS menor a 0.1; controles táctiles revisados en capturas.
+- Medición LCP menor a 2.5 s y CLS menor a 0.1; controles táctiles pendientes de revisar en capturas.
 - Capturas reales de la app a 390 px y 1366 px. La lectura HTTP del HTML no sustituye la inspección visual; no se marca ninguna pantalla como visualmente lista.

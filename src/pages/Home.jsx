@@ -1,38 +1,102 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi.js";
 import ProductImage from "../components/art/ProductImage.jsx";
 import WishlistToggle from "../components/WishlistToggle.jsx";
 import AddToCartButton from "../components/cart/AddToCartButton.jsx";
 import { formatPrice, availabilityLabel } from "../utils/format.js";
-import ContactSection from "../components/home/ContactSection.jsx";
-const INKS=["#4B2A7B","#A3203A","#0F6670","#2247B5","#9C2A66","#1F6B45"];
-const WORK_INKS={"neon-genesis-evangelion":"#4B2A7B",evangelion:"#4B2A7B",akira:"#A3203A","serial-experiments-lain":"#0F6670",lain:"#0F6670","jujutsu-kaisen":"#2247B5","chainsaw-man":"#9C2A66",berserk:"#1F6B45"};
-function inkFor(work,index){const slug=String(work?.slug||"").toLowerCase();if(WORK_INKS[slug])return WORK_INKS[slug];let hash=0;Array.from(slug||work?.title||"yugen").forEach(char=>{hash=(hash*31+char.charCodeAt(0))>>>0;});return INKS[hash%INKS.length]||INKS[index%INKS.length];}
-function WorkCover({work,ink}){const[failed,setFailed]=useState(false);if(work.cover&&failed===false)return <img src={work.cover} alt={work.title} onError={()=>setFailed(true)}/>;return <div className="edition-cover-fallback" style={{"--work-ink":ink}}><span>YUGEN / ARCHIVE</span><strong>{work.title}</strong><small>{work.year||"OBRA SELECCIONADA"}</small></div>;}
-function ProductSheet({product,index}){return <article className={`edition-product edition-product--${index}`}><Link className="edition-product__image" to={product.slug?`/producto/${product.slug}`:"/catalogo"}><ProductImage image={product.mainImage} product={product} eager={index===0}/></Link><WishlistToggle product={product} variant="floating" className="edition-product__heart"/><div className="edition-product__obi"><div className="edition-product__copy"><span>{product.work?.title||"Archivo Yugen"}</span><Link to={product.slug?`/producto/${product.slug}`:"/catalogo"}><strong>{product.name}</strong></Link><small>{availabilityLabel(product.availability)}</small></div><div className="edition-product__price">{formatPrice(product.price)}</div></div><div className="edition-product__action"><AddToCartButton productId={product._id} availability={product.availability}/></div></article>;}
-export default function Home(){
- const worksState=useApi("/works"),newestState=useApi("/products/new"),featuredState=useApi("/products/featured"),categoriesState=useApi("/catalog/categories");
- const[activeWork,setActiveWork]=useState(0);
- const works=useMemo(()=>(worksState.data||[]).filter(work=>work.showOnHome!==false).slice(0,7),[worksState.data]);
- const products=newestState.data||[],featured=featuredState.data||[],categories=(categoriesState.data||[]).filter(category=>category.active!==false&&category.showOnHome!==false);
- const selectedWork=works[activeWork]||works[0]||null,selectedInk=selectedWork?inkFor(selectedWork,activeWork):"#2A3BD6";
- const selectedWorkProductsState=useApi(selectedWork?`/products?work=${encodeURIComponent(selectedWork.slug)}`:"/products");
- const selectedWorkProducts=selectedWorkProductsState.data||[];
- return <div className="edition-home">
-  <section className="edition-intro"><span>YUGEN · ARCHIVO DE OBJETOS</span><p>Piezas de anime y manga seleccionadas. Solicítalas y coordinamos contigo en Panamá.</p><span>PTY / 09°00'N</span></section>
-  <section className="edition-library" aria-label="Estante de obras"><div className="edition-library__heading"><span>EL ESTANTE</span><span>{worksState.status==="ready"?`${works.length} OBRAS`:"ARCHIVO"}</span></div>
-   {worksState.status==="loading"?<div className="edition-library__loading">Preparando el archivo…</div>:works.length?<div className="edition-shelf"><div className="edition-spines" role="tablist" aria-label="Seleccionar una obra">{works.map((work,index)=><button key={work._id} type="button" role="tab" aria-selected={index===activeWork} aria-expanded={index===activeWork} className={index===activeWork?"edition-spine is-active":"edition-spine"} style={{"--work-ink":inkFor(work,index)}} onClick={()=>setActiveWork(index)} onFocus={()=>setActiveWork(index)}><span>{work.title}</span><small>{String(index+1).padStart(2,"0")}</small></button>)}<Link className="edition-spine edition-spine--all" to="/colecciones"><span>Ver todas las obras</span><small></small></Link></div>
-    <div className="edition-open" role="tabpanel" style={{"--work-ink":selectedInk}}><div className="edition-open__image"><WorkCover work={selectedWork} ink={selectedInk}/></div><div className="edition-open__folio"><span>OBRA / {String(activeWork+1).padStart(2,"0")}</span><span>{selectedWork?.year||"ARCHIVO YUGEN"}</span></div><div className="edition-open__obi"><div><span>EN EL ARCHIVO</span><h1>{selectedWork?.title}</h1><p>{selectedWork?.synopsis||"Explora las piezas reunidas alrededor de esta obra."}</p></div><Link to={`/colecciones/${selectedWork?.slug}`}>Explorar obra</Link></div><div className="edition-work-rail" aria-label={`Piezas de ${selectedWork?.title||"esta obra"}`}>
-      <div className="edition-work-rail__head"><span>PIEZAS DE ESTA OBRA</span><Link to={`/catalogo?work=${encodeURIComponent(selectedWork?.slug||"")}`}>Ver todas</Link></div>
-      {selectedWorkProductsState.status==="loading"?<p className="edition-muted">Cargando piezas de la obra…</p>:selectedWorkProducts.length>0?<div className="edition-work-rail__track">{selectedWorkProducts.slice(0,4).map((product,index)=><ProductSheet key={product._id} product={product} index={index}/>)}</div>:<p className="edition-muted">Aún no hay piezas publicadas para esta obra.</p>}
-    </div></div></div>:<div className="edition-library__empty">Las obras aparecerán aquí cuando estén publicadas.</div>}
-  </section>
-  <section className="edition-arrivals" data-surface="showa" aria-labelledby="edition-arrivals-title"><header className="edition-section-head"><div><span>RECIÉN LLEGADAS</span><h2 id="edition-arrivals-title">Nuevas páginas<br/>del archivo.</h2></div><Link to="/catalogo">Ver catálogo completo </Link></header>{newestState.status==="loading"?<p className="edition-muted">Cargando piezas…</p>:products.length?<div className="edition-contact-sheet">{products.slice(0,4).map((product,index)=><ProductSheet key={product._id} product={product} index={index}/>)}</div>:<p className="edition-muted">Todavía no hay novedades publicadas.</p>}</section>
-  <section className="edition-categories"><header className="edition-section-head"><div><span>ÍNDICE</span><h2>Busca por formato.</h2></div><p>Una historia puede acompañarte de muchas maneras.</p></header><div className="edition-category-list">{categories.map((category,index)=><Link key={category._id||category.slug} to={`/catalogo?category=${category.slug}`}><span>{String(index+1).padStart(2,"0")}</span><strong>{category.name}</strong><small>Explorar </small></Link>)}</div></section>
-  <section className="edition-manifesto"><div className="edition-manifesto__sticky"><span>LA MIRADA</span><h2>Hay historias que merecen quedarse.</h2><p>Yugen reúne objetos vinculados al anime y al manga: piezas para conservar, compartir y volver a mirar.</p><Link to="/manifiesto">Conoce nuestra mirada </Link></div><div className="edition-manifesto__steps"><article><span>01</span><h3>Eliges</h3><p>Explora las obras y encuentra una pieza que conecte contigo.</p></article><article><span>02</span><h3>Envías la solicitud</h3><p>Nos indicas qué te interesa y cómo prefieres recibirlo.</p></article><article><span>03</span><h3>Coordinamos</h3><p>Yugen confirma disponibilidad y coordina los siguientes pasos contigo.</p></article></div></section>
-  <section className="edition-featured"><header className="edition-section-head"><div><span>SELECCIÓN EDITORIAL</span><h2>Piezas para detenerse.</h2></div><Link to="/catalogo">Explorar todo</Link></header>{featuredState.status==="loading"?<p className="edition-muted">Cargando selección…</p>:featured.length?<div className="edition-featured__grid">{featured.slice(0,3).map((product,index)=><ProductSheet key={product._id} product={product} index={index}/>)}</div>:<p className="edition-muted">La selección destacada se actualizará pronto.</p>}</section>
-  <section className="edition-colophon" id="colophon"><div><span>COLOFÓN</span><p>YUGEN / PANAMÁ</p><h2>La historia<br/>continúa contigo.</h2></div><div className="edition-colophon__contact"><p>¿Buscas una pieza, tienes una consulta o quieres saber más? Escríbenos y lo conversamos.</p><Link to="/manifiesto">Nuestra historia </Link><Link to="/catalogo">Catálogo </Link><Link to="/cuenta">Tu cuenta </Link></div></section>
-  <ContactSection />
- </div>;
+
+function ProductSheet({ product, index = 0, compact = false }) {
+  return (
+    <article className={compact ? "s003-sheet s003-sheet--compact" : "s003-sheet"}>
+      <Link className="s003-sheet__mat" to={product.slug ? `/producto/${product.slug}` : "/catalogo"} aria-label={`Ver ${product.name}`}>
+        <ProductImage image={product.mainImage} product={product} eager={index === 0} />
+        <span className="s003-sheet__edition">{product.work?.title || "YUGEN / ARCHIVO"}</span>
+      </Link>
+      <div className="s003-sheet__body">
+        <div className="s003-sheet__copy">
+          <span className="s003-sheet__series">{product.work?.title || "Selección Yugen"}</span>
+          <Link to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><strong>{product.name}</strong></Link>
+          <small>{availabilityLabel(product.availability)}</small>
+        </div>
+        <strong className="s003-sheet__price">{formatPrice(product.price)}</strong>
+        <div className="s003-sheet__actions">
+          <AddToCartButton productId={product._id} availability={product.availability} />
+          <WishlistToggle product={product} variant="inline" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function CollectionTile({ work, index }) {
+  const mosaics = [3, 1, 2];
+  const count = mosaics[index % mosaics.length];
+  return (
+    <Link className={`s003-collection s003-collection--${count}`} to={work.slug ? `/colecciones/${work.slug}` : "/colecciones"}>
+      <div className="s003-collection__mosaic" aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => <span key={i}>{String(i + 1).padStart(2, "0")}</span>)}
+      </div>
+      <div className="s003-collection__meta"><strong>{work.title}</strong><span>{work.year || "OBRA EN ARCHIVO"}</span></div>
+    </Link>
+  );
+}
+
+export default function Home() {
+  const worksState = useApi("/works");
+  const newestState = useApi("/products/new");
+  const featuredState = useApi("/products/featured");
+  const works = useMemo(() => (worksState.data || []).filter((work) => work.showOnHome !== false).slice(0, 6), [worksState.data]);
+  const newest = newestState.data || [];
+  const featured = featuredState.data || [];
+  const heroWork = works[0];
+  const heroProducts = newest.length ? newest.slice(0, 3) : featured.slice(0, 3);
+  const featuredProducts = featured.length ? featured.slice(0, 4) : newest.slice(0, 4);
+
+  return (
+    <div className="s003-home">
+      <div className="s003-edition-strip">EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO · YUGEN / PANAMÁ</div>
+      <div className="s003-home__container">
+        <section className="s003-home__split" aria-label="Presentación y piezas seleccionadas">
+          <div className="s003-hero">
+            <svg className="s003-hero__art" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs><linearGradient id="s003-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#1b1826"/><stop offset="52%" stopColor="#6a383a"/><stop offset="100%" stopColor="#c78d46" stopOpacity=".72"/></linearGradient></defs>
+              <rect width="960" height="540" fill="url(#s003-sky)"/>
+              <circle cx="710" cy="175" r="110" fill="#e6dfd3" fillOpacity=".14"/>
+              <path d="M0 390 Q240 310 480 365 T960 330 L960 540 L0 540Z" fill="#121017"/>
+              <path d="M120 540 L155 240 L215 240 L250 540Z" fill="#18151f" opacity=".88"/>
+              <path d="M0 190 Q480 265 960 150" fill="none" stroke="#0b0c0f" strokeWidth="2" opacity=".55"/>
+            </svg>
+            <div className="s003-hero__content">
+              <div className="s003-hero__pills"><span>SERIES DE CULTO</span><span>EDICIONES SELECCIONADAS</span></div>
+              <p className="s003-kicker">YŪGEN SANTUARIO / 幽玄</p>
+              <h1>Un lugar para las piezas que permanecen.</h1>
+              <p className="s003-hero__description">Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.</p>
+              {heroWork ? <p className="s003-hero__work">EN EL ARCHIVO · {heroWork.title}</p> : null}
+              <div className="s003-hero__actions"><Link className="s003-button s003-button--light" to="/catalogo">Explorar catálogo</Link><Link className="s003-button s003-button--ghost" to="/manifiesto">Ver manifiesto</Link></div>
+            </div>
+            <span className="s003-hero__index">YG / 003</span>
+          </div>
+          <div className="s003-home__trio">
+            {heroProducts.length ? heroProducts.map((product, index) => <ProductSheet key={product._id} product={product} index={index} compact/>) : <div className="s003-empty">Las próximas piezas seleccionadas aparecerán aquí.</div>}
+          </div>
+        </section>
+
+        <section className="s003-featured" aria-labelledby="s003-featured-title">
+          <header className="s003-section-head"><div><span>OBRAS DESTACADAS // FEATURED WORKS</span><h2 id="s003-featured-title">Piezas para detenerse.</h2></div><Link to="/catalogo">Ver catálogo completo</Link></header>
+          {featuredProducts.length ? <div className="s003-featured__grid">{featuredProducts.map((product, index) => <article className="s003-work-card" key={product._id}>
+            <Link className="s003-work-card__image" to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><ProductImage image={product.mainImage} product={product} eager={index === 0}/></Link>
+            <div className="s003-work-card__body"><span>{product.work?.title || "ARCHIVO YUGEN"}</span><Link to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><strong>{product.name}</strong></Link><small>{product.category || "Edición seleccionada"} · {availabilityLabel(product.availability)}</small><div><b>{formatPrice(product.price)}</b><WishlistToggle product={product} variant="floating"/></div></div>
+          </article>)}</div> : <p className="s003-empty">La selección destacada se actualizará cuando haya piezas publicadas.</p>}
+        </section>
+
+        <section className="s003-author" aria-labelledby="s003-author-title">
+          <header className="s003-section-head"><div><span>COLECCIONES DE AUTOR</span><h2 id="s003-author-title">Un archivo en expansión.</h2></div><Link to="/colecciones">Explorar obras</Link></header>
+          {works.length ? <div className="s003-author__grid">{works.slice(0, 3).map((work, index) => <CollectionTile key={work._id} work={work} index={index}/>)}</div> : <p className="s003-empty">Las colecciones aparecerán aquí cuando se publiquen nuevas obras.</p>}
+        </section>
+
+        <section className="s003-manifesto"><div><span>LA MIRADA / YUGEN</span><h2>La conexión va antes que la categoría.</h2></div><p>No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo.</p><Link to="/manifiesto">Conoce nuestra mirada</Link></section>
+      </div>
+    </div>
+  );
 }

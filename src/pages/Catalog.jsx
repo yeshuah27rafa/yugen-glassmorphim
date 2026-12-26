@@ -1,70 +1,63 @@
-// pages/Catalog.jsx
-// Catálogo: estanterías por obra en «Todos» y cuadrícula cuando hay filtros activos.
-import { Link } from "react-router-dom";
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useApi } from "../hooks/useApi.js";
 import { useCatalogFilters } from "../hooks/useCatalogFilters.js";
-import CatalogFilters from "../components/catalog/CatalogFilters.jsx";
-import ProductCard from "../components/ProductCard.jsx";
-import DataState from "../components/DataState.jsx";
+import ProductImage from "../components/art/ProductImage.jsx";
+import WishlistToggle from "../components/WishlistToggle.jsx";
+import AddToCartButton from "../components/cart/AddToCartButton.jsx";
+import { formatPrice, availabilityLabel } from "../utils/format.js";
 import { SORT_OPTIONS } from "../utils/catalogOptions.js";
 
 export default function Catalog() {
   const { filters, updateFilter, clearFilters, queryString, hasActiveFilters } = useCatalogFilters();
-  const [view, setView] = useState("work");
-  const products = useApi("/products?" + queryString);
-  const works = useApi("/works");
-  const categories = useApi("/catalog/categories");
-  const showShelves = view === "work";
-  const shelves = useMemo(() => {
-    if (products.status !== "ready") return [];
-    const byWork = new Map(), withoutWork = [];
-    products.data.forEach((product) => {
-      if (product.work?._id === undefined || product.work?._id === null) { withoutWork.push(product); return; }
-      const key = String(product.work._id);
-      if (byWork.has(key) === false) byWork.set(key, { work: product.work, products: [], latest: 0 });
-      const shelf = byWork.get(key), created = new Date(product.createdAt || 0).getTime();
-      shelf.products.push(product); shelf.latest = Math.max(shelf.latest, Number.isFinite(created) ? created : 0);
-    });
-    const workOrder = new Map((works.status === "ready" ? works.data : []).map((work) => [String(work._id), work]));
-    const ordered = [...byWork.values()].sort((a,b) => {
-      const ao = workOrder.get(String(a.work._id))?.catalogOrder, bo = workOrder.get(String(b.work._id))?.catalogOrder;
-      const am = Number.isInteger(ao), bm = Number.isInteger(bo);
-      if (am && bm) return ao - bo || b.latest - a.latest;
-      if (am !== bm) return am ? -1 : 1;
-      return b.latest - a.latest || a.work.title.localeCompare(b.work.title, "es");
-    });
-    return ordered.concat(withoutWork.length ? [{ work: { _id: "general", title: "Selección general", slug: "" }, products: withoutWork, general: true }] : []);
-  }, [products.status, products.data, works.status, works.data]);
+  const productsState = useApi("/products?" + queryString);
+  const worksState = useApi("/works");
+  const categoriesState = useApi("/catalog/categories");
+  const [maxPrice, setMaxPrice] = useState(160);
+  const [format, setFormat] = useState("");
+  const [onlyStock, setOnlyStock] = useState(false);
+  const products = productsState.data || [];
+  const categories = (categoriesState.data || []).filter((item) => item.active !== false);
+  const works = (worksState.data || []).filter((item) => item.active !== false);
+  const formats = useMemo(() => [...new Set(products.map((item) => item.format || item.presentation || item.category).filter(Boolean))], [products]);
+  const visible = useMemo(() => products.filter((item) => Number(item.price || 0) <= maxPrice && (!format || (item.format || item.presentation || item.category) === format) && (!onlyStock || item.availability === "en_stock")), [products, maxPrice, format, onlyStock]);
+  const activeCount = [filters.category, filters.work, filters.availability, filters.q, format, onlyStock ? "stock" : "", maxPrice < 160 ? "price" : ""].filter(Boolean).length;
+
+  function resetAll() {
+    clearFilters();
+    setMaxPrice(160);
+    setFormat("");
+    setOnlyStock(false);
+  }
 
   return (
-    <section className="catalog-page">
-      <header className="section__head catalog-heading"><div><p className="micro">Todo lo que hay</p><h1>Catálogo</h1></div><div className="catalog-heading__controls"><div className="catalog-view-toggle" role="group" aria-label="Vista del catálogo"><button type="button" aria-pressed={view === "work"} onClick={() => setView("work")}>Por obra</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista</button></div><label className="catalog-sort"><span>Ordenar</span><select id="catalog-sort" value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value)}>{SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div><p>Consulta disponibilidad y precio. Coordinamos la compra directamente contigo.</p></header>
-      <CatalogFilters filters={filters} works={works} categories={categories} onChange={updateFilter} />
-      {products.status === "ready" ? <p className="catalog-count" aria-live="polite">{products.data.length === 1 ? "1 pieza" : `${products.data.length} piezas`}</p> : null}
-      {products.status === "loading" ? (
-        <div className="grid catalog-skeleton" aria-label="Cargando piezas" aria-busy="true" role="status">{Array.from({ length: 8 }, (_, i) => <span className="catalog-skeleton__card" key={i}><span /><span /><span /></span>)}</div>
-      ) : (
-        <DataState state={products} emptyText={<EmptyResults hasActiveFilters={hasActiveFilters} onClear={clearFilters} />}
-          render={(items) => showShelves ? (
-            <div className="catalog-shelves">{shelves.map((shelf) => (
-              <section className="catalog-shelf" key={shelf.work._id} aria-labelledby={`catalog-shelf-${shelf.work._id}`}>
-                <header className="catalog-shelf__head">
-                  <div><p className="micro">{shelf.general ? "Fuera de una obra" : "Explorar por obra"}</p><h2 id={`catalog-shelf-${shelf.work._id}`}>{shelf.work.title}</h2></div>
-                  {shelf.general === false ? <button className="link-button" type="button" onClick={() => updateFilter("work", shelf.work.slug)}>Ver colección</button> : null}
-                </header>
-                <div className="catalog-shelf__track" role="region" aria-label={`Piezas de ${shelf.work.title}`} tabIndex="0">{shelf.products.map((product) => <ProductCard key={product._id} product={product} />)}</div>
-              </section>
-            ))}</div>
-          ) : <div className={view === "list" ? "catalog-product-list" : "grid catalog-product-grid"}>{items.map((product) => <ProductCard key={product._id} product={product} />)}</div>} />
-      )}
+    <section className="s003-catalog">
+      <div className="s003-catalog__banner">
+        <div className="s003-catalog__crumb"><Link to="/">YUGEN</Link><span>/</span><span>CATÁLOGO</span><span>/</span><span>SELECCIÓN 003</span></div>
+        <div className="s003-catalog__heading"><div><p>ARCHIVO DE ARTE Y COLECCIONISMO</p><h1>CATÁLOGO DE EDICIONES // 幽玄</h1><span>{visible.length} {visible.length === 1 ? "pieza disponible en la vista" : "piezas en la vista"}</span></div><button type="button" className="s003-reset" onClick={resetAll}>Limpiar filtros{activeCount ? ` · ${activeCount}` : ""}</button></div>
+        <div className="s003-catalog__quick" aria-label="Categorías rápidas"><button type="button" className={!filters.category ? "is-active" : ""} onClick={() => updateFilter("category", "")}>Todo</button>{categories.map((item) => <button key={item._id || item.slug} type="button" className={filters.category === item.slug ? "is-active" : ""} onClick={() => updateFilter("category", item.slug)}>{item.name}</button>)}</div>
+      </div>
+
+      <div className="s003-catalog__layout">
+        <aside className="s003-filters" aria-label="Filtros del catálogo">
+          <div className="s003-filters__top"><strong>FILTROS DE ARCHIVO</strong><span>{activeCount.toString().padStart(2, "0")}</span></div>
+          <div className="s003-filter-group"><h2>CATEGORÍA</h2><label><input type="radio" name="s003-category" checked={!filters.category} onChange={() => updateFilter("category", "")}/> Todas las piezas</label>{categories.map((item) => <label key={item._id || item.slug}><input type="radio" name="s003-category" checked={filters.category === item.slug} onChange={() => updateFilter("category", item.slug)}/>{item.name}</label>)}</div>
+          <div className="s003-filter-group"><h2>COLECCIÓN / OBRA</h2><select value={filters.work} onChange={(event) => updateFilter("work", event.target.value)}><option value="">Todas las obras</option>{works.map((work) => <option key={work._id} value={work.slug}>{work.title}</option>)}</select></div>
+          <div className="s003-filter-group"><h2>FORMATO</h2><select value={format} onChange={(event) => setFormat(event.target.value)}><option value="">Todos los formatos</option>{formats.map((item) => <option key={item} value={item}>{item}</option>)}</select></div>
+          <div className="s003-filter-group"><h2>PRECIO MÁXIMO <strong>{formatPrice(maxPrice)}</strong></h2><input className="s003-range" type="range" min="15" max="160" step="5" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))}/><div className="s003-range-labels"><span>$15</span><span>$160</span></div></div>
+          <div className="s003-filter-group s003-filter-group--check"><label><input type="checkbox" checked={onlyStock} onChange={(event) => setOnlyStock(event.target.checked)}/> Solo en stock</label></div>
+          <div className="s003-filter-group"><h2>ORDENAR POR</h2><select value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value)}>{SORT_OPTIONS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></div>
+          <button className="s003-reset s003-reset--mobile" type="button" onClick={resetAll}>Limpiar todos los filtros</button>
+        </aside>
+
+        <div className="s003-catalog__results">
+          <div className="s003-results-head"><span>{productsState.status === "loading" ? "CONSULTANDO EL ARCHIVO…" : `MOSTRANDO ${visible.length} DE ${products.length} PIEZAS`}</span><label>Buscar <input type="search" value={filters.q} onChange={(event) => updateFilter("q", event.target.value)} placeholder="Obra, pieza o formato"/></label></div>
+          {productsState.status === "loading" ? <div className="s003-catalog__grid s003-catalog__grid--skeleton" aria-label="Cargando catálogo">{Array.from({ length: 8 }, (_, index) => <span key={index}/>)}</div> : productsState.status === "error" ? <p className="s003-catalog__empty" role="alert">No pudimos cargar el catálogo. Intenta nuevamente en un momento.</p> : visible.length ? <div className="s003-catalog__grid">{visible.map((product, index) => <article className="s003-catalog-card" key={product._id}>
+            <Link className="s003-catalog-card__mat" to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><ProductImage image={product.mainImage} product={product} eager={index < 4}/><span className="s003-catalog-card__tag">{product.work?.title || product.category || "YUGEN"}</span><span className="s003-catalog-card__code">YG-{String(index + 1).padStart(2, "0")}</span></Link>
+            <div className="s003-catalog-card__body"><div className="s003-catalog-card__title"><Link to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><strong>{product.name}</strong></Link><b>{formatPrice(product.price)}</b></div><ul><li>{product.work?.title || "Selección Yugen"} · {product.category || "Edición"}</li><li>{product.format || product.presentation || "Formato seleccionado"}</li></ul><span className={`s003-stock ${product.availability === "en_stock" ? "is-available" : ""}`}>{availabilityLabel(product.availability)}</span><div className="s003-catalog-card__actions"><AddToCartButton productId={product._id} availability={product.availability}/><WishlistToggle product={product} variant="floating"/></div></div>
+          </article>)}</div> : <div className="s003-catalog__empty"><p>No encontramos piezas con estos criterios.</p><button type="button" onClick={resetAll}>Limpiar filtros</button><Link to="/manifiesto">Conoce la selección Yugen</Link></div>}
+        </div>
+      </div>
     </section>
   );
-}
-
-function EmptyResults({ hasActiveFilters, onClear }) {
-  return <div className="empty">
-    {hasActiveFilters ? <><p>No encontramos piezas con esos criterios.</p><button type="button" className="link-button" onClick={onClear}>Limpiar filtros</button></> : <p>Todavía no hay piezas en el catálogo.</p>}
-    <Link className="link-button" to="/#contacto">¿Buscas algo en específico? Escríbenos.</Link>
-  </div>;
 }

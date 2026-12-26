@@ -162,3 +162,21 @@
   /* El panel de filtros no introduce animaciones propias. */
   .catalog-filter-sheet,.catalog-filter-layer{scroll-behavior:auto}
 }
+
+
+/* Contraste de controles y etiquetas sobre superficies claras. */
+.detail__meta a,.catalog-page .micro,.detail__info .micro,.wishlist-page .micro,.cart-page .micro,.cuenta-page .micro,.cart-drawer .micro{color:var(--ciruela)}
+.catalog-page a:not(.button),.detail__info a:not(.button),.wishlist-page a:not(.button),.cart-page a:not(.button),.cuenta-page a:not(.button),.cart-drawer a:not(.button),.cart-drawer .link-button{color:var(--noche)}
+.catalog-page .link-button--danger,.detail__info .link-button--danger,.cart-page .link-button--danger,.cart-drawer .link-button--danger{color:var(--estado-error)}
+.cart-drawer__head h2 span{color:var(--ciruela)}
+.cart-drawer__subtotal{color:var(--texto-suave);font-size:11px}
+.cart-drawer__info h3 a:hover,.cart-drawer__qty button:hover:not(:disabled){color:var(--ciruela)}
+.cart-drawer__qty button:hover:not(:disabled){background:#E7DFED}
+.cart-line__description h2 a:hover,.add-to-cart__feedback .link-button{color:var(--ciruela)}
+.wishlist-toggle:hover{border-color:var(--ciruela);color:var(--ciruela)}
+.cuenta-page .account-overview__stats strong,.cuenta-page .account-shortcuts__index,.cuenta-page .account-recent__image,.cuenta-page .account-recent__arrow,.cuenta-page .account-recent__empty>span,.cuenta-page .account-recent__preview,.cuenta-page .account-intent{color:var(--noche)}
+.cart-page .cart-quantity__controls button:hover:not(:disabled){border-color:var(--ciruela);color:var(--ciruela)}
+.request-page .request-confirmation__intro h1 em,.request-page .request-confirmation__next li>span,.request-page .request-list-heading__count,.request-page .request-history__code,.request-page .request-history__preview span,.request-page .request-status--nueva,.request-page .request-progress__state,.request-page .request-timeline__current{color:var(--ciruela)}
+.request-page .request-confirmation__total strong,.request-page .request-confirmation__delivery strong,.request-page .request-progress__step.is-done,.request-page .request-progress__step.is-done span,.request-page .request-journey__step.is-done strong,.request-page .request-journey__step.is-current strong{color:var(--noche)}
+.request-page .request-confirmation__image,.request-page .request-history__image,.request-page .request-detail-product-image{color:var(--ciruela)}
+.admin-page .admin-request-item__details strong{color:var(--noche)}

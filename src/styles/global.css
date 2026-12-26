@@ -962,7 +962,6 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .manifesto-work, .manifesto-work__image img, .manifesto-work__image svg { transition: none !important; }
 }
-.cart-drawer__subtotal { color: var(--cream) !important; font-size: 11px !important; }
 .catalog-skeleton { min-height: clamp(360px,52vh,660px); align-content: start; }
 .catalog-skeleton__card { display: grid; grid-template-rows: auto 14px 10px; gap: 12px; min-width: 0; }
 .catalog-skeleton__card > span:first-child { display: block; aspect-ratio: 4/5; background: linear-gradient(115deg,rgba(239,230,210,.025),rgba(106,67,192,.13),rgba(239,230,210,.025)); background-size: 220% 100%; border: 1px solid var(--line-soft); animation: yugen-skeleton 1.8s ease-in-out infinite; }

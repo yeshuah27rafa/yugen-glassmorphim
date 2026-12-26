@@ -1,0 +1,60 @@
+# YUGEN — progreso de renovación
+
+Última actualización: 2026-12-26  
+Rama: `redesign/edition-con-faja`  
+Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
+
+## Estado por fase
+
+### Fase 1 — Arquitectura
+- [x] Entrada única de estilos con orden de capas `reset`, `tokens`, `base`, `components` y `pages`.
+- [x] Reglas heredadas trasladadas desde `global.css` a `legacy-components.css`; `global.css` eliminado.
+- [x] Hojas exploratorias `night-transmission.css` y `neo-tokyo-system.css` eliminadas.
+- [x] Tokens semánticos `--bg`, `--fg`, `--fg-muted`, `--link`, `--border` y `--focus` para las cuatro salas.
+- [x] La ruta activa selecciona la sala visual.
+- [x] `useApi` incorpora caché de 30 s, revalidación de datos caducados y cancelación de lecturas.
+- [ ] Migrar progresivamente reglas heredadas a CSS Modules por componente.
+- [ ] Completar primitivas compartidas y revisar todos los usos de colores directos.
+- [ ] Verificar instalación limpia y build.
+
+### Fase 2 — Regresiones
+- [ ] Verificar montaje y envío del formulario de contacto.
+- [ ] Corregir contraste de cuenta y cifras administrativas.
+- [ ] Mostrar las piezas en la revisión y confirmación de solicitud.
+- [ ] Unificar etiquetas visibles en Carrito y Favoritos.
+- [ ] Revisar header móvil y superposición del aviso de administración.
+
+### Fase 3 — Dirección de arte
+- [ ] Aplicar y revisar las cuatro salas en todas las rutas.
+- [ ] Construir transiciones de sala y capas editoriales sin patrones detrás del texto.
+- [ ] Revisar tipografía, fajas, lomos, fondos y estados por superficie.
+
+### Fase 4 — Navegación, carrito y favoritos
+- [ ] Completar estados, accesibilidad y navegación del menú.
+- [ ] Validar límites de cantidad, sincronización y revalidación del carrito.
+- [ ] Completar favoritos optimistas, rollback, toast y deshacer.
+
+### Fase 5 — Páginas
+- [ ] Completar catálogo, vistas, filtros, obras, detalle, lightbox y solicitud.
+- [ ] Unificar PriceBlock y pasos Carrito, Datos y Confirmación.
+- [ ] Completar cuenta, tabs, estados de solicitud y privacidad.
+
+### Fase 6 — Administración
+- [ ] Separar StoreLayout y AdminLayout.
+- [ ] Completar sidebar, topbar, breadcrumbs, cola de trabajo y módulos.
+- [ ] Sustituir confirmaciones nativas por ConfirmDialog.
+
+## Supuestos y límites
+- No se modifica backend, endpoints, payloads, cookies, autenticación ni `vercel.json`.
+- Se conserva el flujo de solicitud sin cobro en línea.
+- No se añaden servicios de pago ni automatizaciones externas.
+- Los datos de obras, productos, categorías, solicitudes y clientes siguen procediendo de la API existente.
+- La revisión visual no se considera aprobada por el mero estado READY de Vercel.
+- TinyFish y cualquier navegador o integración externa no solicitada quedan fuera del flujo.
+
+## Verificación pendiente
+- `npm ci` y `npm run build` ejecutados en un entorno reproducible.
+- axe-core y contraste AA por ruta.
+- Playwright con API simulada, capturas 390 px y 1366 px y revisión visual de cada captura.
+- LCP menor a 2.5 s, CLS menor a 0.1 y controles táctiles de al menos 44 px.
+- Capturas reales de la app. El preview puede estar protegido por autenticación de Vercel; no se declarará verificado hasta poder inspeccionarlo visualmente.

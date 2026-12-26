@@ -12,3 +12,5 @@
 /* Selección 003 es el sistema de composición; Santuario unifica el resto del sitio. */
 @import "./selection-003.css" layer(pages);
 @import "./santuario-global.css" layer(pages);
+
+@import "./santuario-commerce-fixes.css" layer(pages);

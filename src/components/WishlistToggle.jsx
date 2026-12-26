@@ -28,9 +28,9 @@ export default function WishlistToggle({ product, variant = "floating", classNam
   async function undo(event) {
     event.preventDefault();
     setBusy(true);
-    await toggle(product);
-    setFeedback("");
-    setFeedbackAction("");
+    const result = await toggle(product);
+    if (result?.ok === false) { setFeedback(result.message || "No pudimos restaurar la pieza."); setFeedbackKind("error"); setFeedbackAction(""); }
+    else { setFeedback(""); setFeedbackAction(""); }
     setBusy(false);
   }
 

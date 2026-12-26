@@ -33,9 +33,17 @@ export default function AdminRequests() {
     }
   }, [list.status, list.data, selected, setSearchParams]);
 
-  // Conserva la solicitud abierta en la URL para compartir y recuperar el contexto.
+  // Aplica la búsqueda y conserva la solicitud seleccionada en la URL.
+  function handleSearch(event) {
     event.preventDefault();
     setQuery(search.trim());
+  }
+
+  function selectRequest(id) {
+    const nextParams = new URLSearchParams(searchParams);
+    if (id === null || id === "") nextParams.delete("id");
+    else nextParams.set("id", id);
+    setSearchParams(nextParams, { replace: true });
   }
 
   return (

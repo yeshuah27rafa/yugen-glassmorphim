@@ -1,0 +1,31 @@
+/* Correcciones de comercio para que Selección 003 no herede la antigua paleta ciruela/perla. */
+.s003-catalog,#main > .s003-catalog { background:var(--s003-bg)!important; color:var(--s003-ink)!important; }
+.s003-catalog__banner { background:var(--s003-surface)!important; border-color:var(--s003-line)!important; }
+.s003-catalog__quick button { background:var(--s003-surface-2)!important; color:var(--s003-muted)!important; }
+.s003-catalog__quick button.is-active,.s003-catalog__quick button:hover { background:var(--s003-surface)!important; color:var(--s003-ink)!important; border-color:var(--s003-amber)!important; }
+/* Menú: carbón, tinta clara y un único acento ámbar. */
+.menu-drawer-layer { background:rgba(0,0,0,.72)!important; }
+.menu-drawer { background:var(--s003-surface)!important; color:var(--s003-ink)!important; border-right:1px solid var(--s003-line)!important; }
+.menu-drawer__topline h2,.menu-drawer__primary a,.menu-drawer__categories>a,.menu-drawer__works>a,.menu-drawer__secondary a,.menu-drawer__account { color:var(--s003-ink)!important; }
+.menu-drawer__account small,.menu-drawer__foot,.menu-drawer__empty,.menu-drawer__retry { color:var(--s003-muted)!important; }
+.menu-drawer__section-head>a,.menu-drawer__retry button,.menu-drawer__primary a[aria-current="page"],.menu-drawer__categories a[aria-current="page"],.menu-drawer__works a[aria-current="page"] { color:var(--s003-amber)!important; }
+.menu-drawer__account-mark { background:var(--s003-surface-2)!important; color:var(--s003-paper)!important; }
+.menu-drawer__search input { background:var(--s003-bg)!important; color:var(--s003-ink)!important; border:1px solid var(--s003-line)!important; }
+.menu-drawer__search input::placeholder { color:var(--s003-muted)!important; }
+.menu-drawer__search button { background:var(--s003-paper)!important; color:var(--s003-bg)!important; }
+.menu-drawer__category-art { background:var(--s003-surface-2)!important; }
+.menu-drawer__head,.menu-drawer__primary,.menu-drawer__secondary,.menu-drawer__foot { border-color:var(--s003-line)!important; }
+.menu-drawer__primary a:hover,.menu-drawer__secondary a:hover,.menu-drawer__categories>a:hover,.menu-drawer__works>a:hover { color:var(--s003-paper)!important; }
+/* Compra y favorito forman una sola línea de acciones; añadir no interrumpe la navegación. */
+.s003-sheet__actions { display:grid!important; grid-template-columns:minmax(0,1fr) 36px!important; align-items:stretch; gap:6px!important; }
+.s003-sheet__actions .add-to-cart { min-width:0; }
+.s003-sheet__actions .add-to-cart__button { min-height:34px!important; width:100%; padding:6px 8px!important; white-space:nowrap; }
+.s003-sheet__actions .wishlist-control--inline { min-width:0; }
+.s003-sheet__actions .wishlist-toggle--inline { width:36px!important; min-width:36px!important; height:34px!important; min-height:34px!important; padding:0!important; display:grid!important; place-items:center; border:1px solid var(--s003-line)!important; color:var(--s003-muted)!important; background:transparent!important; }
+.s003-sheet__actions .wishlist-toggle--inline span { display:none; }
+.s003-sheet__actions .wishlist-toggle--inline.is-saved { color:var(--s003-carmine)!important; border-color:rgba(169,59,47,.65)!important; }
+.s003-catalog-card__actions .wishlist-toggle--floating { background:transparent!important; color:var(--s003-muted)!important; box-shadow:none!important; }
+.s003-catalog-card__actions .wishlist-toggle--floating.is-saved,.s003-work-card .wishlist-toggle--floating.is-saved { color:var(--s003-carmine)!important; }
+.s003-sheet .add-to-cart__feedback,.s003-catalog-card .add-to-cart__feedback,.s003-work-card .add-to-cart__feedback { position:absolute; z-index:8; left:0; right:0; top:calc(100% + 5px); padding:7px 9px; background:var(--s003-surface-2); border:1px solid var(--s003-line); color:var(--s003-ink); font-size:10px; }
+.s003-sheet__actions .add-to-cart,.s003-catalog-card__actions .add-to-cart,.s003-work-card .add-to-cart { position:relative; }
+@media(max-width:520px) { .s003-sheet__actions { grid-template-columns:minmax(0,1fr) 36px!important; } .menu-drawer { width:min(400px,92vw); } }

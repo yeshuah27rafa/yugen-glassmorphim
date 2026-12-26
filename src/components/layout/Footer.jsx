@@ -2,6 +2,7 @@
 // Pie breve: catálogo, cuenta y contacto real de la tienda. Acceso administrativo discreto.
 import { Link } from "react-router-dom";
 import { useApi } from "../../hooks/useApi.js";
+import styles from "./Footer.module.css";
 
 export default function Footer({ categories }) {
   const contact = useApi("/contacto/tienda");
@@ -9,7 +10,7 @@ export default function Footer({ categories }) {
   const whatsappDigits = String(info.whatsapp || "").replace(/\D/g, "").replace(/^507/, "");
   return (
     <footer className="site-footer">
-      <p className="site-footer__mark" aria-label="Yugen, profundidad sutil">YUGEN<span lang="ja">幽玄</span><small>Profundidad sutil</small></p>
+      <p className={`site-footer__mark ${styles.mark}`} aria-label="Yugen, profundidad sutil">YUGEN<span lang="ja">幽玄</span><small>Profundidad sutil</small></p>
       <div className="site-footer__cols">
         <nav aria-label="Catálogo">
           <h2>Catálogo</h2>

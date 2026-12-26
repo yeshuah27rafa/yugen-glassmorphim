@@ -120,7 +120,7 @@
 .wishlist-toggle--inline{width:fit-content;min-height:46px;padding:10px 14px;border:1px solid var(--linea);border-radius:4px;background:transparent;font:600 12px var(--font-ui);letter-spacing:0;text-transform:none}
 .wishlist-toggle--inline:hover{border-radius:4px}
 
-.wishlist-toggle__feedback a,.wishlist-toggle__feedback button{display:inline-block;margin-left:5px;color:var(--linterna);border:0;background:none;text-decoration:underline}
+
 .link-button--danger,.link-button--danger:hover{color:var(--error)}
 .catalog-page .link-button,.detail__info .link-button,.wishlist-page .link-button,.cart-page .link-button,.cuenta-page .link-button{color:var(--noche)}
 .catalog-page .micro,.detail__info .micro,.wishlist-page .micro,.cart-page .micro,.cuenta-page .micro{color:var(--ciruela)}

@@ -1,4 +1,4 @@
-// Control de Favoritos con icono SVG, confirmación visible y opción de deshacer.
+// Control de Favoritos con icono Lucide, confirmación visible y opción de deshacer.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useWishlist } from "./WishlistContext.jsx";

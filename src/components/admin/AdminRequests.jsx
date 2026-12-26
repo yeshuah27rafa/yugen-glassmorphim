@@ -17,10 +17,10 @@ const STATUS_LABEL = {
 const DELIVERY_LABEL = { retiro: "Retiro", entrega_personal: "Entrega personal", envio_nacional: "Envío nacional" };
 
 export default function AdminRequests() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [searchParams, setSearchParams] = useSearchParams();
   const selected = searchParams.get("id");
   const params = new URLSearchParams();
   if (query !== "") params.set("q", query);

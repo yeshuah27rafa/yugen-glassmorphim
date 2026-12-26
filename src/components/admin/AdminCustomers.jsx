@@ -38,6 +38,7 @@ export default function AdminCustomers() {
         emptyText={filter === "unverified" ? "No hay cuentas pendientes de verificación." : "Todavía no hay cuentas registradas."}
         render={(items) => {
           const visibleItems = filter === "unverified" ? items.filter((item) => item.verified === false) : items;
+          if (visibleItems.length === 0) return <div className="empty"><p>{filter === "unverified" ? "No hay cuentas pendientes de verificación." : "Todavía no hay cuentas registradas."}</p></div>;
           return (
           <div className="admin-table-wrap">
             <table className="admin-table">

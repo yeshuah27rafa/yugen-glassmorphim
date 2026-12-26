@@ -19,7 +19,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [~] Los tokens semánticos ahora incluyen los tonos atmosféricos por sala; las nuevas reglas de atmósfera consumen variables. Revisar y migrar colores crudos que permanecen en CSS heredado a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de ejecución no permitió preparar un clon local para ejecutarlo.
-- [x] Build de producción Vercel confirmado en el commit `cd56a90`: `npm run build`, 1762 módulos transformados, 3.36 s; preview responde HTTP 200.
+- [x] Build de producción Vercel confirmado en el commit `d2e909a`: `npm run build`, 1762 módulos transformados, 3.88 s; preview responde HTTP 200.
 
 ### Fase 2 — Regresiones
 - [~] Montar el formulario de contacto en Inicio y conservar el endpoint existente.

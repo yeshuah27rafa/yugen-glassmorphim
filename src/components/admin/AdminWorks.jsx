@@ -5,6 +5,7 @@ import { apiDelete, apiPost, apiPut } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
 import PieceArt from "../art/PieceArt.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 const EMPTY = { title: "", slug: "", year: "", synopsis: "", cover: "", sortOrder: 0, catalogOrder: "", showOnHome: true };
 
@@ -28,6 +29,7 @@ export default function AdminWorks() {
   const [draft, setDraft] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState({ kind: "", text: "" });
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   function edit(work) {
     setEditing(work ? work._id : "new");
@@ -55,14 +57,19 @@ export default function AdminWorks() {
     }
   }
 
-  async function remove(work) {
-    if (!window.confirm(`¿Eliminar «${work.title}»? Solo se puede borrar si no tiene piezas asociadas.`)) return;
+  function remove(work) {
+    setDeleteTarget(work);
+  }
+
+  async function confirmRemove() {
+    if (deleteTarget === null) return;
     setBusy(true);
     setFeedback({ kind: "", text: "" });
     try {
-      await apiDelete(`/admin/obras/${work._id}`);
+      await apiDelete(`/admin/obras/${deleteTarget._id}`);
       await works.reload();
       window.dispatchEvent(new Event("yugen:catalog-updated"));
+      setDeleteTarget(null);
       setFeedback({ kind: "success", text: "Obra eliminada." });
     } catch (error) {
       setFeedback({ kind: "error", text: error.message || "No pudimos eliminar la obra." });
@@ -127,6 +134,7 @@ export default function AdminWorks() {
           </table>
         </div>
       )} />
+      <ConfirmDialog open={deleteTarget !== null} title="Eliminar obra" description={deleteTarget ? `¿Eliminar «${deleteTarget.title}»? Solo se puede borrar si no tiene piezas asociadas.` : ""} confirmLabel="Eliminar obra" danger busy={busy} onConfirm={confirmRemove} onClose={() => setDeleteTarget(null)} />
     </section>
   );
 }

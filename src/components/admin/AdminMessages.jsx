@@ -6,6 +6,7 @@ import { useApi } from "../../hooks/useApi.js";
 import { useCatalogCategories } from "../CatalogContext.jsx";
 import ProductImage from "../art/ProductImage.jsx";
 import DataState from "../DataState.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 export default function AdminMessages() {
   const messages = useApi("/admin/mensajes");
@@ -15,6 +16,7 @@ export default function AdminMessages() {
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const items = messages.status === "ready" ? (messages.data.items || []) : [];
   const messageState = messages.status === "ready" ? { ...messages, data: items } : messages;
   const filtered = useMemo(() => {
@@ -38,12 +40,17 @@ export default function AdminMessages() {
     } finally { setBusyId(""); }
   }
 
-  async function deleteMessage(id) {
-    if (window.confirm("¿Borrar este mensaje? No se puede deshacer.") === false) return;
-    setBusyId(id);
+  function deleteMessage(id) {
+    setDeleteTarget(id);
+  }
+
+  async function confirmDeleteMessage() {
+    if (deleteTarget === null) return;
+    setBusyId(deleteTarget);
     setError("");
     try {
-      await apiDelete(`/admin/mensajes/${id}`);
+      await apiDelete(`/admin/mensajes/${deleteTarget}`);
+      setDeleteTarget(null);
       await messages.reload();
     } catch (failure) {
       setError(failure.message || "No pudimos borrar el mensaje.");
@@ -86,6 +93,7 @@ export default function AdminMessages() {
           })}
         </ul>
       )} />
+      <ConfirmDialog open={deleteTarget !== null} title="Borrar mensaje" description="El mensaje se eliminará de forma permanente. Esta acción no se puede deshacer." confirmLabel="Borrar mensaje" danger busy={busyId !== ""} onConfirm={confirmDeleteMessage} onClose={() => setDeleteTarget(null)} />
     </section>
   );
 }

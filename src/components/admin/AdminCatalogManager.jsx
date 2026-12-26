@@ -5,6 +5,7 @@ import { apiDelete, apiPost, apiPut } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
 import CategoryArtwork from "../home/CategoryArtwork.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 const EMPTY = {
   name: "", slug: "", description: "", kanji: "", seed: "Yugen", imageUrl: "",
@@ -25,6 +26,7 @@ export default function AdminCatalogManager() {
   const [draft, setDraft] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState({ kind: "", text: "" });
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   function edit(category) {
     setEditing(category ? category._id : "new");
@@ -61,14 +63,19 @@ export default function AdminCatalogManager() {
     }
   }
 
-  async function remove(category) {
-    if (!window.confirm(`¿Eliminar la categoría «${category.name}»? Si tiene piezas asignadas, primero tendrás que moverlas a otra categoría.`)) return;
+  function remove(category) {
+    setDeleteTarget(category);
+  }
+
+  async function confirmRemove() {
+    if (deleteTarget === null) return;
     setBusy(true);
     setFeedback({ kind: "", text: "" });
     try {
-      await apiDelete(`/admin/catalog/categories/${category._id}`);
+      await apiDelete(`/admin/catalog/categories/${deleteTarget._id}`);
       await categories.reload();
       window.dispatchEvent(new Event("yugen:catalog-updated"));
+      setDeleteTarget(null);
       setFeedback({ kind: "success", text: "Categoría eliminada." });
     } catch (error) {
       setFeedback({ kind: "error", text: error.message || "No pudimos eliminar la categoría." });
@@ -138,6 +145,7 @@ export default function AdminCatalogManager() {
           </table>
         </div>
       )} />
+      <ConfirmDialog open={deleteTarget !== null} title="Eliminar categoría" description={deleteTarget ? `¿Eliminar «${deleteTarget.name}»? Si tiene piezas asignadas, primero tendrás que moverlas a otra categoría.` : ""} confirmLabel="Eliminar categoría" danger busy={busy} onConfirm={confirmRemove} onClose={() => setDeleteTarget(null)} />
     </section>
   );
 }

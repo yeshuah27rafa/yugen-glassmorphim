@@ -55,7 +55,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] Topbar separada, breadcrumbs por sección y navegación lateral sticky en escritorio; móvil conserva navegación desplazable.
 - [x] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
 - [ ] Completar la cola de trabajo con priorización y el editor de piezas en drawer con vista previa y cambios sin guardar.
-- [x] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, eliminación de piezas y eliminación de cuenta.
+- [x] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, piezas, obras, categorías, mensajes y solicitudes; la eliminación de cuentas ofrece elección explícita para anonimizar o eliminar el historial.
 
 ## Supuestos y límites
 - No se modifica backend, endpoints, payloads, cookies, autenticación ni `vercel.json`.

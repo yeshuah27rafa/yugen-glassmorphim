@@ -59,7 +59,7 @@ export default function Solicitud() {
     clienteGet("/cuenta/me")
       .then((data) => { if (active === false) return; setCustomerCsrfToken(data.csrfToken); setSessionError(""); setChecking(false); })
       .catch((failure) => {
-        if (!active) return;
+        if (active === false) return;
         if (failure.status === 401) {
           setCustomerCsrfToken("");
           navigate("/cuenta/entrar", {

@@ -46,7 +46,7 @@ export default function Cuenta() {
     let active = true;
     clienteGet("/cuenta/me")
       .then((data) => {
-        if (!active) return;
+        if (active === false) return;
         setCustomerCsrfToken(data.csrfToken);
         setSession({ status: "in", name: data.name, email: data.email, error: "" });
         clienteGet("/cuenta/solicitudes").then((result) => { if (active) setRequests(result.requests || []); }).catch(() => { if (active) setRequests([]); }).finally(() => { if (active) setRequestsLoading(false); });

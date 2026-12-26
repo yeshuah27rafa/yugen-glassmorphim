@@ -19,13 +19,13 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [~] Los tokens semánticos ahora incluyen los tonos atmosféricos por sala; las nuevas reglas de atmósfera consumen variables. Revisar y migrar colores crudos que permanecen en CSS heredado a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de ejecución no permitió preparar un clon local para ejecutarlo.
-- [x] Build de producción Vercel confirmado en el commit `d2e909a`: `npm run build`, 1762 módulos transformados, 3.88 s; preview responde HTTP 200.
+- [x] Build de producción Vercel confirmado en el commit `6b930c2`: `npm run build`, 1763 módulos transformados, 3.31 s; preview alias responde HTTP 200.
 
 ### Fase 2 — Regresiones
 - [~] Montar el formulario de contacto en Inicio y conservar el endpoint existente.
 - [~] El sistema de tokens por sala proporciona texto oscuro y superficies claras para las rutas de cuenta y administración; pendiente de inspección visual AA.
 - [~] Mostrar piezas, cantidad, disponibilidad y precio revalidado antes de enviar la solicitud; conservar el resumen de confirmación.
-- [~] Unificar etiquetas Carrito y Favoritos; retirar 'Guardar pieza' y reemplazar flechas/cierres tipográficos usados como iconos por SVG.
+- [~] Unificar etiquetas Carrito y Favoritos; retirar 'Guardar pieza' y reemplazar flechas/cierres tipográficos usados como iconos por Lucide.
 - [~] Header móvil mantiene Menú a la izquierda, marca centrada y Buscar a la derecha; el aviso de administración se mantiene fuera del flujo de compra.
 - [ ] Revisar contraste visual y accesibilidad del header y aviso en capturas.
 
@@ -50,7 +50,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Añadir vista rápida de producto en Drawer y galería con miniaturas, swipe y lightbox nativo.
 - [~] Añadir transición de ruta con View Transitions cuando el navegador las soporta y fallback CSS con movimiento reducido.
 - [ ] Revisar la vista rápida, lightbox y transiciones en capturas reales; completar agrupación de obras por categoría.
-- [~] Crear indicador compartido de pasos Carrito, Datos y Confirmación; conservar PriceBlock existente.
+- [~] Crear indicador compartido de pasos Carrito, Datos y Confirmación; unificar PriceBlock en tarjetas, vista rápida y detalle.
 - [~] Guardar el borrador de contacto y entrega en sessionStorage durante la sesión y limpiarlo al enviar correctamente.
 - [~] Organizar Cuenta en tabs Solicitudes, Datos, Seguridad y Privacidad, conservando perfil, correo, contraseña, exportación y eliminación de cuenta.
 - [~] La pantalla Datos muestra la revisión de piezas, disponibilidad y precio, permite reintentar y revalida antes del envío.

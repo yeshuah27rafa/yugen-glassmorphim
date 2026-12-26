@@ -7,6 +7,7 @@ import AddToCartButton from "./cart/AddToCartButton.jsx";
 import PriceBlock from "./cart/PriceBlock.jsx";
 import { Drawer } from "./ui/primitives.jsx";
 import styles from "./ProductCard.module.css";
+import Icon from "./ui/Icon.jsx";
 import { useState } from "react";
 import { useCatalogCategories } from "./CatalogContext.jsx";
 
@@ -33,7 +34,7 @@ export default function ProductCard({ product, showReason }) {
       </Link>
       <div className={styles.actions}>
         <AddToCartButton productId={product._id || product.id} availability={product.availability}/>
-        <button className={styles.quickButton} type="button" onClick={() => setQuickViewOpen(true)}>Vista rápida</button>
+        <button className={styles.quickButton} type="button" onClick={() => setQuickViewOpen(true)}>Vista rápida <Icon name="eye" size={15}/></button>
       </div>
     </div>
     <Drawer open={quickViewOpen} title={product.name} description={product.work?.title || categoryName} onClose={() => setQuickViewOpen(false)}>

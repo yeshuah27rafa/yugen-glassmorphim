@@ -1,6 +1,7 @@
 // Navegación administrativa: sidebar en escritorio y drawer nativo en móvil.
 import { useState } from "react";
 import { Drawer } from "../ui/primitives.jsx";
+import Icon from "../ui/Icon.jsx";
 import styles from "./AdminSectionNavigation.module.css";
 
 function Items({ sections, activeSection, onNavigate, onSelect }) {
@@ -20,7 +21,7 @@ export default function AdminSectionNavigation({ sections, activeSection, onNavi
   return <div className={styles.wrapper} data-admin-navigation>
     <div className={styles.desktop}><Items sections={sections} activeSection={activeSection} onNavigate={onNavigate}/></div>
     <div className={styles.mobile}>
-      <button type="button" className={styles.trigger} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}>Módulos</button>
+      <button type="button" className={styles.trigger} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}><Icon name="menu" size={16}/> Módulos</button>
       <Drawer open={open} title="Módulos de administración" description="Selecciona el área de trabajo." onClose={() => setOpen(false)}>
         <Items sections={sections} activeSection={activeSection} onNavigate={onNavigate} onSelect={() => setOpen(false)}/>
       </Drawer>

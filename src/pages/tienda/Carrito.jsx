@@ -8,11 +8,7 @@ import { removeFromCart, setCartQuantity } from "../../utils/cartStorage.js";
 import ProductImage from "../../components/art/ProductImage.jsx";
 import BackLink from "../../components/layout/BackLink.jsx";
 import RequestSteps from "../../components/ui/RequestSteps.jsx";
-
-// Iconografía SVG para ajustar cantidades del carrito.
-function QuantityIcon({ type }) {
-  return <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">{type === "minus" ? <path d="M5 12h14"/> : <><path d="M5 12h14"/><path d="M12 5v14"/></>}</svg>;
-}
+import Icon from "../../components/ui/Icon.jsx";
 
 export default function Carrito() {
   const lines = useCart();
@@ -127,7 +123,7 @@ export default function Carrito() {
                           aria-label={`Restar una unidad de ${line.name}`}
                           disabled={line.quantity <= 1}
                           onClick={() => setCartQuantity(line.productId, line.quantity - 1)}
-                        ><QuantityIcon type="minus"/></button>
+                        ><Icon name="minus" size={15}/></button>
                         <input
                           type="number"
                           min="1"
@@ -143,7 +139,7 @@ export default function Carrito() {
                           aria-label={`Sumar una unidad de ${line.name}`}
                           disabled={line.quantity >= 10}
                           onClick={() => setCartQuantity(line.productId, line.quantity + 1)}
-                        ><QuantityIcon type="plus"/></button>
+                        ><Icon name="plus" size={15}/></button>
                       </div>
                     </div>
                   )}

@@ -4,10 +4,8 @@ import { apiPost } from "../../api/client.js";
 import { useCart } from "../../hooks/useCart.js";
 import { formatPrice } from "../../utils/format.js";
 import ProductImage from "../art/ProductImage.jsx";
+import Icon from "../ui/Icon.jsx";
 import { CART_OPEN_EVENT, removeFromCart, setCartQuantity } from "../../utils/cartStorage.js";
-
-// Iconografía SVG para controles de cantidad.
-function QuantityIcon({ type }) { return <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">{type === "minus" ? <path d="M5 12h14"/> : <><path d="M5 12h14"/><path d="M12 5v14"/></>}</svg>; }
 
 export default function CartDrawer() {
   const lines = useCart();
@@ -107,9 +105,9 @@ export default function CartDrawer() {
                       <p>{line.price === null ? "Precio a consultar" : formatPrice(line.price)}</p>
                       {line.price !== null ? <p className="cart-drawer__subtotal">Subtotal: {formatPrice(line.price * line.quantity)}</p> : null}
                       <div className="cart-drawer__qty">
-                        <button type="button" aria-label={`Restar una unidad de ${line.name}`} disabled={line.quantity <= 1} onClick={() => setCartQuantity(line.productId, line.quantity - 1)}><QuantityIcon type="minus"/></button>
+                        <button type="button" aria-label={`Restar una unidad de ${line.name}`} disabled={line.quantity <= 1} onClick={() => setCartQuantity(line.productId, line.quantity - 1)}><Icon name="minus" size={15}/></button>
                         <span>{line.quantity}</span>
-                        <button type="button" aria-label={`Sumar una unidad de ${line.name}`} disabled={line.quantity >= 10} onClick={() => setCartQuantity(line.productId, line.quantity + 1)}><QuantityIcon type="plus"/></button>
+                        <button type="button" aria-label={`Sumar una unidad de ${line.name}`} disabled={line.quantity >= 10} onClick={() => setCartQuantity(line.productId, line.quantity + 1)}><Icon name="plus" size={15}/></button>
                       </div>
                     </>}
                     <button className="link-button link-button--danger" type="button" onClick={() => removeFromCart(line.productId)}>Quitar</button>

@@ -15,7 +15,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Tokens semánticos `--bg`, `--fg`, `--fg-muted`, `--link`, `--border` y `--focus` para las cuatro salas.
 - [~] La ruta activa selecciona la sala visual.
 - [~] `useApi` incorpora caché de 30 s, revalidación de datos caducados y cancelación de lecturas.
-- [ ] Migrar progresivamente reglas heredadas a CSS Modules por componente.
+- [~] Migrar progresivamente reglas heredadas a CSS Modules por componente; el kit y componentes nuevos ya usan módulos.
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [ ] Revisar todos los usos heredados de colores directos y migrar reglas restantes a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de trabajo no pudo clonar GitHub por resolución DNS.
@@ -71,7 +71,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - No se modifica backend, endpoints, payloads, cookies, autenticación ni `vercel.json`.
 - Se conserva el flujo de solicitud sin cobro en línea.
 - No se añaden servicios de pago ni automatizaciones externas.
-- `lucide-react` todavía no está en las dependencias; se han mantenido SVG locales para evitar modificar el lockfile sin poder regenerarlo con npm. La migración a la librería queda pendiente.
+- `lucide-react` se incorporó como dependencia con lockfile actualizado y un componente Icon compartido; quedan iconos SVG heredados por migrar.
 - Los datos de obras, productos, categorías, solicitudes y clientes siguen procediendo de la API existente.
 - La revisión visual no se considera aprobada por el mero estado READY de Vercel.
 - TinyFish y cualquier navegador o integración externa no solicitada quedan fuera del flujo.

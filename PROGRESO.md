@@ -19,7 +19,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
 - [~] Los tokens semánticos ahora incluyen los tonos atmosféricos por sala; las nuevas reglas de atmósfera consumen variables. Revisar y migrar colores crudos que permanecen en CSS heredado a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de ejecución no permitió preparar un clon local para ejecutarlo.
-- [x] Build de producción Vercel confirmado en el commit `699bcd4`: `npm run build`, 1762 módulos transformados, 2.59 s; preview responde HTTP 200.
+- [x] Build de producción Vercel confirmado en el commit `cd56a90`: `npm run build`, 1762 módulos transformados, 3.36 s; preview responde HTTP 200.
 
 ### Fase 2 — Regresiones
 - [~] Montar el formulario de contacto en Inicio y conservar el endpoint existente.
@@ -65,6 +65,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Resumen incorpora cola de trabajo con las cinco solicitudes nuevas más antiguas, enlazadas a su detalle por `?id=`.
 - [ ] Añadir prioridad por tiempo pendiente cuando la API proporcione reglas de SLA o vencimiento.
 - [~] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, piezas, obras, categorías, mensajes y solicitudes; la eliminación de cuentas ofrece elección explícita para anonimizar o eliminar el historial.
+- [~] Los flujos modificados respetan la convención de no usar el operador unario `!`.
 
 ## Supuestos y límites
 - Los cambios con `[~]` están implementados en código, pero no se consideran visualmente aprobados hasta revisar capturas reales.

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import ProductImage from "../art/ProductImage.jsx";
 import { formatPrice } from "../../utils/format.js";
 import Icon from "../ui/Icon.jsx";
+import styles from "./RequestPreviewDrawer.module.css";
 
 const STATUS_LABEL = { nueva: "En proceso", aprobada: "Aprobada", en_proceso: "Aprobada", completada: "Aprobada", rechazada: "No aprobada", cancelada: "Cancelada" };
 const DELIVERY_LABEL = { retiro: "Retiro personal", entrega_personal: "Entrega personal", envio_nacional: "Envío nacional en Panamá" };
@@ -26,6 +27,8 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
   const previousFocus = useRef(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   // Conserva el foco de origen y mantiene la navegación dentro del panel modal.
   useEffect(() => {
@@ -35,7 +38,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
     document.body.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 20);
     function onKeyDown(event) {
-      if (event.key === "Escape") { onClose(); return; }
+      if (event.key === "Escape") { onCloseRef.current(); return; }
       if (event.key !== "Tab") return;
       const dialog = dialogRef.current;
       if (dialog === null) return;
@@ -54,7 +57,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
       const prior = previousFocus.current;
       if (prior && typeof prior.focus === "function") prior.focus({ preventScroll: true });
     };
-  }, [request, onClose]);
+  }, [request]);
 
   if (request === null || request === undefined) return null;
   const items = request.items || [];
@@ -79,7 +82,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
           <ul className="request-preview-drawer__items">
             {items.map((item, index) => (
               <li key={`${item.productId || item.slug || item.name}-${index}`}>
-                <div className="request-preview-drawer__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span className="request-preview-drawer__placeholder"><strong>YUGEN</strong><small>幽玄 · Profundidad sutil</small></span>}</div>
+                <div className="request-preview-drawer__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span className={styles.placeholder}><strong>YUGEN</strong><small>幽玄 · Profundidad sutil</small></span>}</div>
                 <div className="request-preview-drawer__item-copy"><strong>{item.name}</strong><small>Cantidad · {item.quantity || 1}</small></div>
                 <span className="request-preview-drawer__price">{item.price == null || Number.isFinite(Number(item.price)) === false ? "A consultar" : formatPrice(Number(item.price) * Number(item.quantity || 1))}</span>
               </li>

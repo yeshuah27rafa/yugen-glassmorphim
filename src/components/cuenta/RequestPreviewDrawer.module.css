@@ -1,0 +1,4 @@
+/* Sello de respaldo para piezas que ya no conservan una imagen de origen. */
+.placeholder { display: grid; justify-items: center; gap: 4px; padding: 10px; color: var(--fg-muted); text-align: center; }
+.placeholder strong { color: var(--fg); font: 800 18px/1 var(--font-display); letter-spacing: .12em; }
+.placeholder small { font: 500 9px/1.3 var(--font-ui); }

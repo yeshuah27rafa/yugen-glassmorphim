@@ -5,6 +5,7 @@ import ProductImage from "../components/art/ProductImage.jsx";
 import WishlistToggle from "../components/WishlistToggle.jsx";
 import AddToCartButton from "../components/cart/AddToCartButton.jsx";
 import { formatPrice, availabilityLabel } from "../utils/format.js";
+import ContactSection from "../components/home/ContactSection.jsx";
 
 function ProductSheet({ product, index = 0, compact = false }) {
   return (
@@ -55,7 +56,6 @@ export default function Home() {
 
   return (
     <div className="s003-home">
-      <div className="s003-edition-strip">EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO · YUGEN / PANAMÁ</div>
       <div className="s003-home__container">
         <section className="s003-home__split" aria-label="Presentación y piezas seleccionadas">
           <div className="s003-hero">
@@ -82,7 +82,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="s003-featured" aria-labelledby="s003-featured-title">
+        <section className="s003-featured" id="obras" aria-labelledby="s003-featured-title">
           <header className="s003-section-head"><div><span>OBRAS DESTACADAS // FEATURED WORKS</span><h2 id="s003-featured-title">Piezas para detenerse.</h2></div><Link to="/catalogo">Ver catálogo completo</Link></header>
           {featuredProducts.length ? <div className="s003-featured__grid">{featuredProducts.map((product, index) => <article className="s003-work-card" key={product._id}>
             <Link className="s003-work-card__image" to={product.slug ? `/producto/${product.slug}` : "/catalogo"}><ProductImage image={product.mainImage} product={product} eager={index === 0}/></Link>

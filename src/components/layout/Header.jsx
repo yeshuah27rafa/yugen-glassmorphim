@@ -5,7 +5,6 @@ import { useIsAdmin } from "../AdminContext.jsx";
 import MenuDrawer from "./MenuDrawer.jsx";
 import Icon from "../ui/Icon.jsx";
 import { Dialog } from "../ui/primitives.jsx";
-import "../../styles/selection-003.css";
 
 export default function Header({ works, categories, cartCount, onOpenCart, wishlistCount = 0, onOpenWishlist }) {
   const [searchOpen, setSearchOpen] = useState(false);

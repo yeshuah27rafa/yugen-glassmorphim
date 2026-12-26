@@ -21,7 +21,7 @@ function ProductSheet({ product, index = 0, compact = false }) {
         </div>
         <strong className="s003-sheet__price">{formatPrice(product.price)}</strong>
         <div className="s003-sheet__actions">
-          <AddToCartButton productId={product._id} availability={product.availability} />
+          <AddToCartButton productId={product._id} availability={product.availability} openDrawerOnAdd={false} />
           <WishlistToggle product={product} variant="inline" />
         </div>
       </div>

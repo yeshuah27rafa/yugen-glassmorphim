@@ -42,7 +42,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Menú con estados skeleton, loaded, error y vacío, cierre Escape, foco atrapado, restauración de foco y bloqueo de scroll.
 - [~] Búsqueda global usa Dialog nativo; la vista previa de solicitud conserva y restaura el foco con navegación contenida.
 - [~] Carrito con cantidades limitadas 1–10, revalidación de precios/disponibilidad y vaciado al cerrar sesión. El contenido persiste en el navegador; la sincronización con una cuenta requiere confirmar un endpoint de backend existente, sin modificarlo.
-- [~] Favoritos optimistas con rollback ante error, contador, aviso, acceso a Favoritos y deshacer al quitar.
+- [~] Favoritos optimistas con rollback ante error, contador y Toast compartido con acceso a Favoritos y acción Deshacer al quitar.
 
 ### Fase 5 — Páginas
 - [~] Catálogo con vistas Por obra y Lista; el panel de filtros móvil ahora atrapa y restaura el foco.

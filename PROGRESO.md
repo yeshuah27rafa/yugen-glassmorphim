@@ -47,12 +47,14 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] Crear indicador compartido de pasos Carrito, Datos y Confirmación; conservar PriceBlock existente.
 - [x] Guardar el borrador de contacto y entrega en sessionStorage durante la sesión y limpiarlo al enviar correctamente.
 - [x] Organizar Cuenta en tabs Solicitudes, Datos, Seguridad y Privacidad, conservando perfil, correo, contraseña, exportación y eliminación de cuenta.
-- [ ] Completar estados visuales de solicitud, resumen sticky, selección de entrega y vista de privacidad.
+- [x] La pantalla Datos muestra la revisión de piezas, disponibilidad y precio, permite reintentar y revalida antes del envío.
+- [ ] Completar resumen sticky, selección de entrega y vista de privacidad.
 
 ### Fase 6 — Administración
 - [x] Separar StoreLayout y AdminLayout; el área administrativa ya no monta el header, footer ni drawers comerciales.
-- [ ] Completar sidebar persistente, topbar operativa, breadcrumbs por módulo y adaptación móvil.
-- [ ] Completar sidebar, topbar, breadcrumbs, cola de trabajo y módulos.
+- [x] Topbar separada, breadcrumbs por sección y navegación lateral sticky en escritorio; móvil conserva navegación desplazable.
+- [x] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
+- [ ] Completar la cola de trabajo con priorización y el editor de piezas en drawer con vista previa y cambios sin guardar.
 - [x] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, eliminación de piezas y eliminación de cuenta.
 
 ## Supuestos y límites

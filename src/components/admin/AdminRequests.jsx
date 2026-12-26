@@ -1,11 +1,13 @@
 // components/admin/AdminRequests.jsx
 // Bandeja de solicitudes con filtros, detalle, cambios de estado, notas internas y enlaces de contacto.
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiDelete, apiGet, apiPost } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import { formatPrice } from "../../utils/format.js";
 import DataState from "../DataState.jsx";
 import ProductImage from "../art/ProductImage.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 const STATUS_LABEL = {
   nueva: "Nueva", aprobada: "Aprobada", en_proceso: "En proceso",
@@ -17,7 +19,8 @@ export default function AdminRequests() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selected = searchParams.get("id");
   const params = new URLSearchParams();
   if (status !== "") params.set("status", status);
   if (query !== "") params.set("q", query);
@@ -26,11 +29,11 @@ export default function AdminRequests() {
   useEffect(() => {
     if (list.status === "ready" && selected !== null
       && list.data.items.some((item) => item._id === selected) === false) {
-      setSelected(null);
+      setSearchParams((current) => { const next = new URLSearchParams(current); next.delete("id"); return next; }, { replace: true });
     }
-  }, [list.status, list.data, selected]);
+  }, [list.status, list.data, selected, setSearchParams]);
 
-  function handleSearch(event) {
+  // Conserva la solicitud abierta en la URL para compartir y recuperar el contexto.
     event.preventDefault();
     setQuery(search.trim());
   }
@@ -38,13 +41,10 @@ export default function AdminRequests() {
   return (
     <div className="admin-requests">
       <div className="admin-filters">
-        <label className="field">
-          Estado
-          <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">Todos</option>
-            {Object.keys(STATUS_LABEL).map((key) => <option key={key} value={key}>{STATUS_LABEL[key]}</option>)}
-          </select>
-        </label>
+        <div className="admin-status-tabs" role="group" aria-label="Filtrar solicitudes por estado">
+          <button type="button" aria-pressed={status === ""} onClick={() => setStatus("")}>Todas</button>
+          {Object.keys(STATUS_LABEL).map((key) => <button key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}>{STATUS_LABEL[key]}</button>)}
+        </div>
         <form className="field" role="search" onSubmit={handleSearch}>
           Buscar por código, nombre o correo
           <input value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -59,7 +59,7 @@ export default function AdminRequests() {
               <ul className="admin-list">
                 {items.map((item) => (
                   <li key={item._id}>
-                    <button type="button" className={selected === item._id ? "admin-list__item admin-list__item--on" : "admin-list__item"} onClick={() => setSelected(item._id)}>
+                    <button type="button" className={selected === item._id ? "admin-list__item admin-list__item--on" : "admin-list__item"} onClick={() => selectRequest(item._id)}>
                       <strong>{item.code}</strong> · {item.contact.name} · {STATUS_LABEL[item.status]}
                     </button>
                   </li>
@@ -69,7 +69,7 @@ export default function AdminRequests() {
           />
         </div>
         <div>
-          {selected === null ? <p className="status">Elige una solicitud para revisarla.</p> : <RequestDetail id={selected} onChanged={list.reload} onDeleted={() => setSelected(null)} />}
+          {selected === null ? <p className="status">Elige una solicitud para revisarla.</p> : <RequestDetail id={selected} onChanged={list.reload} onDeleted={() => selectRequest(null)} />}
         </div>
       </div>
     </div>
@@ -82,6 +82,7 @@ function RequestDetail({ id, onChanged, onDeleted }) {
   const [note, setNote] = useState("");
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState("");
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -125,13 +126,16 @@ function RequestDetail({ id, onChanged, onDeleted }) {
     }
   }
 
-  async function deleteRequest() {
-    const confirmed = window.confirm(`¿Borrar la solicitud ${request.code}? Esta acción no se puede deshacer.`);
-    if (confirmed === false) return;
+  function deleteRequest() {
+    setDeleteConfirmOpen(true);
+  }
+
+  async function confirmDeleteRequest() {
     setBusy("borrar");
     setError("");
     try {
       await apiDelete(`/admin/solicitudes/${id}`);
+      setDeleteConfirmOpen(false);
       onChanged();
       onDeleted();
     } catch (failure) {
@@ -214,9 +218,10 @@ function RequestDetail({ id, onChanged, onDeleted }) {
       <h3>Historial de estados</h3>
       <ul className="admin-lines">
         {request.statusHistory.map((entry, index) => (
-          <li key={index}>{entry.from ? `${STATUS_LABEL[entry.from]} → ` : ""}{STATUS_LABEL[entry.to]} · {new Date(entry.at).toLocaleString()} · {entry.by}</li>
+          <li key={index}>{entry.from ? `${STATUS_LABEL[entry.from]} a ` : ""}{STATUS_LABEL[entry.to]} · {new Date(entry.at).toLocaleString()} · {entry.by}</li>
         ))}
       </ul>
+      <ConfirmDialog open={deleteConfirmOpen} title="Borrar solicitud" description={`La solicitud ${request.code} se eliminará de forma permanente. Esta acción no se puede deshacer.`} confirmLabel="Borrar solicitud" danger busy={busy === "borrar"} onConfirm={confirmDeleteRequest} onClose={() => setDeleteConfirmOpen(false)} />
     </div>
   );
 }

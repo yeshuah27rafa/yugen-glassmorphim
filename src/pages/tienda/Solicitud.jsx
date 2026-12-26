@@ -33,6 +33,7 @@ export default function Solicitud() {
   const [sessionRetry, setSessionRetry] = useState(0);
   const [result, setResult] = useState(null);
   const [review, setReview] = useState({ status: "loading", lines: [], error: "" });
+  const [reviewRetry, setReviewRetry] = useState(0);
   const linesKey = JSON.stringify(lines);
 
   // Previsualiza las piezas con los datos actuales que se revalidarán al enviar.
@@ -51,7 +52,7 @@ export default function Solicitud() {
         if (active) setReview({ status: "error", lines: [], error: failure.message || "No pudimos revisar las piezas." });
       });
     return () => { active = false; };
-  }, [linesKey]);
+  }, [linesKey, reviewRetry]);
 
   useEffect(() => {
     let active = true;
@@ -171,7 +172,7 @@ export default function Solicitud() {
       <section className={styles.review} aria-labelledby="request-review-title">
         <header><p className="micro">Antes de continuar</p><h2 id="request-review-title">Piezas incluidas</h2></header>
         {review.status === "loading" ? <p className="status status--loading" role="status">Comprobando piezas y precios…</p> : null}
-        {review.status === "error" ? <p className="status status--error" role="alert">{review.error}</p> : null}
+        {review.status === "error" ? <div role="alert"><p className="status status--error">{review.error}</p><button className="btn-ghost" type="button" onClick={() => setReviewRetry((current) => current + 1)}>Reintentar revisión</button></div> : null}
         {review.status === "ready" && review.lines.length > 0 ? (
           <>
             <ul className={styles.items}>

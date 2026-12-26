@@ -17,7 +17,7 @@ p,li,label,input,select,textarea,button{font-family:var(--font-ui)}
 .edition-mobile-nav a,.edition-mobile-nav button{color:var(--perla)}
 .edition-mobile-nav a[aria-current=page],.edition-mobile-nav button[aria-current=page]{color:var(--linterna)}
 .edition-search{width:min(720px,calc(100% - 32px));max-width:720px;max-height:min(86vh,760px);padding:0;border:1px solid var(--border);background:var(--perla);color:var(--noche);margin:auto}.edition-search::backdrop{background:color-mix(in srgb,var(--noche) 84%,transparent);backdrop-filter:blur(5px)}
-.edition-search__panel{display:grid;gap:20px;padding:clamp(22px,4vw,38px);background:var(--perla);color:var(--noche)}
+.edition-search__panel{display:grid;gap:20px;background:transparent;color:var(--noche)}
 .edition-search input{color:var(--noche);border-color:var(--noche);font-family:var(--font-heading)}
 .edition-search form button,.button,.edition-open__obi>a{background:var(--linterna);border-color:var(--linterna);color:var(--noche);font-weight:700}
 .edition-search form button:hover,.button:hover,.edition-open__obi>a:hover{filter:brightness(.94)}

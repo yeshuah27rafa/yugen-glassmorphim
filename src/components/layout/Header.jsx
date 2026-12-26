@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useIsAdmin } from "../AdminContext.jsx";
 import MenuDrawer from "./MenuDrawer.jsx";
 import Icon from "../ui/Icon.jsx";
+import { Dialog } from "../ui/primitives.jsx";
 
 export default function Header({ works, categories, cartCount, onOpenCart, wishlistCount = 0 }) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -23,7 +24,6 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
       const target = event.target;
       const typing = target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
       if (event.key === "/" && typing === false) { event.preventDefault(); setSearchOpen(true); }
-      if (event.key === "Escape") setSearchOpen(false);
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -64,13 +64,12 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
       <Link to="/cuenta" aria-current={location.pathname.startsWith("/cuenta") ? "page" : undefined}><Icon name="user" size={17}/>Cuenta</Link>
     </nav>
     <MenuDrawer open={menuOpen} onClose={closeMenu} categories={categories} works={works} isAdmin={isAdmin}/>
-    {searchOpen ? <div className="edition-search" role="dialog" aria-modal="true" aria-label="Buscar en Yugen" onMouseDown={(event) => { if (event.target === event.currentTarget) setSearchOpen(false); }}>
+    <Dialog open={searchOpen} title="Buscar en el archivo" description="Encuentra una obra o pieza dentro de Yugen." className="edition-search" onClose={() => setSearchOpen(false)}>
       <div className="edition-search__panel">
-        <div className="edition-search__top"><span>BUSCAR EN EL ARCHIVO</span><button type="button" onClick={() => setSearchOpen(false)} aria-label="Cerrar búsqueda">Cerrar</button></div>
         <form onSubmit={submitSearch}><label htmlFor="edition-search-input">¿Qué estás buscando?</label><input id="edition-search-input" ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nombre de una obra o pieza…"/><button type="submit">Buscar</button></form>
         <div className="edition-search__suggestions"><Link to="/colecciones" onClick={() => setSearchOpen(false)}>Explorar obras</Link><Link to="/catalogo" onClick={() => setSearchOpen(false)}>Ver catálogo</Link></div>
-        <p>Presiona / para abrir · Esc para cerrar</p>
+        <button className="edition-search__close" type="button" onClick={() => setSearchOpen(false)}>Cerrar búsqueda <Icon name="close" size={16}/></button>
       </div>
-    </div> : null}
+    </Dialog>
   </>;
 }

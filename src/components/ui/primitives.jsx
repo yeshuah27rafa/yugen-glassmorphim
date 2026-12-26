@@ -27,7 +27,7 @@ export function Select({ id, label, options = [], value, onChange, ...props }) {
   );
 }
 
-export function Dialog({ open, title, description, children, onClose, placement = "center" }) {
+export function Dialog({ open, title, description, children, onClose, placement = "center", className = "" }) {
   const ref = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -40,7 +40,7 @@ export function Dialog({ open, title, description, children, onClose, placement 
   return (
     <dialog
       ref={ref}
-      className={`${styles.dialog} ${styles[`dialog_${placement}`] || ""}`}
+      className={`${styles.dialog} ${styles[`dialog_${placement}`] || ""} ${className}`}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => { event.preventDefault(); onClose(); }}

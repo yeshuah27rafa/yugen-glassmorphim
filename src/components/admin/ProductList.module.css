@@ -1,0 +1,7 @@
+/* La miniatura permite reconocer la pieza desde la cola de inventario. */
+.productCell { display: flex; align-items: center; gap: 12px; min-width: 190px; }
+.thumbnail { display: block; flex: 0 0 56px; width: 56px; height: 64px; overflow: hidden; border: 1px solid var(--border); background: var(--bg); }
+.thumbnail img,.thumbnail svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.productCell > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.productCell strong { color: var(--noche); font: 600 13px/1.3 var(--font-heading); }
+@media (max-width: 700px) { .productCell { min-width: 0; } .thumbnail { flex-basis: 48px; width: 48px; height: 56px; } }

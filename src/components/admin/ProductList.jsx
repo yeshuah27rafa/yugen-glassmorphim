@@ -1,6 +1,8 @@
 // Tabla de piezas del panel con búsqueda, filtros dinámicos y acciones de edición/eliminación.
 import { useMemo, useState } from "react";
 import { availabilityLabel, categoryLabel, formatPrice } from "../../utils/format.js";
+import ProductImage from "../art/ProductImage.jsx";
+import styles from "./ProductList.module.css";
 
 const AVAILABILITY = [
   { value: "", label: "Cualquier disponibilidad" },
@@ -66,7 +68,7 @@ export default function ProductList({ products, categories = [], onEdit, onDelet
             <tbody>
               {filtered.map((product) => (
                 <tr key={product._id}>
-                  <td data-label="Pieza">{product.name}<small className="admin-table__sub">{product.slug}</small></td>
+                  <td data-label="Pieza"><span className={styles.productCell}><span className={styles.thumbnail}><ProductImage image={product.mainImage || product.images.find((image) => image.isMain) || product.images[0]} product={product}/></span><span><strong>{product.name}</strong><small className="admin-table__sub">{product.slug}</small></span></span></td>
                   <td data-label="Categoría">{labelBySlug[product.category] || categoryLabel(product.category)}</td>
                   <td data-label="Obra">{product.work ? product.work.title : "—"}</td>
                   <td data-label="Precio">{formatPrice(product.price)}</td>

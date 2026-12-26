@@ -23,7 +23,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] El sistema de tokens por sala proporciona texto oscuro y superficies claras para las rutas de cuenta y administración; pendiente de inspección visual AA.
 - [x] Mostrar piezas, cantidad, disponibilidad y precio revalidado antes de enviar la solicitud; conservar el resumen de confirmación.
 - [x] Unificar etiquetas Carrito y Favoritos; retirar 'Guardar pieza' y reemplazar flechas/cierres tipográficos usados como iconos por SVG.
-- [x] Header móvil mantiene Menú a la izquierda, marca centrada y Buscar a la derecha; el aviso de administración se mantiene fuera del flujo de compra.
+- [x] Header móvil mantiene Menú a la izquierda, marca centrada y Buscar a la derecha; el acceso admin queda en el header/drawer y no como banner flotante sobre botones.
 - [ ] Revisar contraste visual y accesibilidad del header y aviso en capturas.
 
 ### Fase 3 — Dirección de arte

@@ -1,7 +1,7 @@
 // components/Layout.jsx
 // Estructura común de todas las páginas: encabezado fijo con carrito, contenido y pie.
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { apiGet } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import { useCart } from "../../hooks/useCart.js";
@@ -67,7 +67,6 @@ function StoreLayoutContent() {
         <Footer categories={categories} />
         <CartDrawer />
         <WishlistDrawer />
-        {isAdmin ? <Link className="admin-pill" to="/admin">Modo administración</Link> : null}
       </CatalogProvider>
     </AdminContext.Provider>
   );

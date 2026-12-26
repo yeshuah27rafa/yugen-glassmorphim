@@ -62,7 +62,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
 - [~] Editor de piezas en Drawer con vista previa principal, indicador de cambios sin guardar y confirmación antes de descartar.
 - [x] Indicadores del resumen abren Solicitudes, Clientes, Piezas y Mensajes con filtros iniciales por estado, verificación, disponibilidad o stock.
-- [ ] Convertir la cola de trabajo en una vista priorizada por urgencia y tiempo pendiente.
+- [x] Resumen incorpora cola de trabajo con las cinco solicitudes nuevas más antiguas, enlazadas a su detalle por `?id=`.
+- [ ] Añadir prioridad por tiempo pendiente cuando la API proporcione reglas de SLA o vencimiento.
 - [~] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, piezas, obras, categorías, mensajes y solicitudes; la eliminación de cuentas ofrece elección explícita para anonimizar o eliminar el historial.
 
 ## Supuestos y límites

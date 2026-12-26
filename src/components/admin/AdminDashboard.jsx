@@ -1,5 +1,6 @@
 // Indicadores del día y ejecución controlada de la política de retención.
 import { useState } from "react";
+import styles from "./AdminDashboard.module.css";
 import { apiPost } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
@@ -18,6 +19,8 @@ const CARDS = [
 
 export default function AdminDashboard({ onNavigate }) {
   const summary = useApi("/admin/resumen");
+  const queue = useApi("/admin/solicitudes?status=nueva");
+  const queueItems = queue.status === "ready" ? [...(queue.data.items || [])].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).slice(0, 5) : [];
   const [report, setReport] = useState({ kind: "", text: "" });
   const [running, setRunning] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -43,6 +46,10 @@ export default function AdminDashboard({ onNavigate }) {
 
   return (
     <>
+      <section className={styles.queue} aria-labelledby="admin-queue-title">
+        <header className={styles.queueHeader}><div><p className="micro">Atención inmediata</p><h2 id="admin-queue-title">Cola de trabajo</h2><p>Solicitudes nuevas ordenadas desde la más antigua.</p></div><span>{queue.status === "ready" ? queueItems.length : "—"} / 5</span></header>
+        <DataState state={queue.status === "ready" ? { status: "ready", data: queueItems } : queue} emptyText="No hay solicitudes nuevas por revisar." render={(items) => <ol className={styles.queueList}>{items.map((item) => <li key={item._id}><button type="button" className={styles.queueItem} onClick={() => onNavigate("solicitudes", { id: item._id })}><span><strong>{item.code}</strong><small>{new Date(item.createdAt).toLocaleDateString("es-PA")}</small></span><span>{item.contact.name}</span><span>{item.items?.length || 0} piezas</span></button></li>)}</ol>} />
+      </section>
       <DataState
         state={summary.status === "ready" ? { status: "ready", data: [summary.data] } : summary}
         emptyText="Sin datos."

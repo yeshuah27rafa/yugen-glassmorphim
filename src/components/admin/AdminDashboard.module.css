@@ -1,0 +1,14 @@
+/* La cola pone las solicitudes pendientes antes de los indicadores generales. */
+.queue { display: grid; gap: 16px; margin-bottom: 26px; padding: clamp(16px,2.4vw,24px); border: 1px solid var(--border); background: var(--perla); color: var(--noche); }
+.queueHeader { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.queueHeader h2 { margin: 4px 0; color: var(--noche); font: 800 clamp(22px,2.5vw,30px)/1.1 var(--font-display); }
+.queueHeader p:not(.micro) { margin: 0; color: var(--texto-suave); font-size: 13px; }
+.queueHeader > span { color: var(--texto-suave); font: 600 12px var(--font-ui); }
+.queueList { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.queueItem { display: grid; grid-template-columns: minmax(130px,.7fr) minmax(140px,1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 14px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); text-align: left; cursor: pointer; }
+.queueItem:hover { border-color: var(--link); }
+.queueItem > span:first-child { display: grid; gap: 3px; }
+.queueItem strong { color: var(--noche); font: 700 13px var(--font-heading); }
+.queueItem small,.queueItem > span:last-child { color: var(--texto-suave); font-size: 11px; }
+.queueItem:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media(max-width:620px) { .queueItem { grid-template-columns: 1fr auto; gap: 5px 10px; } .queueItem > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; } }

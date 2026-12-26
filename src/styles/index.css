@@ -1,4 +1,4 @@
-/* Entrada única de estilos: reset, tokens, base, componentes heredados y páginas por capas. */
+/* Entrada única de estilos: base heredada y sistema visual Santuario. */
 @layer reset, tokens, base, components, pages;
 @import "./tokens.css" layer(tokens);
 @import "./base.css" layer(base);
@@ -8,3 +8,7 @@
 @import "./edition-round-two.css" layer(pages);
 @import "./yugen-navigation-commerce.css" layer(pages);
 @import "./room-overrides.css" layer(pages);
+
+/* Selección 003 es el sistema de composición; Santuario unifica el resto del sitio. */
+@import "./selection-003.css" layer(pages);
+@import "./santuario-global.css" layer(pages);

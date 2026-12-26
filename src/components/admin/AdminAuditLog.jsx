@@ -129,7 +129,7 @@ export default function AdminAuditLog() {
                         {item.details.changes.map((change) => (
                           <article className="admin-audit-entry__change" key={change.field}>
                             <small>{FIELD_LABELS[change.field] || humanizeKey(change.field)}</small>
-                            <div><span className="admin-audit-entry__before">{changeValue(change.before, change.field)}</span><span className="admin-audit-entry__arrow" aria-hidden="true">→</span><strong>{changeValue(change.after, change.field)}</strong></div>
+                            <div><span className="admin-audit-entry__before">{changeValue(change.before, change.field)}</span><svg className="admin-audit-entry__arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg><strong>{changeValue(change.after, change.field)}</strong></div>
                           </article>
                         ))}
                       </div>

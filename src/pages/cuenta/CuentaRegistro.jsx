@@ -130,7 +130,7 @@ export default function CuentaRegistro() {
                 <p className="micro">Yugen · 2026-12-09</p>
                 <h2 id="privacy-notice-title">Aviso de privacidad y seguridad</h2>
               </div>
-              <button className="privacy-notice__close" type="button" onClick={() => setNoticeOpen(false)} aria-label="Cerrar aviso">×</button>
+              <button className="privacy-notice__close" type="button" onClick={() => setNoticeOpen(false)} aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
             </header>
 
             <div className="privacy-notice__body">

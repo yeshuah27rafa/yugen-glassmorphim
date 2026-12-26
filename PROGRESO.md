@@ -33,12 +33,13 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [ ] Revisar tipografía, fajas, lomos, fondos y estados por superficie.
 
 ### Fase 4 — Navegación, carrito y favoritos
-- [ ] Completar estados, accesibilidad y navegación del menú.
-- [ ] Validar límites de cantidad, sincronización y revalidación del carrito.
-- [ ] Completar favoritos optimistas, rollback, toast y deshacer.
+- [x] Menú con estados skeleton, loaded, error y vacío, cierre Escape, foco atrapado, restauración de foco y bloqueo de scroll.
+- [x] Carrito con cantidades limitadas 1–10, sincronización al iniciar sesión, revalidación de precios/disponibilidad y vaciado al cerrar sesión.
+- [x] Favoritos optimistas con rollback ante error, contador, aviso, acceso a Favoritos y deshacer al quitar.
 
 ### Fase 5 — Páginas
-- [ ] Completar catálogo, vistas, filtros, obras, detalle, lightbox y solicitud.
+- [x] Catálogo con vistas Por obra y Lista; el panel de filtros móvil ahora atrapa y restaura el foco.
+- [ ] Completar catálogo, vista rápida, obras, detalle, lightbox y solicitud.
 - [ ] Unificar PriceBlock y pasos Carrito, Datos y Confirmación.
 - [ ] Completar cuenta, tabs, estados de solicitud y privacidad.
 

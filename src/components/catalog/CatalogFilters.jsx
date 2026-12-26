@@ -1,5 +1,5 @@
 // Filtros del catálogo: barra de escritorio y panel inferior en móvil.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AVAILABILITY_OPTIONS, categoryOptionsFromState, SORT_OPTIONS } from "../../utils/catalogOptions.js";
 
 // Tiempo de espera para confirmar búsquedas escritas.
@@ -8,6 +8,8 @@ const SEARCH_DELAY_MS = 350;
 export default function CatalogFilters({ filters, works, categories, onChange }) {
   const [draft, setDraft] = useState(filters.q);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetRef = useRef(null);
+  const closeButtonRef = useRef(null);
 
   // Sincroniza la búsqueda cuando cambia la URL.
   useEffect(() => { setDraft(filters.q); }, [filters.q]);
@@ -23,12 +25,24 @@ export default function CatalogFilters({ filters, works, categories, onChange })
   useEffect(() => {
     if (sheetOpen === false) return undefined;
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
     document.body.style.overflow = "hidden";
-    function closeOnEscape(event) { if (event.key === "Escape") setSheetOpen(false); }
-    document.addEventListener("keydown", closeOnEscape);
+    closeButtonRef.current?.focus();
+    function handleSheetKeys(event) {
+      if (event.key === "Escape") { setSheetOpen(false); return; }
+      if (event.key !== "Tab" || sheetRef.current === null) return;
+      const focusable = [...sheetRef.current.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href]')];
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (event.shiftKey === false && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    document.addEventListener("keydown", handleSheetKeys);
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("keydown", handleSheetKeys);
+      previousFocus?.focus?.({ preventScroll: true });
     };
   }, [sheetOpen]);
 
@@ -98,10 +112,10 @@ export default function CatalogFilters({ filters, works, categories, onChange })
       {works.status === "error" ? <p className="status status--error" role="alert">No pudimos cargar la lista de obras. Los demás filtros siguen funcionando.</p> : null}
       {sheetOpen ? (
         <div className="catalog-filter-layer" onMouseDown={(event) => { if (event.target === event.currentTarget) setSheetOpen(false); }}>
-          <section className="catalog-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="catalog-filter-title">
+          <section ref={sheetRef} className="catalog-filter-sheet" role="dialog" aria-modal="true" aria-labelledby="catalog-filter-title">
             <header className="catalog-filter-sheet__head">
               <h2 id="catalog-filter-title">Filtrar y ordenar</h2>
-              <button type="button" onClick={() => setSheetOpen(false)} aria-label="Cerrar filtros">
+              <button ref={closeButtonRef} type="button" onClick={() => setSheetOpen(false)} aria-label="Cerrar filtros">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
               </button>
             </header>

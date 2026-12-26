@@ -1,7 +1,7 @@
 // pages/Catalog.jsx
 // Catálogo: estanterías por obra en «Todos» y cuadrícula cuando hay filtros activos.
 import { Link } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useApi } from "../hooks/useApi.js";
 import { useCatalogFilters } from "../hooks/useCatalogFilters.js";
 import CatalogFilters from "../components/catalog/CatalogFilters.jsx";
@@ -11,10 +11,11 @@ import { SORT_OPTIONS } from "../utils/catalogOptions.js";
 
 export default function Catalog() {
   const { filters, updateFilter, clearFilters, queryString, hasActiveFilters } = useCatalogFilters();
+  const [view, setView] = useState("work");
   const products = useApi("/products?" + queryString);
   const works = useApi("/works");
   const categories = useApi("/catalog/categories");
-  const showShelves = !filters.category && !filters.work && !filters.availability && !filters.q.trim() && filters.sort === "newest";
+  const showShelves = view === "work";
   const shelves = useMemo(() => {
     if (products.status !== "ready") return [];
     const byWork = new Map(), withoutWork = [];
@@ -38,7 +39,7 @@ export default function Catalog() {
 
   return (
     <section className="catalog-page">
-      <header className="section__head catalog-heading"><div><p className="micro">Todo lo que hay</p><h1>Catálogo</h1></div><label className="catalog-sort"><span>Ordenar</span><select id="catalog-sort" value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value)}>{SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label><p>Consulta disponibilidad y precio. Coordinamos la compra directamente contigo.</p></header>
+      <header className="section__head catalog-heading"><div><p className="micro">Todo lo que hay</p><h1>Catálogo</h1></div><div className="catalog-heading__controls"><div className="catalog-view-toggle" role="group" aria-label="Vista del catálogo"><button type="button" aria-pressed={view === "work"} onClick={() => setView("work")}>Por obra</button><button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>Lista</button></div><label className="catalog-sort"><span>Ordenar</span><select id="catalog-sort" value={filters.sort} onChange={(event) => updateFilter("sort", event.target.value)}>{SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label></div><p>Consulta disponibilidad y precio. Coordinamos la compra directamente contigo.</p></header>
       <CatalogFilters filters={filters} works={works} categories={categories} onChange={updateFilter} />
       {products.status === "ready" ? <p className="catalog-count" aria-live="polite">{products.data.length === 1 ? "1 pieza" : `${products.data.length} piezas`}</p> : null}
       {products.status === "loading" ? (
@@ -55,7 +56,7 @@ export default function Catalog() {
                 <div className="catalog-shelf__track" role="region" aria-label={`Piezas de ${shelf.work.title}`} tabIndex="0">{shelf.products.map((product) => <ProductCard key={product._id} product={product} />)}</div>
               </section>
             ))}</div>
-          ) : <div className="grid catalog-product-grid">{items.map((product) => <ProductCard key={product._id} product={product} />)}</div>} />
+          ) : <div className={view === "list" ? "catalog-product-list" : "grid catalog-product-grid"}>{items.map((product) => <ProductCard key={product._id} product={product} />)}</div>} />
       )}
     </section>
   );

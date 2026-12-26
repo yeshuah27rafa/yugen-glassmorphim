@@ -116,3 +116,16 @@ body::before {
   .catalog-product-list .product-card__body { grid-template-columns: 1fr; gap: 8px; padding: 8px; }
   .catalog-product-list .add-to-cart { min-width: 0; }
 }
+
+/* Carril de piezas reales vinculado a la obra seleccionada en el estante inicial. */
+.edition-work-rail { grid-column: 1 / -1; display: grid; gap: 14px; padding-top: 18px; border-top: 1px solid var(--border); }
+.edition-work-rail__head { display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--fg-muted); font: 600 10px var(--font-ui); letter-spacing: .13em; }
+.edition-work-rail__head a { color: var(--link); font-size: 12px; letter-spacing: 0; text-decoration: underline; text-underline-offset: 4px; }
+.edition-work-rail__track { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+.edition-work-rail__track .edition-product { margin: 0; min-width: 0; }
+.edition-work-rail__track .edition-product__image { aspect-ratio: 4 / 5; }
+.edition-work-rail__track .edition-product__obi { display: grid; gap: 8px; }
+.edition-work-rail__track .edition-product__action .button { width: 100%; min-height: 44px; }
+@media(max-width:900px) {
+  .edition-work-rail__track { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

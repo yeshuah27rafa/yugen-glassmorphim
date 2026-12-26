@@ -40,9 +40,12 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 
 ### Fase 5 — Páginas
 - [x] Catálogo con vistas Por obra y Lista; el panel de filtros móvil ahora atrapa y restaura el foco.
-- [ ] Completar catálogo, vista rápida, obras, detalle, lightbox y solicitud.
-- [ ] Unificar PriceBlock y pasos Carrito, Datos y Confirmación.
-- [ ] Completar cuenta, tabs, estados de solicitud y privacidad.
+- [x] En Inicio, seleccionar una obra carga sus piezas reales desde `/products?work=slug` y muestra precio y acción de carrito en el carril.
+- [ ] Completar vista rápida del catálogo, portada y piezas por categoría en obras, lightbox y transiciones de detalle.
+- [x] Crear indicador compartido de pasos Carrito, Datos y Confirmación; conservar PriceBlock existente.
+- [x] Guardar el borrador de contacto y entrega en sessionStorage durante la sesión y limpiarlo al enviar correctamente.
+- [x] Organizar Cuenta en tabs Solicitudes, Datos, Seguridad y Privacidad, conservando perfil, correo, contraseña, exportación y eliminación de cuenta.
+- [ ] Completar estados visuales de solicitud, resumen sticky, selección de entrega y vista de privacidad.
 
 ### Fase 6 — Administración
 - [x] Separar StoreLayout y AdminLayout; el área administrativa ya no monta el header, footer ni drawers comerciales.

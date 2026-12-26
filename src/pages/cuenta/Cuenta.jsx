@@ -10,6 +10,7 @@ import ProductImage from "../../components/art/ProductImage.jsx";
 import PasswordField from "../../components/cuenta/PasswordField.jsx";
 import RequestPreviewDrawer from "../../components/cuenta/RequestPreviewDrawer.jsx";
 import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
+import { Tabs } from "../../components/ui/primitives.jsx";
 
 export default function Cuenta() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export default function Cuenta() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [activeTab, setActiveTab] = useState("solicitudes");
 
   useEffect(() => {
     let active = true;
@@ -173,7 +175,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
 <section class="panel"><p class="eyebrow">01 · Perfil</p><h2>Datos de cuenta</h2>
 <dl><dt>Nombre</dt><dd>${escapeExport(data.profile?.name)}</dd><dt>Correo</dt><dd>${escapeExport(data.profile?.email)}</dd><dt>Cuenta creada</dt><dd>${escapeExport(date(data.profile?.createdAt))}</dd></dl></section>
 <section class="panel"><p class="eyebrow">02 · Actividad</p><h2>Tus solicitudes</h2>${requestsHtml}</section>
-<section class="panel"><p class="eyebrow">03 · Colección personal</p><h2>Lista de deseos</h2>${wishlistHtml}</section>
+<section class="panel"><p class="eyebrow">03 · Colección personal</p><h2>Favoritos</h2>${wishlistHtml}</section>
 <footer>Yugen · Copia privada para uso personal. No incluye contraseñas ni tokens de sesión.</footer>
 </main></body></html>`;
   }
@@ -230,18 +232,24 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       </header>
       {notice.text !== "" ? <p className={notice.kind === "error" ? "status status--error account-notice" : "status account-notice"} role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p> : null}
 
-      <nav className="account-shortcuts" aria-label="Navegación de tu cuenta">
-        <Link to="/cuenta/solicitudes"><span className="account-shortcuts__index">01</span><strong>Mis solicitudes</strong><span>Consultar actividad</span></Link>
-        <Link to="/favoritos"><span className="account-shortcuts__index">02</span><strong>Lista de deseos</strong><span>{wishlist.count} {wishlist.count === 1 ? "pieza guardada" : "piezas guardadas"}</span></Link>
-        <a href="#datos-cuenta"><span className="account-shortcuts__index">03</span><strong>Mis datos</strong><span>Perfil y seguridad ↓</span></a>
-      </nav>
-
+      <Tabs
+        label="Secciones de tu cuenta"
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { value: "solicitudes", label: "Solicitudes" },
+          { value: "datos", label: "Datos" },
+          { value: "seguridad", label: "Seguridad" },
+          { value: "privacidad", label: "Privacidad" }
+        ]}
+      />
+      {activeTab === "solicitudes" ? <>
       <section className="account-overview" aria-label="Resumen de actividad">
         <div className="account-overview__intro"><p className="micro">Una vista de tu actividad</p><h2>Lo que has reunido<br/>y lo que sigue.</h2><p>Este espacio mantiene a mano tus solicitudes, tus piezas guardadas y la información de tu cuenta.</p></div>
         <div className="account-overview__stats">
           <div><span>Solicitudes registradas</span><strong>{requestsLoading ? "—" : String(requests.length).padStart(2, "0")}</strong></div>
           <div><span>En revisión</span><strong>{requestsLoading ? "—" : String(requests.filter((item) => item.status === "nueva").length).padStart(2, "0")}</strong></div>
-          <div><span>En tu lista</span><strong>{String(wishlist.count).padStart(2, "0")}</strong></div>
+          <div><span>En Favoritos</span><strong>{String(wishlist.count).padStart(2, "0")}</strong></div>
         </div>
       </section>
 
@@ -261,18 +269,14 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       </section>
       {previewRequest ? <RequestPreviewDrawer request={previewRequest} onClose={() => setPreviewRequest(null)} returnLabel="Volver a Cuenta" /> : null}
 
-      <div className="account-dashboard__section-title" id="datos-cuenta"><p className="micro">Tu información</p><h2>Datos y preferencias.</h2><p>Administra lo necesario desde un mismo lugar.</p></div>
+      </> : null}
+      <div className="account-dashboard__section-title" id="datos-cuenta">
+        <p className="micro">{activeTab === "datos" ? "Tu información" : activeTab === "seguridad" ? "Protección de cuenta" : "Tus derechos"}</p>
+        <h2>{activeTab === "datos" ? "Datos de cuenta." : activeTab === "seguridad" ? "Seguridad." : "Privacidad y control."}</h2>
+        <p>{activeTab === "datos" ? "Mantén actualizados tus datos de contacto." : activeTab === "seguridad" ? "Gestiona el acceso a tu cuenta." : "Consulta y administra la información que conservamos."}</p>
+      </div>
       <div className="account-dashboard__grid">
-        <section className="account-card account-card--profile">
-          <p className="micro">Perfil</p>
-          <h2>Mis datos</h2>
-          <form className="cuenta-form" onSubmit={handleName}>
-            <label className="field">Nombre<input name="name" required minLength="2" maxLength="120" defaultValue={session.name} /></label>
-            <div className="form-foot"><button className="button" type="submit">Guardar nombre</button></div>
-          </form>
-        </section>
-
-        <section className="account-card account-card--email">
+        {activeTab === "datos" ? <>{profile}        <section className="account-card account-card--email">
           <p className="micro">Correo</p>
           <h2>Cambiar correo</h2>
           <p className="status">Te enviaremos un enlace al correo nuevo. El cambio se aplica al confirmarlo.</p>
@@ -283,7 +287,8 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
           </form>
         </section>
 
-        <section className="account-card account-card--security">
+</> : null}
+        {activeTab === "seguridad" ?         <section className="account-card account-card--security">
           <p className="micro">Seguridad</p>
           <h2>Cambiar contraseña</h2>
           <form className="cuenta-form" onSubmit={handlePassword}>
@@ -293,16 +298,8 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
           </form>
         </section>
 
-        <section className="account-card account-card--export">
-          <p className="micro">Tus datos</p>
-          <h2>Exportar información</h2>
-          <p className="status">Descarga una copia legible de la información de tu cuenta, tus solicitudes y tu lista de deseos.</p>
-          <div className="form-foot">
-            <button className="button" type="button" onClick={handleExport}>Vista previa del informe</button>
-          </div>
-        </section>
-
-        <section className="account-card account-card--danger">
+ : null}
+        {activeTab === "privacidad" ? <>{exportCard}        <section className="account-card account-card--danger">
           <p className="micro">Decisión irreversible</p>
           <h2>Eliminar mi cuenta</h2>
           <p className="status">Tu cuenta se borra y tus solicitudes quedan anonimizadas. Esta acción no se puede deshacer.</p>
@@ -311,6 +308,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
             <div className="form-foot"><button className="btn-ghost link-button--danger" type="submit">Eliminar cuenta</button></div>
           </form>
         </section>
+</> : null}
       </div>
       <ConfirmDialog
         open={deleteConfirmOpen}

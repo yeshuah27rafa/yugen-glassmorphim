@@ -1,0 +1,12 @@
+/* Jerarquía de progreso compacta, legible y táctil. */
+.steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 20px 0 28px; padding: 0; list-style: none; }
+.steps li { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 8px 10px; border-bottom: 2px solid var(--border); color: var(--fg-muted); }
+.steps li span { font: 600 11px var(--font-ui); font-variant-numeric: tabular-nums; }
+.steps li strong { font: 600 13px var(--font-heading); }
+.steps li[data-state="complete"] { color: var(--estado-disponible); border-color: var(--estado-disponible); }
+.steps li[data-state="current"] { color: var(--fg); border-color: var(--link); }
+@media(max-width:480px) {
+  .steps { gap: 4px; }
+  .steps li { flex-direction: column; align-items: flex-start; gap: 2px; padding: 7px 6px; }
+  .steps li strong { font-size: 12px; }
+}

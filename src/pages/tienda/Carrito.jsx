@@ -7,6 +7,7 @@ import { formatPrice } from "../../utils/format.js";
 import { removeFromCart, setCartQuantity } from "../../utils/cartStorage.js";
 import ProductImage from "../../components/art/ProductImage.jsx";
 import BackLink from "../../components/layout/BackLink.jsx";
+import RequestSteps from "../../components/ui/RequestSteps.jsx";
 
 // Iconografía SVG para ajustar cantidades del carrito.
 function QuantityIcon({ type }) {
@@ -68,6 +69,7 @@ export default function Carrito() {
   if (lines.length === 0) {
     return (
       <section className="cart-page">
+        <RequestSteps active="carrito" />
         <BackLink to="/catalogo">Seguir explorando</BackLink>
         <p className="micro">Carrito</p>
         <h1>Tu carrito está vacío</h1>
@@ -79,6 +81,7 @@ export default function Carrito() {
 
   return (
     <section className="cart-page">
+      <RequestSteps active="carrito" />
       <BackLink to="/catalogo">Seguir explorando</BackLink>
       <p className="micro">Carrito · {totalUnits} {totalUnits === 1 ? "pieza" : "piezas"}</p>
       <h1>Carrito</h1>

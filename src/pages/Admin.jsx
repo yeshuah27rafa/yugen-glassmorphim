@@ -13,6 +13,7 @@ import AdminCatalogManager from "../components/admin/AdminCatalogManager.jsx";
 import AdminWorks from "../components/admin/AdminWorks.jsx";
 import AdminAuditLog from "../components/admin/AdminAuditLog.jsx";
 import { useSetIsAdmin } from "../components/AdminContext.jsx";
+import AdminSectionNavigation from "../components/layout/AdminSectionNavigation.jsx";
 
 const SECTIONS = [
   { key: "resumen", label: "Resumen" },
@@ -99,19 +100,7 @@ export default function Admin() {
 
   return (
     <section className="admin-page">
-      <nav className="admin-nav" aria-label="Secciones de administración">
-        {SECTIONS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            className={section === item.key ? "admin-nav__item admin-nav__item--on" : "admin-nav__item"}
-            aria-current={section === item.key ? "page" : undefined}
-            onClick={() => goToSection(item.key)}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
+      <AdminSectionNavigation sections={SECTIONS} activeSection={section} onNavigate={goToSection} />
       {section === "resumen" ? <AdminDashboard onNavigate={goToSection} /> : null}
       {section === "piezas" ? <AdminPanel email={session.email} onLogout={handleLogout} logoutError={logoutError} initialProductSlug={initialProductSlug} /> : null}
       {section === "categorias" ? <AdminCatalogManager /> : null}

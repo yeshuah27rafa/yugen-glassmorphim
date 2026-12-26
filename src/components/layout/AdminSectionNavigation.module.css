@@ -1,0 +1,14 @@
+/* Sidebar persistente y drawer móvil de administración. */
+.wrapper { position: sticky; top: 92px; grid-column: 1; grid-row: 1 / span 30; align-self: start; min-width: 0; }
+.desktop { display: block; max-height: calc(100vh - 116px); overflow: auto; padding: 12px; border: 1px solid var(--border); background: var(--perla); }
+.items { display: grid; gap: 4px; }
+.item,.active { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-left: 3px solid transparent; background: transparent; color: var(--noche); text-align: left; font: 600 13px var(--font-ui); cursor: pointer; }
+.item:hover { background: var(--bg); }
+.active { border-left-color: var(--link); background: var(--bg); color: var(--link); }
+.mobile { display: none; }
+.trigger { min-height: 44px; padding: 10px 14px; border: 1px solid var(--border); background: var(--perla); color: var(--noche); cursor: pointer; font: 600 13px var(--font-ui); }
+@media(max-width:900px) {
+  .wrapper { position: static; grid-column: 1; grid-row: auto; margin-bottom: 16px; }
+  .desktop { display: none; }
+  .mobile { display: block; }
+}

@@ -19,3 +19,21 @@
   .main { padding-top: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .skip { transition: none; } }
+
+/* El módulo de navegación organiza el área administrativa como sidebar y contenido. */
+.main :global(.admin-page) {
+  display: grid;
+  grid-template-columns: 220px minmax(0,1fr);
+  align-items: start;
+  gap: 0 24px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 clamp(16px,3vw,36px);
+}
+.main :global(.admin-page > [data-admin-navigation]) { grid-column: 1; grid-row: 1 / span 30; }
+.main :global(.admin-page > :not([data-admin-navigation])) { grid-column: 2; min-width: 0; }
+@media(max-width:900px) {
+  .main :global(.admin-page) { display: block; padding-inline: 16px; }
+  .main :global(.admin-page > [data-admin-navigation]) { margin-bottom: 16px; }
+}

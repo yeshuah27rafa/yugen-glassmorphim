@@ -1,5 +1,5 @@
 // Vista previa compartida de solicitudes: se reutiliza en el historial y en la actividad reciente de Cuenta.
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import ProductImage from "../art/ProductImage.jsx";
 import { formatPrice } from "../../utils/format.js";
@@ -23,15 +23,36 @@ function requestTotal(request) {
 }
 
 export default function RequestPreviewDrawer({ request, onClose, returnLabel = "Seguir en mis solicitudes" }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const previousFocus = useRef(null);
+
+  // Conserva el foco de origen y mantiene la navegación dentro del panel modal.
   useEffect(() => {
     if (request === null || request === undefined) return undefined;
+    previousFocus.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    function onKeyDown(event) { if (event.key === "Escape") onClose(); }
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 20);
+    function onKeyDown(event) {
+      if (event.key === "Escape") { onClose(); return; }
+      if (event.key !== "Tab") return;
+      const dialog = dialogRef.current;
+      if (dialog === null) return;
+      const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+      if (focusable.length === 0) { event.preventDefault(); return; }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (event.shiftKey === false && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown);
+      const prior = previousFocus.current;
+      if (prior && typeof prior.focus === "function") prior.focus({ preventScroll: true });
     };
   }, [request, onClose]);
 
@@ -43,10 +64,10 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
 
   return (
     <div className="request-preview-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <aside className="request-preview-drawer" role="dialog" aria-modal="true" aria-labelledby="request-preview-title">
+      <aside ref={dialogRef} className="request-preview-drawer" role="dialog" aria-modal="true" aria-labelledby="request-preview-title">
         <header className="request-preview-drawer__head">
           <div><p className="micro">Vista rápida · Archivo Yugen</p><h2 id="request-preview-title">Tu solicitud</h2></div>
-          <button className="request-preview-drawer__close" type="button" onClick={onClose} aria-label="Cerrar vista previa" autoFocus><Icon name="close" size={20}/></button>
+          <button className="request-preview-drawer__close" ref={closeRef} type="button" onClick={onClose} aria-label="Cerrar vista previa" autoFocus><Icon name="close" size={20}/></button>
         </header>
         <div className="request-preview-drawer__body">
           <div className="request-preview-drawer__identity">
@@ -58,7 +79,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
           <ul className="request-preview-drawer__items">
             {items.map((item, index) => (
               <li key={`${item.productId || item.slug || item.name}-${index}`}>
-                <div className="request-preview-drawer__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
+                <div className="request-preview-drawer__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span className="request-preview-drawer__placeholder"><strong>YUGEN</strong><small>幽玄 · Profundidad sutil</small></span>}</div>
                 <div className="request-preview-drawer__item-copy"><strong>{item.name}</strong><small>Cantidad · {item.quantity || 1}</small></div>
                 <span className="request-preview-drawer__price">{item.price == null || Number.isFinite(Number(item.price)) === false ? "A consultar" : formatPrice(Number(item.price) * Number(item.quantity || 1))}</span>
               </li>

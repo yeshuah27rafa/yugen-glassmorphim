@@ -12,6 +12,21 @@ import RequestPreviewDrawer from "../../components/cuenta/RequestPreviewDrawer.j
 import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
 import { Tabs } from "../../components/ui/primitives.jsx";
 
+// Traduce cada estado de solicitud sin agrupar etapas distintas del seguimiento.
+const REQUEST_STATUS = {
+  nueva: { label: "Nueva", tone: "process" },
+  contactado: { label: "Contactado", tone: "process" },
+  aprobada: { label: "Aprobada", tone: "success" },
+  en_proceso: { label: "En proceso", tone: "process" },
+  completada: { label: "Completada", tone: "success" },
+  rechazada: { label: "Rechazada", tone: "danger" },
+  cancelada: { label: "Cancelada", tone: "danger" }
+};
+
+function getRequestStatus(status) {
+  return REQUEST_STATUS[status] || { label: status || "Sin estado", tone: "process" };
+}
+
 export default function Cuenta() {
   const navigate = useNavigate();
   const wishlist = useWishlist();
@@ -260,7 +275,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
             <Link className="account-recent__item-main" to={`/cuenta/solicitudes/${encodeURIComponent(request.code)}`} aria-label={`Abrir seguimiento de la solicitud ${request.code}`}>
               <div className="account-recent__image">{first?.image?.url ? <ProductImage image={first.image} product={{ name: first.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
               <div className="account-recent__copy"><small>{request.code} · {new Date(request.createdAt).toLocaleDateString("es-PA")}</small><strong>{first?.name || "Solicitud"}{request.items?.length > 1 ? ` y ${request.items.length - 1} más` : ""}</strong><span>{request.items?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) || 0} piezas</span></div>
-              <span className={`request-status request-status--${request.status === "nueva" ? "process" : ["rechazada", "cancelada"].includes(request.status) ? "danger" : "success"}`}>{request.status === "nueva" ? "En proceso" : ["rechazada", "cancelada"].includes(request.status) ? "Cancelada" : "Aprobada"}</span>
+              <span className={`request-status request-status--${getRequestStatus(request.status).tone}`}>{getRequestStatus(request.status).label}</span>
               <span className="account-recent__arrow" aria-hidden="true"></span>
             </Link>
             <button className="btn-ghost account-recent__preview" type="button" onClick={() => setPreviewRequest(request)} aria-label={`Previsualizar solicitud ${request.code}`}>Vista previa</button>

@@ -57,7 +57,7 @@ export default function Solicitud() {
   useEffect(() => {
     let active = true;
     clienteGet("/cuenta/me")
-      .then((data) => { if (!active) return; setCustomerCsrfToken(data.csrfToken); setSessionError(""); setChecking(false); })
+      .then((data) => { if (active === false) return; setCustomerCsrfToken(data.csrfToken); setSessionError(""); setChecking(false); })
       .catch((failure) => {
         if (!active) return;
         if (failure.status === 401) {

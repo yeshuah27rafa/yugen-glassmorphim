@@ -46,14 +46,30 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   const categories = categoriesReady ? categoriesState.data : [];
   const categoryChoices = categories.filter((category) => category.active !== false || (product && category.slug === product.category));
   const [draft, setDraft] = useState(() => toDraft(product));
+  const [initialDraft, setInitialDraft] = useState(() => toDraft(product));
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const productKey = product ? product._id : "new";
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(initialDraft);
+
+  // Reinicia el formulario al cambiar de pieza y notifica si el borrador está modificado.
   useEffect(() => {
-    if (!categoriesReady || categoryChoices.length === 0) return;
+    const next = toDraft(product);
+    setDraft(next);
+    setInitialDraft(next);
+    setError("");
+  }, [productKey]);
+
+  useEffect(() => {
+    if (onDirtyChange) onDirtyChange(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  useEffect(() => {
+    if (categoriesReady === false || categoryChoices.length === 0) return;
     if (!categoryChoices.some((category) => category.slug === draft.category)) {
       setDraft((current) => ({ ...current, category: categoryChoices[0].slug }));
     }
   }, [categoriesReady, categoriesState?.data, product?._id]);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState("");
   const isNew = product === null;
   const mainImage = draft.images.find((image) => image.isMain && image.url) || draft.images.find((image) => image.url);
 
@@ -125,6 +141,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
       } else {
         await apiPut(`/admin/products/${product._id}`, draft);
       }
+      setInitialDraft(draft);
       onSaved();
     } catch (failure) {
       setError(failure.message);
@@ -136,6 +153,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   return (
     <form className="admin-form" onSubmit={handleSubmit}>
       <h2>{isNew ? "Nueva pieza" : `Editar: ${product.name}`}</h2>
+      {isDirty ? <p className="status" role="status">Hay cambios sin guardar.</p> : null}
       {categoriesState && categoriesState.status === "error" ? (
         <p className="status status--error" role="alert">No pudimos cargar las categorías. <button className="link-button" type="button" onClick={categoriesState.reload}>Reintentar</button></p>
       ) : null}
@@ -157,8 +175,8 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
         </label>
         <label className="field">
           Categoría
-          <select className="admin-select" aria-label="Categoría de la pieza" value={draft.category} onChange={(event) => setField("category", event.target.value)} disabled={!categoriesReady || categoryChoices.length === 0}>
-            <option value="" disabled>{!categoriesReady ? "Cargando categorías…" : categoryChoices.length === 0 ? "No hay categorías disponibles" : "Selecciona una categoría"}</option>
+          <select className="admin-select" aria-label="Categoría de la pieza" value={draft.category} onChange={(event) => setField("category", event.target.value)} disabled={categoriesReady === false || categoryChoices.length === 0}>
+            <option value="" disabled>{categoriesReady === false ? "Cargando categorías…" : categoryChoices.length === 0 ? "No hay categorías disponibles" : "Selecciona una categoría"}</option>
             {categoryChoices.map((category) => (
               <option key={category.slug} value={category.slug}>
                 {category.name}{category.active === false ? " · desactivada" : ""}

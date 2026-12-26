@@ -7,6 +7,7 @@ import DataState from "../DataState.jsx";
 import ProductList from "./ProductList.jsx";
 import ProductForm from "./ProductForm.jsx";
 import ConfirmDialog from "../ui/ConfirmDialog.jsx";
+import { Drawer } from "../ui/primitives.jsx";
 
 export default function AdminPanel({ email, onLogout, logoutError, initialProductSlug }) {
   const products = useApi("/admin/products");
@@ -17,11 +18,13 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
   const [notice, setNotice] = useState({ kind: "", text: "" });
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [formDirty, setFormDirty] = useState(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
 
   const sessionExpired = products.status === "error" && products.httpStatus === 401;
 
   useEffect(() => {
-    if (initialEditHandled.current || !initialProductSlug || products.status !== "ready") return;
+    if (initialEditHandled.current || initialProductSlug === "" || products.status !== "ready") return;
     const target = products.data.find((item) => item.slug === initialProductSlug);
     initialEditHandled.current = true;
     if (target) {
@@ -32,7 +35,20 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
     }
   }, [initialProductSlug, products.status, products.data]);
 
+  // Evita perder el borrador si se cierra el editor con cambios pendientes.
+  function requestClose() {
+    if (formDirty) setDiscardConfirmOpen(true);
+    else setEditing(null);
+  }
+
+  function discardChanges() {
+    setDiscardConfirmOpen(false);
+    setEditing(null);
+    setFormDirty(false);
+  }
+
   function handleSaved() {
+    setFormDirty(false);
     setEditing(null);
     setNotice({ kind: "success", text: "Cambios guardados." });
     products.reload();
@@ -66,7 +82,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
         </div>
         <div className="admin-panel__actions">
           {editing === null ? (
-            <button className="button" type="button" onClick={() => { setNotice({ kind: "", text: "" }); setEditing("new"); }}>
+            <button className="button" type="button" onClick={() => { setNotice({ kind: "", text: "" }); setFormDirty(false); setEditing("new"); }}>
               Nueva pieza
             </button>
           ) : null}
@@ -89,20 +105,32 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
             <ProductList
               products={items}
               categories={categories.status === "ready" ? categories.data : []}
-              onEdit={(product) => { setNotice({ kind: "", text: "" }); setEditing(product); }}
+              onEdit={(product) => { setNotice({ kind: "", text: "" }); setFormDirty(false); setEditing(product); }}
               onDelete={handleDelete}
             />
           )}
         />
       ) : (
-        <ProductForm
-          product={editing === "new" ? null : editing}
-          worksState={works}
-          categoriesState={categories}
-          onSaved={handleSaved}
-          onCancel={() => setEditing(null)}
-        />
+        <Drawer open={editing !== null} title={editing === "new" ? "Nueva pieza" : `Editar: ${editing.name}`} description={formDirty ? "Hay cambios sin guardar. Guarda o descarta antes de salir." : "Edita la pieza y revisa la vista previa antes de guardar."} onClose={requestClose}>
+          <ProductForm
+            product={editing === "new" ? null : editing}
+            worksState={works}
+            categoriesState={categories}
+            onSaved={handleSaved}
+            onCancel={requestClose}
+            onDirtyChange={setFormDirty}
+          />
+        </Drawer>
       )}
+      <ConfirmDialog
+        open={discardConfirmOpen}
+        title="Descartar cambios"
+        description="Hay cambios que todavía no se han guardado. Si sales ahora, se perderán."
+        confirmLabel="Descartar cambios"
+        danger
+        onConfirm={discardChanges}
+        onClose={() => setDiscardConfirmOpen(false)}
+      />
       <ConfirmDialog
         open={pendingDelete !== null}
         title="Eliminar pieza"

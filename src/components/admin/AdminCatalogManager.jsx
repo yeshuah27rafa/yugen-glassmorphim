@@ -41,7 +41,7 @@ export default function AdminCatalogManager() {
   async function save(event) {
     event.preventDefault();
     const sortOrder = Number(draft.sortOrder);
-    if (draft.sortOrder === "" || !Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 9999) {
+    if (draft.sortOrder === "" || Number.isInteger(sortOrder) === false || sortOrder < 0 || sortOrder > 9999) {
       setFeedback({ kind: "error", text: "El orden debe ser un número entero entre 0 y 9999." });
       return;
     }

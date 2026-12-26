@@ -12,7 +12,7 @@ const EMPTY = { title: "", slug: "", year: "", synopsis: "", cover: "", sortOrde
 function WorkArtwork({ work, className = "" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [work.cover]);
-  if (work.cover && !failed) return <img className={className} src={work.cover} alt="" loading="lazy" onError={() => setFailed(true)} />;
+  if (work.cover && failed === false) return <img className={className} src={work.cover} alt="" loading="lazy" onError={() => setFailed(true)} />;
   return <PieceArt category="otro" seed={work.title} className={className} />;
 }
 

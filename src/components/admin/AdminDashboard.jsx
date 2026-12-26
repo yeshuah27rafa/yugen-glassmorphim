@@ -6,14 +6,14 @@ import DataState from "../DataState.jsx";
 import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 const CARDS = [
-  { key: "pendingApproval", label: "Pendientes de aprobación", section: "solicitudes" },
-  { key: "newToday", label: "Solicitudes nuevas hoy", section: "solicitudes" },
-  { key: "inProcess", label: "Aprobadas o en proceso", section: "solicitudes" },
+  { key: "pendingApproval", label: "Pendientes de aprobación", section: "solicitudes", filters: { status: "nueva" } },
+  { key: "newToday", label: "Solicitudes nuevas hoy", section: "solicitudes", filters: { status: "today" } },
+  { key: "inProcess", label: "Aprobadas o en proceso", section: "solicitudes", filters: { status: "active" } },
   { key: "customersTotal", label: "Cuentas registradas", section: "clientes" },
-  { key: "customersUnverified", label: "Cuentas sin verificar", section: "clientes" },
-  { key: "soldOut", label: "Piezas agotadas", section: "piezas" },
-  { key: "lowStock", label: "Stock bajo (2 o menos)", section: "piezas" },
-  { key: "messagesNew", label: "Mensajes sin revisar", section: "mensajes" }
+  { key: "customersUnverified", label: "Cuentas sin verificar", section: "clientes", filters: { filter: "unverified" } },
+  { key: "soldOut", label: "Piezas agotadas", section: "piezas", filters: { availability: "agotado" } },
+  { key: "lowStock", label: "Stock bajo (2 o menos)", section: "piezas", filters: { stock: "low" } },
+  { key: "messagesNew", label: "Mensajes sin revisar", section: "mensajes", filters: { filter: "nuevo" } }
 ];
 
 export default function AdminDashboard({ onNavigate }) {
@@ -49,7 +49,7 @@ export default function AdminDashboard({ onNavigate }) {
         render={(items) => (
           <div className="admin-cards">
             {CARDS.map((card) => (
-              <button className="admin-card admin-card--button" key={card.key} type="button" onClick={() => onNavigate(card.section)} aria-label={`${card.label}: abrir ${card.section}`}>
+              <button className="admin-card admin-card--button" key={card.key} type="button" onClick={() => onNavigate(card.section, card.filters || {})} aria-label={`${card.label}: abrir ${card.section}`}>
                 <span className="admin-card__value">{items[0][card.key]}</span>
                 <span className="status">{card.label}</span>
                 <span className="admin-card__hint">Abrir sección</span>

@@ -1,6 +1,6 @@
 // Bandeja editorial de mensajes: distingue el contacto general de las consultas sobre piezas.
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { apiDelete, apiPost } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import { useCatalogCategories } from "../CatalogContext.jsx";
@@ -12,7 +12,8 @@ export default function AdminMessages() {
   const messages = useApi("/admin/mensajes");
   const categories = useCatalogCategories();
   const categoryName = Object.fromEntries(categories.map((item) => [item.slug, item.name]));
-  const [filter, setFilter] = useState("all");
+  const [searchParams] = useSearchParams();
+  const [filter, setFilter] = useState(searchParams.get("filter") || "all");
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");

@@ -61,6 +61,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] Topbar separada, breadcrumbs por sección, sidebar sticky en escritorio y drawer de módulos con showModal en móvil.
 - [~] Solicitudes mantiene el detalle seleccionado en `?id=` y usa ConfirmDialog para borrar; el filtro por estado usa controles accesibles.
 - [~] Editor de piezas en Drawer con vista previa principal, indicador de cambios sin guardar y confirmación antes de descartar.
+- [x] Indicadores del resumen abren Solicitudes, Clientes, Piezas y Mensajes con filtros iniciales por estado, verificación, disponibilidad o stock.
 - [ ] Convertir la cola de trabajo en una vista priorizada por urgencia y tiempo pendiente.
 - [~] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, piezas, obras, categorías, mensajes y solicitudes; la eliminación de cuentas ofrece elección explícita para anonimizar o eliminar el historial.
 

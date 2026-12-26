@@ -35,11 +35,13 @@ export default function Admin() {
   const [section, setSection] = useState(initialSection);
   const initialProductSlug = searchParams.get("edit") || "";
 
-  function goToSection(key) {
+  // Limpia filtros anteriores y aplica los del indicador que abrió el módulo.
+  function goToSection(key, filters = {}) {
     setSection(key);
     const next = new URLSearchParams(searchParams);
     next.set("section", key);
-    next.delete("edit");
+    ["edit", "id", "status", "filter", "availability", "stock"].forEach((name) => next.delete(name));
+    Object.entries(filters).forEach(([name, value]) => { if (value !== "") next.set(name, value); });
     setSearchParams(next, { replace: true });
   }
 

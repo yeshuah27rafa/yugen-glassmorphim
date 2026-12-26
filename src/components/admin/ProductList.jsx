@@ -1,5 +1,6 @@
 // Tabla de piezas del panel con búsqueda, filtros dinámicos y acciones de edición/eliminación.
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { availabilityLabel, categoryLabel, formatPrice } from "../../utils/format.js";
 import ProductImage from "../art/ProductImage.jsx";
 import styles from "./ProductList.module.css";
@@ -12,9 +13,11 @@ const AVAILABILITY = [
 ];
 
 export default function ProductList({ products, categories = [], onEdit, onDelete }) {
+  const [searchParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-  const [availability, setAvailability] = useState("");
+  const [availability, setAvailability] = useState(searchParams.get("availability") || "");
+  const [stockFilter, setStockFilter] = useState(searchParams.get("stock") || "");
   const labelBySlug = Object.fromEntries(categories.map((item) => [item.slug, item.name]));
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
@@ -22,9 +25,10 @@ export default function ProductList({ products, categories = [], onEdit, onDelet
       const matchesText = term === "" || [product.name, product.slug, product.work?.title]
         .some((value) => String(value || "").toLocaleLowerCase().includes(term));
       return matchesText && (category === "" || product.category === category)
-        && (availability === "" || product.availability === availability);
+        && (availability === "" || product.availability === availability)
+        && (stockFilter !== "low" || (product.stock > 0 && product.stock <= 2));
     });
-  }, [products, query, category, availability]);
+  }, [products, query, category, availability, stockFilter]);
 
   return (
     <section className="admin-products" aria-label="Inventario de piezas">
@@ -46,10 +50,11 @@ export default function ProductList({ products, categories = [], onEdit, onDelet
             {AVAILABILITY.map((item) => <option key={item.value || "all"} value={item.value}>{item.label}</option>)}
           </select>
         </label>
+        <label className="field">Stock<select className="admin-select" value={stockFilter} onChange={(event) => setStockFilter(event.target.value)}><option value="">Cualquier stock</option><option value="low">Stock bajo (1–2)</option></select></label>
         <p className="status admin-products__count" aria-live="polite">{filtered.length} de {products.length} piezas</p>
       </div>
       {filtered.length === 0 ? (
-        <div className="empty"><p>No hay piezas que coincidan con esos filtros.</p><button type="button" className="link-button" onClick={() => { setQuery(""); setCategory(""); setAvailability(""); }}>Limpiar filtros</button></div>
+        <div className="empty"><p>No hay piezas que coincidan con esos filtros.</p><button type="button" className="link-button" onClick={() => { setQuery(""); setCategory(""); setAvailability(""); setStockFilter(""); }}>Limpiar filtros</button></div>
       ) : (
         <div className="admin-table-wrap">
           <table className="admin-table">

@@ -1,6 +1,6 @@
 // components/admin/AdminRequests.jsx
 // Bandeja de solicitudes con filtros, detalle, cambios de estado, notas internas y enlaces de contacto.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { apiDelete, apiGet, apiPost } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
@@ -17,15 +17,24 @@ const STATUS_LABEL = {
 const DELIVERY_LABEL = { retiro: "Retiro", entrega_personal: "Entrega personal", envio_nacional: "Envío nacional" };
 
 export default function AdminRequests() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(searchParams.get("status") || "");
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [searchParams, setSearchParams] = useSearchParams();
   const selected = searchParams.get("id");
   const params = new URLSearchParams();
-  if (status !== "") params.set("status", status);
   if (query !== "") params.set("q", query);
   const list = useApi("/admin/solicitudes?" + params.toString());
+  const filteredItems = useMemo(() => {
+    if (list.status !== "ready") return [];
+    const today = new Date().toDateString();
+    return (list.data.items || []).filter((item) => {
+      if (status === "") return true;
+      if (status === "today") return item.status === "nueva" && new Date(item.createdAt).toDateString() === today;
+      if (status === "active") return ["aprobada", "en_proceso"].includes(item.status);
+      return item.status === status;
+    });
+  }, [list.status, list.data, status]);
 
   useEffect(() => {
     if (list.status === "ready" && selected !== null
@@ -33,6 +42,17 @@ export default function AdminRequests() {
       setSearchParams((current) => { const next = new URLSearchParams(current); next.delete("id"); return next; }, { replace: true });
     }
   }, [list.status, list.data, selected, setSearchParams]);
+
+  // Sincroniza filtros con la URL para que los indicadores abran la cola ya filtrada.
+  function selectStatus(value) {
+    setStatus(value);
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value === "") next.delete("status");
+      else next.set("status", value);
+      return next;
+    }, { replace: true });
+  }
 
   // Aplica la búsqueda y conserva la solicitud seleccionada en la URL.
   function handleSearch(event) {
@@ -51,8 +71,10 @@ export default function AdminRequests() {
     <div className="admin-requests">
       <div className="admin-filters">
         <div className={styles.statusTabs} role="group" aria-label="Filtrar solicitudes por estado">
-          <button className={styles.statusButton} type="button" aria-pressed={status === ""} onClick={() => setStatus("")}>Todas</button>
-          {Object.keys(STATUS_LABEL).map((key) => <button className={styles.statusButton} key={key} type="button" aria-pressed={status === key} onClick={() => setStatus(key)}>{STATUS_LABEL[key]}</button>)}
+          <button className={styles.statusButton} type="button" aria-pressed={status === ""} onClick={() => selectStatus("")}>Todas</button>
+          <button className={styles.statusButton} type="button" aria-pressed={status === "today"} onClick={() => selectStatus("today")}>Hoy</button>
+          <button className={styles.statusButton} type="button" aria-pressed={status === "active"} onClick={() => selectStatus("active")}>Aprobadas / en proceso</button>
+          {Object.keys(STATUS_LABEL).map((key) => <button className={styles.statusButton} key={key} type="button" aria-pressed={status === key} onClick={() => selectStatus(key)}>{STATUS_LABEL[key]}</button>)}
         </div>
         <form className="field" role="search" onSubmit={handleSearch}>
           Buscar por código, nombre o correo
@@ -62,7 +84,7 @@ export default function AdminRequests() {
       <div className="admin-split">
         <div>
           <DataState
-            state={list.status === "ready" ? { status: "ready", data: list.data.items } : list}
+            state={list.status === "ready" ? { status: "ready", data: filteredItems } : list}
             emptyText="No hay solicitudes con esos filtros."
             render={(items) => (
               <ul className="admin-list">

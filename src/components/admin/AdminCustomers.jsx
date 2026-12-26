@@ -1,5 +1,6 @@
 // AdminCustomers: eliminación explícita con elección sobre el historial asociado.
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiDelete } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
@@ -7,6 +8,8 @@ import { Dialog } from "../ui/primitives.jsx";
 
 export default function AdminCustomers() {
   const customers = useApi("/admin/clientes");
+  const [searchParams] = useSearchParams();
+  const filter = searchParams.get("filter") || "all";
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -32,12 +35,14 @@ export default function AdminCustomers() {
       {error !== "" ? <p className="status status--error" role="alert">{error}</p> : null}
       <DataState
         state={customers.status === "ready" ? { status: "ready", data: customers.data.items } : customers}
-        emptyText="Todavía no hay cuentas registradas."
-        render={(items) => (
+        emptyText={filter === "unverified" ? "No hay cuentas pendientes de verificación." : "Todavía no hay cuentas registradas."}
+        render={(items) => {
+          const visibleItems = filter === "unverified" ? items.filter((item) => item.verified === false) : items;
+          return (
           <div className="admin-table-wrap">
             <table className="admin-table">
               <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Verificada</th><th scope="col">Solicitudes</th><th scope="col">Registro</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
-              <tbody>{items.map((item) => (
+              <tbody>{visibleItems.map((item) => (
                 <tr key={item.id}>
                   <td data-label="Nombre">{item.name}</td>
                   <td data-label="Correo">{item.email}</td>
@@ -49,7 +54,8 @@ export default function AdminCustomers() {
               ))}</tbody>
             </table>
           </div>
-        )}
+          );
+        }}
       />
       <Dialog open={deleteTarget !== null} title="Eliminar cuenta" description={deleteTarget ? `¿Eliminar la cuenta de ${deleteTarget.email}? Elige qué hacer con sus solicitudes.` : ""} onClose={() => setDeleteTarget(null)}>
         <div className="admin-actions">

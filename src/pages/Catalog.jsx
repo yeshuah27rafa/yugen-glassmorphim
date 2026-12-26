@@ -8,7 +8,6 @@ import CatalogFilters from "../components/catalog/CatalogFilters.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import DataState from "../components/DataState.jsx";
 import { SORT_OPTIONS } from "../utils/catalogOptions.js";
-import { SORT_OPTIONS } from "../utils/catalogOptions.js";
 
 export default function Catalog() {
   const { filters, updateFilter, clearFilters, queryString, hasActiveFilters } = useCatalogFilters();

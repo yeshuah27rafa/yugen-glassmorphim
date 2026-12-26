@@ -1,0 +1,124 @@
+/* Tokens semánticos por sala. Los componentes consumen estos roles, no colores de marca directos. */
+@layer reset, tokens, base, components, pages;
+
+:root,
+:root[data-surface="night"] {
+  color-scheme: dark;
+  --bg: #141432;
+  --fg: #F3E9D2;
+  --fg-muted: #B8B0D9;
+  --link: #E0A83E;
+  --border: rgba(184,176,217,.28);
+  --focus: #E0A83E;
+  --noche: #141432;
+  --ciruela: #3B2A5C;
+  --pino: #2F5D50;
+  --bruma: #B8B0D9;
+  --perla: #F3E9D2;
+  --linterna: #E0A83E;
+  --texto-suave: #B8B0D9;
+  --favorito: #C2415A;
+  --estado-disponible: #8FD3BB;
+  --estado-aviso: #F2C66D;
+  --estado-error: #FF9BA8;
+  --papel: var(--bg);
+  --hoja: var(--perla);
+  --tinta: var(--fg);
+  --grafito: var(--fg-muted);
+  --linea: var(--border);
+  --cobalto: var(--link);
+  --cobalto-hondo: #C98D2D;
+  --disponible: var(--estado-disponible);
+  --aviso: var(--estado-aviso);
+  --error: var(--estado-error);
+  --font-display: "Shippori Mincho B1", Georgia, serif;
+  --font-heading: "Bricolage Grotesque", Arial, sans-serif;
+  --font-ui: "Instrument Sans", Arial, sans-serif;
+  --edition-gutter: clamp(16px, 4vw, 64px);
+  --ink: #141432;
+  --night: #141432;
+  --wine: #3B2A5C;
+  --burg: #3B2A5C;
+  --violet: #3B2A5C;
+  --iris: #E0A83E;
+  --moss: #2F5D50;
+  --cream: #F3E9D2;
+  --gold: #E0A83E;
+  --vermil: #C2415A;
+  --ash: #B8B0D9;
+  --err: #FF9BA8;
+  --surface: #3B2A5C;
+  --surface-2: #221B3A;
+  --text: var(--fg);
+  --muted: var(--fg-muted);
+  --line: var(--border);
+  --line-soft: rgba(184,176,217,.16);
+}
+
+:root[data-surface="ukiyo"] {
+  color-scheme: light;
+  --bg: #E9DFC8;
+  --fg: #1C1A1F;
+  --fg-muted: #4F4A4A;
+  --link: #1F4E79;
+  --border: #B8A98D;
+  --focus: #A8321F;
+  --noche: #1C1A1F;
+  --ciruela: #1F4E79;
+  --pino: #2F5D50;
+  --bruma: #E9DFC8;
+  --perla: #F7F0E3;
+  --linterna: #A8321F;
+  --texto-suave: #4F4A4A;
+  --favorito: #A8321F;
+  --estado-disponible: #1F5C50;
+  --estado-aviso: #7A4E00;
+  --estado-error: #A3203A;
+  --papel: var(--bg); --hoja: var(--perla); --tinta: var(--fg); --grafito: var(--fg-muted);
+  --linea: var(--border); --cobalto: var(--link); --cobalto-hondo: #173B5D;
+  --disponible: var(--estado-disponible); --aviso: var(--estado-aviso); --error: var(--estado-error);
+  --ink: #1C1A1F; --night: #1F4E79; --wine: #A8321F; --burg: #A8321F; --violet: #1F4E79;
+  --iris: #A8321F; --moss: #2F5D50; --cream: #F7F0E3; --gold: #A8321F; --vermil: #A8321F;
+  --ash: #4F4A4A; --err: #A3203A; --surface: #F7F0E3; --surface-2: #DED2B9;
+  --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #CFC2A8;
+}
+
+:root[data-surface="showa"] {
+  color-scheme: light;
+  --bg: #E8B33F;
+  --fg: #161418;
+  --fg-muted: #514A42;
+  --link: #2546D9;
+  --border: #161418;
+  --focus: #2546D9;
+  --noche: #161418; --ciruela: #B72F24; --pino: #2546D9; --bruma: #F4EBD9; --perla: #F4EBD9;
+  --linterna: #E8B33F; --texto-suave: #514A42; --favorito: #B72F24;
+  --estado-disponible: #1F5C50; --estado-aviso: #7A4E00; --estado-error: #A3203A;
+  --papel: var(--bg); --hoja: var(--perla); --tinta: var(--fg); --grafito: var(--fg-muted);
+  --linea: var(--border); --cobalto: #2546D9; --cobalto-hondo: #1B36A9;
+  --disponible: var(--estado-disponible); --aviso: var(--estado-aviso); --error: var(--estado-error);
+  --ink: #161418; --night: #161418; --wine: #B72F24; --burg: #B72F24; --violet: #2546D9;
+  --iris: #B72F24; --moss: #2546D9; --cream: #F4EBD9; --gold: #E8B33F; --vermil: #B72F24;
+  --ash: #514A42; --err: #A3203A; --surface: #F4EBD9; --surface-2: #E8B33F;
+  --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #9B7D39;
+}
+
+:root[data-surface="ma"] {
+  color-scheme: light;
+  --bg: #E7E4DF;
+  --fg: #1E1B24;
+  --fg-muted: #5A5662;
+  --link: #34407A;
+  --border: #C8C4BE;
+  --focus: #34407A;
+  --noche: #1E1B24; --ciruela: #34407A; --pino: #1F5C50; --bruma: #E7E4DF; --perla: #F7F5F1;
+  --linterna: #34407A; --texto-suave: #5A5662; --favorito: #A3203A;
+  --estado-disponible: #1F5C50; --estado-aviso: #7A4E00; --estado-error: #A3203A;
+  --papel: var(--bg); --hoja: var(--perla); --tinta: var(--fg); --grafito: var(--fg-muted);
+  --linea: var(--border); --cobalto: #34407A; --cobalto-hondo: #26315F;
+  --disponible: var(--estado-disponible); --aviso: var(--estado-aviso); --error: var(--estado-error);
+  --ink: #1E1B24; --night: #1E1B24; --wine: #34407A; --burg: #34407A; --violet: #34407A;
+  --iris: #34407A; --moss: #1F5C50; --cream: #F7F5F1; --gold: #34407A; --vermil: #A3203A;
+  --ash: #5A5662; --err: #A3203A; --surface: #F7F5F1; --surface-2: #DEDAD4;
+  --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #D7D2CB;
+}

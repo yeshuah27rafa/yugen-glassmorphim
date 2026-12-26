@@ -1,6 +1,5 @@
 // api/client.js
-// Única puerta de salida del frontend hacia la API.
-// Dos sesiones independientes: administración y cliente. Cada una con su token CSRF, guardado solo en memoria.
+// Única puerta de salida del frontend hacia la API. Se preservan rutas, credenciales y tokens CSRF.
 const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 let adminCsrf = "";
@@ -14,8 +13,8 @@ export function setCustomerCsrfToken(token) {
   customerCsrf = token || "";
 }
 
-// Envía la petición. Los errores incluyen el código HTTP y el cuerpo de la respuesta (intentos restantes, espera).
-async function apiRequest(path, method, body, csrf) {
+// Envía peticiones y permite cancelar lecturas sin alterar el contrato HTTP.
+async function apiRequest(path, method, body, csrf, options = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET" && csrf !== "") headers["X-CSRF-Token"] = csrf;
@@ -26,9 +25,11 @@ async function apiRequest(path, method, body, csrf) {
       method,
       credentials: "include",
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body)
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: options.signal
     });
   } catch (networkError) {
+    if (networkError.name === "AbortError") throw networkError;
     const error = new Error("No pudimos conectar con el servidor. Intenta de nuevo en un momento.");
     error.status = 0;
     error.data = {};
@@ -46,8 +47,8 @@ async function apiRequest(path, method, body, csrf) {
 }
 
 // Rutas de administración y públicas: usan el token de administración en escrituras.
-export function apiGet(path) {
-  return apiRequest(path, "GET", undefined, adminCsrf);
+export function apiGet(path, options = {}) {
+  return apiRequest(path, "GET", undefined, adminCsrf, options);
 }
 
 export function apiPost(path, body) {

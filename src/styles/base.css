@@ -1,0 +1,19 @@
+/* Reset y base compartida para las cuatro salas. */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; min-width: 320px; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; }
+  h1, h2, h3, h4, p, dl, dd, ul, ol { margin: 0; }
+}
+@layer base {
+  body { background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--font-ui); }
+  a { color: inherit; }
+  h1, h2, h3, h4 { color: var(--fg); }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  ::selection { background: var(--focus); color: var(--bg); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+}

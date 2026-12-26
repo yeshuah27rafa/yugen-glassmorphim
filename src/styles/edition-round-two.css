@@ -1,53 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wdth,wght@75..100,400..500&family=Shippori+Mincho+B1:wght@800&display=swap');
 
-/* YUGEN — Segunda ronda / paleta de crepúsculo */
-:root{
- --noche:#221B3A;
- --ciruela:#4A2147;
- --pino:#1F4D45;
- --bruma:#DCD5E6;
- --perla:#F1ECF4;
- --linterna:#F0A63A;
- --texto-suave:#4E4668;
- --favorito:#C2415A;
- --estado-disponible:#1F5C50;
- --estado-aviso:#7A4E00;
- --estado-error:#A3203A;
- --papel:var(--bruma);
- --hoja:var(--perla);
- --tinta:var(--noche);
- --grafito:var(--texto-suave);
- --linea:#BDB3CB;
- --cobalto:var(--linterna);
- --cobalto-hondo:#D78A20;
- --disponible:var(--estado-disponible);
- --aviso:var(--estado-aviso);
- --error:var(--estado-error);
- --font-display:"Shippori Mincho B1",Georgia,serif;
- --font-heading:"Bricolage Grotesque",Arial,sans-serif;
- --font-ui:"Instrument Sans",Arial,sans-serif;
- --edition-gutter:clamp(16px,4vw,64px);
- --night:var(--noche);
- --ink:var(--noche);
- --wine:var(--ciruela);
- --burg:var(--ciruela);
- --violet:var(--ciruela);
- --iris:var(--favorito);
- --moss:var(--pino);
- --cream:var(--perla);
- --gold:var(--linterna);
- --vermil:var(--favorito);
- --ash:#BDB3CB;
- --err:#F0A6B0;
- --bg:var(--bruma);
- --surface:var(--perla);
- --surface-2:#E7DFED;
- --text:var(--noche);
- --muted:var(--texto-suave);
- --line:rgba(34,27,58,.22);
- --line-soft:rgba(34,27,58,.12);
- color-scheme:light;
-}
 html,body{background:var(--bruma);color:var(--noche)}
 body{font-family:var(--font-ui);font-size:16px;line-height:1.6}
 h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2.5rem,6vw,6rem)}

@@ -23,6 +23,16 @@ function LayoutContent() {
   const [isAdmin, setIsAdmin] = useState(false);
   const cartCount = cartLines.reduce((sum, line) => sum + line.quantity, 0);
 
+  // Cambia la atmósfera semántica según la sala activa, sin duplicar componentes.
+  useEffect(() => {
+    const path = location.pathname;
+    let surface = "night";
+    if (path.startsWith("/catalogo")) surface = "showa";
+    else if (path.startsWith("/colecciones")) surface = "ukiyo";
+    else if (path.startsWith("/admin") || path.startsWith("/cuenta") || path.startsWith("/carrito") || path.startsWith("/solicitud") || path.startsWith("/favoritos")) surface = "ma";
+    document.documentElement.dataset.surface = surface;
+  }, [location.pathname]);
+
   // Al cambiar de página, el foco va al contenido principal (teclado y lectores de pantalla).
   useEffect(() => {
     const main = document.getElementById("main");

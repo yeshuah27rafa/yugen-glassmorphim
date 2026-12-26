@@ -1,0 +1,9 @@
+/* Entrada única de estilos: reset, tokens, base, componentes heredados y páginas por capas. */
+@layer reset, tokens, base, components, pages;
+@import "./tokens.css" layer(tokens);
+@import "./base.css" layer(base);
+@import "./legacy-components.css" layer(components);
+@import "./edition-con-faja.css" layer(pages);
+@import "./edition-pages.css" layer(pages);
+@import "./edition-round-two.css" layer(pages);
+@import "./yugen-navigation-commerce.css" layer(pages);

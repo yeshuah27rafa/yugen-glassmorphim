@@ -168,7 +168,7 @@ export default function Carrito() {
       {loggedIn === false ? (
         <div className="cart-login-required" role="status">
           <h2>Para solicitar necesitas una cuenta</h2>
-          <p className="status">Tu carrito se conserva. Al iniciar sesión se suma a tu cuenta.</p>
+          <p className="status">Tu carrito se conserva en este navegador. Al iniciar sesión podrás continuar con estas piezas.</p>
           <div className="form-foot">
             <Link className="button" to="/cuenta/registro" state={{ from: { pathname: "/carrito" } }}>Crear cuenta</Link>
             <Link className="link-button" to="/cuenta/entrar" state={{ from: { pathname: "/carrito" } }}>Ya tengo cuenta</Link>

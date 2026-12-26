@@ -1,6 +1,6 @@
 // Tarjeta editorial con acceso permanente a Favoritos y compra.
 import { Link, useLocation } from "react-router-dom";
-import { availabilityLabel, categoryLabel, formatPrice } from "../utils/format.js";
+import { categoryLabel } from "../utils/format.js";
 import ProductImage from "./art/ProductImage.jsx";
 import WishlistToggle from "./WishlistToggle.jsx";
 import AddToCartButton from "./cart/AddToCartButton.jsx";
@@ -29,7 +29,7 @@ export default function ProductCard({ product, showReason }) {
         {product.work ? <p className="product-card__work">{product.work.title}</p> : null}
         <h3>{product.name}</h3>
         {reason !== "" ? <p className="product-card__reason">{reason}</p> : null}
-        <p className="product-card__meta"><span className="product-card__price">{formatPrice(product.price)}</span><span className={`avail avail--${product.availability}`}>{availabilityLabel(product.availability)}</span></p>
+        <PriceBlock className={styles.cardPrice} price={product.price} availability={product.availability}/>
       </Link>
       <div className={styles.actions}>
         <AddToCartButton productId={product._id || product.id} availability={product.availability}/>

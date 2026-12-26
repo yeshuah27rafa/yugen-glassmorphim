@@ -13,3 +13,8 @@
   .quickImage { min-height: 220px; }
   .quickImage :global(img) { max-height: 38vh; }
 }
+
+/* El mismo bloque compacto de precio y disponibilidad se usa en tarjetas y detalle. */
+.cardPrice { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; margin: 10px 0 12px; }
+.cardPrice strong { color: var(--fg); font: 700 16px/1.2 var(--font-heading); }
+.cardPrice :global(.avail) { font-size: 10px; }

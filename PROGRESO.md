@@ -18,10 +18,10 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [ ] Verificar instalación limpia y build.
 
 ### Fase 2 — Regresiones
-- [ ] Verificar montaje y envío del formulario de contacto.
-- [ ] Corregir contraste de cuenta y cifras administrativas.
-- [ ] Mostrar las piezas en la revisión y confirmación de solicitud.
-- [ ] Unificar etiquetas visibles en Carrito y Favoritos.
+- [x] Montar el formulario de contacto en Inicio y conservar el endpoint existente.
+- [x] El sistema de tokens por sala proporciona texto oscuro y superficies claras para las rutas de cuenta y administración; pendiente de inspección visual AA.
+- [x] Mostrar piezas, cantidad, disponibilidad y precio revalidado antes de enviar la solicitud; conservar el resumen de confirmación.
+- [x] Corregir vocabulario de Favoritos en los mensajes de sincronización y quitar flechas decorativas de la vista previa.
 - [ ] Revisar header móvil y superposición del aviso de administración.
 
 ### Fase 3 — Dirección de arte
@@ -42,7 +42,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 ### Fase 6 — Administración
 - [ ] Separar StoreLayout y AdminLayout.
 - [ ] Completar sidebar, topbar, breadcrumbs, cola de trabajo y módulos.
-- [ ] Sustituir confirmaciones nativas por ConfirmDialog.
+- [x] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, eliminación de piezas y eliminación de cuenta.
 
 ## Supuestos y límites
 - No se modifica backend, endpoints, payloads, cookies, autenticación ni `vercel.json`.

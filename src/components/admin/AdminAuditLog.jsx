@@ -143,7 +143,7 @@ export default function AdminAuditLog() {
                           </div>
                         ))}
                       </dl>
-                    ) : !Array.isArray(item.details?.changes) || item.details.changes.length === 0 ? <p className="admin-audit-entry__details-empty">No hay información adicional para este movimiento.</p> : null}
+                    ) : Array.isArray(item.details?.changes) === false || item.details.changes.length === 0 ? <p className="admin-audit-entry__details-empty">No hay información adicional para este movimiento.</p> : null}
                     <small>Identificador · {item.entityId || "No aplica"}</small>
                   </div>
                 ) : null}

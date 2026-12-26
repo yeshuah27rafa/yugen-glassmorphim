@@ -59,7 +59,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
               <li key={`${item.productId || item.slug || item.name}-${index}`}>
                 <div className="request-preview-drawer__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
                 <div className="request-preview-drawer__item-copy"><strong>{item.name}</strong><small>Cantidad · {item.quantity || 1}</small></div>
-                <span className="request-preview-drawer__price">{item.price == null || !Number.isFinite(Number(item.price)) ? "A consultar" : formatPrice(Number(item.price) * Number(item.quantity || 1))}</span>
+                <span className="request-preview-drawer__price">{item.price == null || Number.isFinite(Number(item.price)) === false ? "A consultar" : formatPrice(Number(item.price) * Number(item.quantity || 1))}</span>
               </li>
             ))}
           </ul>

@@ -52,7 +52,7 @@ export default function Cuenta() {
         clienteGet("/cuenta/solicitudes").then((result) => { if (active) setRequests(result.requests || []); }).catch(() => { if (active) setRequests([]); }).finally(() => { if (active) setRequestsLoading(false); });
       })
       .catch((failure) => {
-        if (!active) return;
+        if (active === false) return;
         setCustomerCsrfToken("");
         if (failure.status === 401) { setSession({ status: "out", name: "", email: "", error: "" }); setRequestsLoading(false); }
         else setSession({ status: "error", name: "", email: "", error: failure.message || "No pudimos comprobar tu cuenta." });

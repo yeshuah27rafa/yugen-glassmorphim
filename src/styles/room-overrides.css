@@ -163,3 +163,19 @@ body::before {
 @media(prefers-reduced-motion:reduce) {
   #main,::view-transition-old(root),::view-transition-new(root) { animation: none; }
 }
+
+/* Bruma nocturna en capas: el contenido queda por encima de la luz difusa. */
+:root[data-surface="night"] .edition-home { position: relative; isolation: isolate; overflow: clip; }
+:root[data-surface="night"] .edition-home::before, :root[data-surface="night"] .edition-home::after { content: ""; position: absolute; z-index: -1; width: min(76vw, 900px); height: 300px; border-radius: 50%; background: radial-gradient(ellipse, rgb(184 176 217 / 13%), transparent 68%); filter: blur(28px); pointer-events: none; }
+:root[data-surface="night"] .edition-home::before { top: 18%; left: -20%; animation: yugen-mist-drift 26s ease-in-out infinite alternate; }
+:root[data-surface="night"] .edition-home::after { top: 58%; right: -28%; opacity: .7; animation: yugen-mist-drift 32s ease-in-out infinite alternate-reverse; }
+@keyframes yugen-mist-drift { from { transform: translate3d(-2%, 0, 0); } to { transform: translate3d(8%, 14px, 0); } }
+
+/* Grabado ukiyo-e: ondas decorativas confinadas a márgenes y bloques sin texto. */
+:root[data-surface="ukiyo"] .collection-hero { position: relative; isolation: isolate; overflow: hidden; }
+:root[data-surface="ukiyo"] .collection-hero::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 46px; opacity: .1; background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 9px, #E9DFC8 10px 11px, transparent 12px 19px); pointer-events: none; }
+:root[data-surface="ukiyo"] .collection-page .collection-products { background-image: radial-gradient(circle at 1px 1px, rgb(31 78 121 / 7%) 1px, transparent 1.6px); background-size: 14px 14px; background-blend-mode: multiply; }
+
+/* El cartel Showa reserva la trama para el fondo de los bloques editoriales. */
+:root[data-surface="showa"] .edition-arrivals { background-image: radial-gradient(circle at 1px 1px, rgb(22 20 24 / 8%) 1px, transparent 1.6px); background-size: 9px 9px; background-blend-mode: multiply; }
+@media (prefers-reduced-motion: reduce) { :root[data-surface="night"] .edition-home::before, :root[data-surface="night"] .edition-home::after { animation: none; } }

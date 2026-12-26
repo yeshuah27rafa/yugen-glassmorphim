@@ -1,5 +1,5 @@
 // Primitivas accesibles compartidas para formularios, estados y superficies superpuestas.
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import styles from "./primitives.module.css";
 
 export function Button({ children, variant = "primary", className = "", ...props }) {
@@ -29,6 +29,8 @@ export function Select({ id, label, options = [], value, onChange, ...props }) {
 
 export function Dialog({ open, title, description, children, onClose, placement = "center" }) {
   const ref = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (dialog === null) return;
@@ -39,13 +41,13 @@ export function Dialog({ open, title, description, children, onClose, placement 
     <dialog
       ref={ref}
       className={`${styles.dialog} ${styles[`dialog_${placement}`] || ""}`}
-      aria-labelledby="ui-dialog-title"
-      aria-describedby={description ? "ui-dialog-description" : undefined}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
       <section className={styles.dialog_panel}>
-        <header><h2 id="ui-dialog-title">{title}</h2>{description ? <p id="ui-dialog-description">{description}</p> : null}</header>
+        <header><h2 id={titleId}>{title}</h2>{description ? <p id={descriptionId}>{description}</p> : null}</header>
         {children}
       </section>
     </dialog>

@@ -20,5 +20,5 @@
 .actions button { min-height: 44px; padding: 10px 18px; border: 2px solid var(--noche); cursor: pointer; font: 600 13px var(--font-ui); }
 .cancel { background: transparent; color: var(--noche); }
 .confirm { background: var(--linterna); color: var(--noche); }
-.danger { background: var(--estado-error); border-color: var(--estado-error) !important; color: #fff; }
+.actions .danger { background: var(--estado-error); border-color: var(--estado-error); color: #fff; }
 .actions button:disabled { cursor: wait; opacity: .6; }

@@ -14,7 +14,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [x] La ruta activa selecciona la sala visual.
 - [x] `useApi` incorpora caché de 30 s, revalidación de datos caducados y cancelación de lecturas.
 - [ ] Migrar progresivamente reglas heredadas a CSS Modules por componente.
-- [ ] Completar primitivas compartidas y revisar todos los usos de colores directos.
+- [x] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
+- [ ] Revisar todos los usos heredados de colores directos y migrar reglas restantes a CSS Modules.
 - [ ] Verificar instalación limpia y build.
 
 ### Fase 2 — Regresiones
@@ -25,8 +26,10 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [ ] Revisar header móvil y superposición del aviso de administración.
 
 ### Fase 3 — Dirección de arte
-- [ ] Aplicar y revisar las cuatro salas en todas las rutas.
-- [ ] Construir transiciones de sala y capas editoriales sin patrones detrás del texto.
+- [x] Definir atmósferas y tokens por sala; Inicio usa sala nocturna, Recién llegadas activa sala Showa y las rutas de catálogo, obras y cuenta seleccionan su sala.
+- [ ] Revisar visualmente las cuatro salas y ajustar cada ruta.
+- [x] Añadir barrido de tinta entre cambios de superficie con respeto a prefers-reduced-motion.
+- [ ] Completar fondos y recursos editoriales específicos de cada sala.
 - [ ] Revisar tipografía, fajas, lomos, fondos y estados por superficie.
 
 ### Fase 4 — Navegación, carrito y favoritos

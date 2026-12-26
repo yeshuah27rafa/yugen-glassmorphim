@@ -2,7 +2,8 @@
 @layer reset, tokens, base, components, pages;
 
 :root,
-:root[data-surface="night"] {
+:root[data-surface="night"],
+[data-surface="night"] {
   color-scheme: dark;
   --bg: #141432;
   --fg: #F3E9D2;
@@ -55,7 +56,8 @@
   --line-soft: rgba(184,176,217,.16);
 }
 
-:root[data-surface="ukiyo"] {
+:root[data-surface="ukiyo"],
+[data-surface="ukiyo"] {
   color-scheme: light;
   --bg: #E9DFC8;
   --fg: #1C1A1F;
@@ -83,7 +85,8 @@
   --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #CFC2A8;
 }
 
-:root[data-surface="showa"] {
+:root[data-surface="showa"],
+[data-surface="showa"] {
   color-scheme: light;
   --bg: #E8B33F;
   --fg: #161418;
@@ -103,7 +106,8 @@
   --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #9B7D39;
 }
 
-:root[data-surface="ma"] {
+:root[data-surface="ma"],
+[data-surface="ma"] {
   color-scheme: light;
   --bg: #E7E4DF;
   --fg: #1E1B24;

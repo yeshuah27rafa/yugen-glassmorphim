@@ -8,6 +8,3 @@
 @import "./edition-round-two.css" layer(pages);
 @import "./yugen-navigation-commerce.css" layer(pages);
 @import "./room-overrides.css" layer(pages);
-
-@import "./selection-003.css" layer(pages);
-@import "./santuario-global.css" layer(pages);

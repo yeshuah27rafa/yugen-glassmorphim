@@ -1,12 +1,11 @@
-/* YUGEN / Selección 003 — implementación fiel de la referencia visual 1440×900. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@500;600;700&display=swap');
+/* YUGEN / Selección 003 — referencia de Gemini, 1440×900. */
 
 :root {
   --s003-bg:#0b0c0f; --s003-surface:#13151b; --s003-surface-2:#191c24;
   --s003-paper:#e6dfd3; --s003-ink:#f3efe8; --s003-muted:#9d9992;
   --s003-line:rgba(243,239,232,.14); --s003-amber:#c78d46; --s003-carmine:#a93b2f;
-  --s003-ok:#3ea374; --s003-display:'Playfair Display',Georgia,serif;
-  --s003-ui:'DM Sans',Arial,sans-serif; --s003-mono:'DM Mono',monospace;
+  --s003-ok:#3ea374; --s003-display:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --s003-ui:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; --s003-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 body { background:var(--s003-bg)!important; color:var(--s003-ink); font-family:var(--s003-ui); }
 #main { min-height:65vh; }

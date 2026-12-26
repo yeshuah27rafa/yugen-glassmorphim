@@ -13,7 +13,6 @@ import AdminCatalogManager from "../components/admin/AdminCatalogManager.jsx";
 import AdminWorks from "../components/admin/AdminWorks.jsx";
 import AdminAuditLog from "../components/admin/AdminAuditLog.jsx";
 import { useSetIsAdmin } from "../components/AdminContext.jsx";
-import BackLink from "../components/layout/BackLink.jsx";
 
 const SECTIONS = [
   { key: "resumen", label: "Resumen" },
@@ -96,11 +95,10 @@ export default function Admin() {
   }
 
   if (session.status === "checking") return <section className="admin-page"><p className="status">Cargando…</p></section>;
-  if (session.status === "out") return <section className="admin-page"><BackLink to="/">Volver a la tienda</BackLink><AdminLogin onLogin={handleLogin} /></section>;
+  if (session.status === "out") return <section className="admin-page"><AdminLogin onLogin={handleLogin} /></section>;
 
   return (
     <section className="admin-page">
-      <BackLink to="/">Volver a la tienda</BackLink>
       <nav className="admin-nav" aria-label="Secciones de administración">
         {SECTIONS.map((item) => (
           <button

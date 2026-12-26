@@ -224,3 +224,8 @@
 .request-page .request-confirmation__total strong,.request-page .request-confirmation__delivery strong,.request-page .request-progress__step.is-done,.request-page .request-progress__step.is-done span,.request-page .request-journey__step.is-done strong,.request-page .request-journey__step.is-current strong{color:var(--noche)}
 .request-page .request-confirmation__image,.request-page .request-history__image,.request-page .request-detail-product-image{color:var(--ciruela)}
 .admin-page .admin-request-item__details strong{color:var(--noche)}
+
+/* El menú administrativo permanece visible al recorrer los módulos. */
+@media (min-width: 901px) { .admin-nav { position: sticky; top: 86px; max-height: calc(100vh - 110px); overflow-y: auto; } }
+@media (max-width: 900px) { .admin-nav { top: 64px; } }
+.menu-drawer__empty { padding: 12px 0; color: #d9d0e3; font-size: 12px; line-height: 1.5; }

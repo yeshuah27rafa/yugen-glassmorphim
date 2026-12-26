@@ -29,6 +29,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 ### Fase 3 — Dirección de arte
 - [x] Definir atmósferas y tokens por sala; Inicio usa sala nocturna, Recién llegadas activa sala Showa y las rutas de catálogo, obras y cuenta seleccionan su sala.
 - [ ] Revisar visualmente las cuatro salas y ajustar cada ruta.
+- [x] Incorporar atmósferas diferenciadas: gradientes lunares y luz difusa en noche, papel y contraste de tinta en ukiyo-e, trama halftone decorativa en Showa y superficies lisas en Ma.
+- [ ] Revisar estas atmósferas en capturas reales y corregir cualquier conflicto de contraste.
 - [x] Añadir barrido de tinta entre cambios de superficie con respeto a prefers-reduced-motion.
 - [ ] Completar fondos y recursos editoriales específicos de cada sala.
 - [ ] Revisar tipografía, fajas, lomos, fondos y estados por superficie.

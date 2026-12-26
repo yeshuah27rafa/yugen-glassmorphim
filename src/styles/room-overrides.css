@@ -129,3 +129,26 @@ body::before {
 @media(max-width:900px) {
   .edition-work-rail__track { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+/* Sala nocturna: profundidad atmosférica sin poner texto sobre texturas. */
+:root[data-surface="night"] body { background-image: radial-gradient(ellipse at 78% 8%, rgb(224 168 62 / 11%), transparent 26rem), linear-gradient(145deg, #141432 0%, #211a43 48%, #3B2A5C 100%); background-attachment: fixed; }
+:root[data-surface="night"] .edition-home { background: radial-gradient(circle at 82% 17%, rgb(243 233 210 / 10%), transparent 16rem), linear-gradient(155deg, #141432 0%, #211a43 55%, #3B2A5C 100%); }
+:root[data-surface="night"] .edition-library { background: radial-gradient(ellipse at 88% 12%, rgb(224 168 62 / 9%), transparent 24rem); }
+:root[data-surface="night"] .edition-shelf { box-shadow: 0 28px 80px rgb(8 7 25 / 24%); }
+:root[data-surface="night"] .edition-open__obi { border-image: linear-gradient(90deg, #E0A83E, rgb(224 168 62 / 12%)) 1; }
+
+/* Sala ukiyo-e: papel cálido, tinta y ondas discretas en áreas sin texto. */
+:root[data-surface="ukiyo"] .collection-page { background: radial-gradient(ellipse at 8% 4%, rgb(31 78 121 / 6%), transparent 22rem), #E9DFC8; }
+:root[data-surface="ukiyo"] .collection-hero { background: radial-gradient(circle at 82% 18%, rgb(233 223 200 / 16%), transparent 20rem), linear-gradient(130deg, #1F4E79, #1C1A1F); border-bottom: 4px solid #A8321F; }
+:root[data-surface="ukiyo"] .collection-products { background: linear-gradient(180deg, #E9DFC8, #E4D8BF); }
+:root[data-surface="ukiyo"] .collection-page .product-card { background: #F7F0E3; box-shadow: 0 8px 24px rgb(28 26 31 / 7%); }
+
+/* Sala Showa: jerarquía de cartel y contraste duro sin contaminar la lectura. */
+:root[data-surface="showa"] .catalog-heading { position: relative; isolation: isolate; padding-block: clamp(24px, 4vw, 46px); border-bottom: 2px solid var(--fg); }
+:root[data-surface="showa"] .catalog-heading::after { content: ""; position: absolute; z-index: -1; top: 12%; right: 2%; width: clamp(76px, 13vw, 170px); aspect-ratio: 1; border-radius: 50%; background-image: radial-gradient(var(--fg) 1px, transparent 1.5px); background-size: 7px 7px; opacity: .09; pointer-events: none; }
+:root[data-surface="showa"] .catalog-product-grid .product-card { transition: transform .18s ease, box-shadow .18s ease; }
+:root[data-surface="showa"] .catalog-product-grid .product-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--fg); }
+
+/* Sala Ma: las superficies de trabajo permanecen lisas y separadas. */
+:root[data-surface="ma"] .cart-page, :root[data-surface="ma"] .cuenta-page, :root[data-surface="ma"] .admin-page { background: transparent; }
+@media (prefers-reduced-motion: reduce) { :root[data-surface="showa"] .catalog-product-grid .product-card { transition: none; } }

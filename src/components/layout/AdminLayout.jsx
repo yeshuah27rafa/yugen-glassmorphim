@@ -6,6 +6,8 @@ import styles from "./AdminLayout.module.css";
 // Mantiene el área administrativa en la sala Ma y enfoca el contenido al navegar.
 export default function AdminLayout() {
   const location = useLocation();
+  const section = new URLSearchParams(location.search).get("section") || "resumen";
+  const sectionLabels = { resumen: "Resumen", piezas: "Piezas", categorias: "Categorías", obras: "Obras", solicitudes: "Solicitudes", clientes: "Clientes", mensajes: "Mensajes", registro: "Registro" };
 
   useEffect(() => {
     document.documentElement.dataset.surface = "ma";
@@ -19,7 +21,7 @@ export default function AdminLayout() {
       <a className={styles.skip} href="#admin-main">Saltar al contenido</a>
       <header className={styles.topbar}>
         <Link className={styles.brand} to="/">YUGEN<span>ADMINISTRACIÓN</span></Link>
-        <div className={styles.breadcrumbs} aria-label="Ruta actual"><span>Espacio de trabajo</span><span aria-hidden="true">/</span><strong>Administración</strong></div>
+        <div className={styles.breadcrumbs} aria-label="Ruta actual"><span>Espacio de trabajo</span><span aria-hidden="true">/</span><strong>Administración / {sectionLabels[section] || "Resumen"}</strong></div>
         <Link className={styles.storeLink} to="/">Volver a la tienda</Link>
       </header>
       <main id="admin-main" className={styles.main} tabIndex={-1}>

@@ -238,10 +238,3 @@ body { background:var(--s003-bg)!important; color:var(--s003-ink); font-family:v
   .s003-home__trio { grid-template-columns:1fr; }
   .s003-home__trio .s003-sheet:nth-child(3) { grid-column:auto; display:flex; }
 }
-
-/* El pie conserva su contenido funcional, integrado al lenguaje Santuario. */
-.site-footer { background:#08090c!important; color:var(--s003-ink)!important; border-top:1px solid var(--s003-line)!important; }
-.site-footer a,.site-footer__cols h2 { color:var(--s003-muted)!important; }
-.site-footer a:hover { color:var(--s003-ink)!important; }
-.site-footer__mark { color:var(--s003-paper)!important; }
-.site-footer__base { border-color:var(--s003-line)!important; color:var(--s003-muted)!important; }

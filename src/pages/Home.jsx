@@ -96,6 +96,7 @@ export default function Home() {
         </section>
 
         <section className="s003-manifesto"><div><span>LA MIRADA / YUGEN</span><h2>La conexión va antes que la categoría.</h2></div><p>No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo.</p><Link to="/manifiesto">Conoce nuestra mirada</Link></section>
+        <ContactSection />
       </div>
     </div>
   );

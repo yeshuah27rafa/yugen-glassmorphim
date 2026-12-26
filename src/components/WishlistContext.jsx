@@ -76,7 +76,7 @@ export function WishlistProvider({ children }) {
           setItems(uniqueProducts(readWishlist()));
         } else {
           // Un error de red no debe vaciar una lista que ya se había cargado desde la cuenta.
-          setSyncError(failure.message || "No pudimos sincronizar tu lista de deseos.");
+          setSyncError(failure.message || "No pudimos sincronizar tu Favoritos.");
         }
       }
     }
@@ -119,7 +119,7 @@ export function WishlistProvider({ children }) {
       } else {
         setItems(previous);
       }
-      setSyncError(failure.message || "No pudimos actualizar tu lista de deseos.");
+      setSyncError(failure.message || "No pudimos actualizar tu Favoritos.");
       return { ok: false, message: failure.message };
     }
   }, [account, items]);

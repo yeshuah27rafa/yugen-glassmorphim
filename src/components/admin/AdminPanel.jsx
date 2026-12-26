@@ -6,6 +6,7 @@ import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
 import ProductList from "./ProductList.jsx";
 import ProductForm from "./ProductForm.jsx";
+import ConfirmDialog from "../ui/ConfirmDialog.jsx";
 
 export default function AdminPanel({ email, onLogout, logoutError, initialProductSlug }) {
   const products = useApi("/admin/products");
@@ -14,6 +15,8 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
   const initialEditHandled = useRef(false);
   const [editing, setEditing] = useState(null); // null: lista; "new": alta; objeto: edición
   const [notice, setNotice] = useState({ kind: "", text: "" });
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   const sessionExpired = products.status === "error" && products.httpStatus === 401;
 
@@ -35,15 +38,22 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
     products.reload();
   }
 
-  async function handleDelete(product) {
-    const confirmed = window.confirm(`¿Eliminar "${product.name}"? Esta acción no se puede deshacer.`);
-    if (confirmed === false) return;
+  function handleDelete(product) {
+    setPendingDelete(product);
+  }
+
+  async function confirmDelete() {
+    if (pendingDelete === null) return;
+    setDeleteBusy(true);
     try {
-      await apiDelete(`/admin/products/${product._id}`);
+      await apiDelete(`/admin/products/${pendingDelete._id}`);
       setNotice({ kind: "success", text: "Pieza eliminada." });
+      setPendingDelete(null);
       products.reload();
     } catch (error) {
       setNotice({ kind: "error", text: error.message });
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -93,6 +103,16 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
           onCancel={() => setEditing(null)}
         />
       )}
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        title="Eliminar pieza"
+        description={pendingDelete ? `¿Eliminar "${pendingDelete.name}"? Esta acción no se puede deshacer.` : ""}
+        confirmLabel="Eliminar pieza"
+        danger
+        busy={deleteBusy}
+        onConfirm={confirmDelete}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 }

@@ -68,7 +68,7 @@ export default function RequestPreviewDrawer({ request, onClose, returnLabel = "
           {hasUnpriced ? <p className="request-preview-drawer__note">Algunas piezas requieren confirmar su precio durante la coordinación.</p> : null}
         </div>
         <footer className="request-preview-drawer__foot">
-          <Link className="button" to={detailPath} onClick={onClose}>Ver seguimiento completo ↗</Link>
+          <Link className="button" to={detailPath} onClick={onClose}>Ver seguimiento completo</Link>
           <button className="link-button" type="button" onClick={onClose}>{returnLabel}</button>
         </footer>
       </aside>

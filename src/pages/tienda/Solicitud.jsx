@@ -8,6 +8,7 @@ import { writeCart } from "../../utils/cartStorage.js";
 import BackLink from "../../components/layout/BackLink.jsx";
 import ProductImage from "../../components/art/ProductImage.jsx";
 import { formatPrice } from "../../utils/format.js";
+import styles from "./Solicitud.module.css";
 
 export default function Solicitud() {
   const lines = useCart();

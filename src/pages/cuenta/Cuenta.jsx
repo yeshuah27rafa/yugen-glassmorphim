@@ -9,6 +9,7 @@ import { useWishlist } from "../../components/WishlistContext.jsx";
 import ProductImage from "../../components/art/ProductImage.jsx";
 import PasswordField from "../../components/cuenta/PasswordField.jsx";
 import RequestPreviewDrawer from "../../components/cuenta/RequestPreviewDrawer.jsx";
+import ConfirmDialog from "../../components/ui/ConfirmDialog.jsx";
 
 export default function Cuenta() {
   const navigate = useNavigate();
@@ -20,6 +21,9 @@ export default function Cuenta() {
   const [session, setSession] = useState({ status: "loading", name: "", email: "" });
   const [notice, setNotice] = useState({ kind: "", text: "" });
   const [sessionRetry, setSessionRetry] = useState(0);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteBusy, setDeleteBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -82,17 +86,26 @@ export default function Cuenta() {
     }
   }
 
-  async function handleDeleteAccount(event) {
+  function handleDeleteAccount(event) {
     event.preventDefault();
-    if (window.confirm("¿Seguro que quieres eliminar tu cuenta?") === false) return;
     const data = new FormData(event.currentTarget);
+    setDeletePassword(String(data.get("password") || ""));
+    setDeleteConfirmOpen(true);
+  }
+
+  async function confirmDeleteAccount() {
+    setDeleteBusy(true);
     try {
-      await clienteDelete("/cuenta/eliminar", { password: data.get("password") });
+      await clienteDelete("/cuenta/eliminar", { password: deletePassword });
       writeCart([]);
       setCustomerCsrfToken("");
+      setDeleteConfirmOpen(false);
+      setDeletePassword("");
       navigate("/");
     } catch (failure) {
       show("error", failure.message);
+    } finally {
+      setDeleteBusy(false);
     }
   }
 
@@ -133,7 +146,7 @@ export default function Cuenta() {
       : '<p class="empty">Todavía no hay solicitudes registradas.</p>';
     const wishlistHtml = (data.wishlist || []).length
       ? `<ul class="wishlist">${data.wishlist.map((item) => `<li><strong>${escapeExport(item.name)}</strong><span>${escapeExport(item.category || "Pieza")}</span></li>`).join("")}</ul>`
-      : '<p class="empty">No hay piezas guardadas en tu Favoritos.</p>';
+      : '<p class="empty">Todavía no tienes Favoritos guardados.</p>';
 
     return `<!doctype html>
 <html lang="es">
@@ -156,7 +169,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
 </head>
 <body><main>
 <p class="eyebrow">Yugen · Archivo personal</p><h1>Tu información, reunida.</h1>
-<p class="intro">Esta copia contiene los datos disponibles de tu cuenta, tus solicitudes y tu lista de deseos. Se generó en este dispositivo y puedes conservarla o imprimirla.</p>
+<p class="intro">Esta copia contiene los datos disponibles de tu cuenta, tus solicitudes y tus Favoritos. Se generó en este dispositivo y puedes conservarla o imprimirla.</p>
 <section class="panel"><p class="eyebrow">01 · Perfil</p><h2>Datos de cuenta</h2>
 <dl><dt>Nombre</dt><dd>${escapeExport(data.profile?.name)}</dd><dt>Correo</dt><dd>${escapeExport(data.profile?.email)}</dd><dt>Cuenta creada</dt><dd>${escapeExport(date(data.profile?.createdAt))}</dd></dl></section>
 <section class="panel"><p class="eyebrow">02 · Actividad</p><h2>Tus solicitudes</h2>${requestsHtml}</section>
@@ -299,6 +312,16 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
           </form>
         </section>
       </div>
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        title="Eliminar tu cuenta"
+        description="Tu cuenta se eliminará y tus solicitudes quedarán anonimizadas. Esta acción no se puede deshacer."
+        confirmLabel="Eliminar cuenta"
+        danger
+        busy={deleteBusy}
+        onConfirm={confirmDeleteAccount}
+        onClose={() => { setDeleteConfirmOpen(false); setDeletePassword(""); }}
+      />
       {previewExport !== "" ? (
         <div className="account-export-preview" role="dialog" aria-modal="true" aria-labelledby="account-export-preview-title">
           <section className="account-export-preview__panel">

@@ -21,6 +21,26 @@ export default function Solicitud() {
   const [sessionError, setSessionError] = useState("");
   const [sessionRetry, setSessionRetry] = useState(0);
   const [result, setResult] = useState(null);
+  const [review, setReview] = useState({ status: "loading", lines: [], error: "" });
+  const linesKey = JSON.stringify(lines);
+
+  // Previsualiza las piezas con los datos actuales que se revalidarán al enviar.
+  useEffect(() => {
+    let active = true;
+    if (lines.length === 0) {
+      setReview({ status: "ready", lines: [], error: "" });
+      return undefined;
+    }
+    setReview((current) => ({ status: "loading", lines: current.lines, error: "" }));
+    apiPost("/carrito/resumen", { items: lines })
+      .then((data) => {
+        if (active) setReview({ status: "ready", lines: data.lines || [], error: "" });
+      })
+      .catch((failure) => {
+        if (active) setReview({ status: "error", lines: [], error: failure.message || "No pudimos revisar las piezas." });
+      });
+    return () => { active = false; };
+  }, [linesKey]);
 
   useEffect(() => {
     let active = true;
@@ -49,7 +69,9 @@ export default function Solicitud() {
     setError("");
     try {
       const latestCart = await apiPost("/carrito/resumen", { items: lines });
-      const availableLines = (latestCart.lines || []).filter((line) => line.missing === false);
+      const currentLines = latestCart.lines || [];
+      setReview({ status: "ready", lines: currentLines, error: "" });
+      const availableLines = currentLines.filter((line) => line.missing === false);
       if (availableLines.length === 0) {
         setError("No hay piezas disponibles para incluir en la solicitud. Vuelve al carrito para revisar el catálogo.");
         return;
@@ -89,9 +111,9 @@ export default function Solicitud() {
     const delivery = { retiro: "Retiro personal", entrega_personal: "Entrega personal", envio_nacional: "Envío nacional en Panamá" };
     return (
       <section className="cart-page request-confirmation">
-        <div className="request-confirmation__intro"><p className="micro">YUGEN / CONFIRMACIÓN DE RECEPCIÓN</p><span className="request-confirmation__seal" aria-hidden="true">幽玄</span><p className="request-confirmation__eyebrow" role="status">Solicitud recibida correctamente</p><h1>Tu selección<br/><em>ya está con nosotros.</em></h1><p>Recibimos tu solicitud y quedó registrada para revisión. Aún no representa un pago ni una confirmación de entrega; nos pondremos en contacto contigo para coordinar los siguientes pasos.</p></div>
+        <div className="request-confirmation__intro"><p className="micro">YUGEN / CONFIRMACIÓN DE RECEPCIÓN</p><span className="request-confirmation__seal" aria-hidden="true">幽玄</span><p className="request-confirmation__eyebrow" role="status">Solicitud recibida correctamente</p><h1>Tu solicitud<br/><em>ya está con nosotros.</em></h1><p>Recibimos tu solicitud y quedó registrada para revisión. Aún no representa un pago ni una confirmación de entrega; nos pondremos en contacto contigo para coordinar los siguientes pasos.</p></div>
         <div className="request-confirmation__code"><div><small>Código de seguimiento</small><strong>{result.code}</strong></div><span>Conserva este código para consultar tu solicitud.</span></div>
-        {request ? <section className="request-confirmation__summary"><header><div><p className="micro">Tu selección</p><h2>Lo que nos compartiste.</h2></div><span>{request.items.length} {request.items.length === 1 ? "pieza" : "piezas"}</span></header><ul>{request.items.map((item, index) => <li key={`${item.name}-${index}`}><div className="request-confirmation__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span aria-hidden="true">幽玄</span>}</div><div><strong>{item.name}</strong><small>{item.quantity} {item.quantity === 1 ? "unidad" : "unidades"}</small></div><b>{item.price === null ? "A consultar" : formatPrice(item.price * item.quantity)}</b></li>)}</ul><div className="request-confirmation__total"><span>Total de piezas con precio</span><strong>{formatPrice(total)}</strong></div><div className="request-confirmation__delivery"><span>Forma de entrega indicada</span><strong>{delivery[request.deliveryMethod] || request.deliveryMethod}</strong></div></section> : <p className="status">Tu resumen estará disponible desde el seguimiento de la cuenta.</p>}
+        {request ? <section className="request-confirmation__summary"><header><div><p className="micro">Piezas incluidas</p><h2>Lo que nos compartiste.</h2></div><span>{request.items.length} {request.items.length === 1 ? "pieza" : "piezas"}</span></header><ul>{request.items.map((item, index) => <li key={`${item.name}-${index}`}><div className="request-confirmation__image">{item.image?.url ? <ProductImage image={item.image} product={{ name: item.name }} /> : <span aria-hidden="true">幽玄</span>}</div><div><strong>{item.name}</strong><small>{item.quantity} {item.quantity === 1 ? "unidad" : "unidades"}</small></div><b>{item.price === null ? "A consultar" : formatPrice(item.price * item.quantity)}</b></li>)}</ul><div className="request-confirmation__total"><span>Total de piezas con precio</span><strong>{formatPrice(total)}</strong></div><div className="request-confirmation__delivery"><span>Forma de entrega indicada</span><strong>{delivery[request.deliveryMethod] || request.deliveryMethod}</strong></div></section> : <p className="status">Tu resumen estará disponible desde el seguimiento de la cuenta.</p>}
         <section className="request-confirmation__next"><p className="micro">Qué sigue</p><ol><li><span>01</span><div><strong>Revisaremos tu solicitud.</strong><p>Comprobaremos las piezas y la disponibilidad.</p></div></li><li><span>02</span><div><strong>Te contactaremos.</strong><p>Coordinaremos contigo el pago y la entrega.</p></div></li><li><span>03</span><div><strong>Podrás seguir el estado.</strong><p>Tu cuenta conserva el código y los cambios de la solicitud.</p></div></li></ol></section>
         <div className="request-confirmation__actions"><Link className="button" to={`/cuenta/solicitudes/${result.code}`}>Ver seguimiento</Link><Link className="text-link" to="/catalogo">Seguir explorando</Link></div>
       </section>
@@ -111,7 +133,29 @@ export default function Solicitud() {
   return (
     <section className="cart-page">
       <BackLink to="/carrito">Volver al carrito</BackLink>
+      <p className="micro">Carrito / Datos</p>
       <h1>Solicitud</h1>
+      <section className={styles.review} aria-labelledby="request-review-title">
+        <header><p className="micro">Antes de continuar</p><h2 id="request-review-title">Piezas incluidas</h2></header>
+        {review.status === "loading" ? <p className="status status--loading" role="status">Comprobando piezas y precios…</p> : null}
+        {review.status === "error" ? <p className="status status--error" role="alert">{review.error}</p> : null}
+        {review.status === "ready" && review.lines.length > 0 ? (
+          <>
+            <ul className={styles.items}>
+              {review.lines.map((line) => (
+                <li key={line.productId}>
+                  <div className={styles.image}><ProductImage image={line.mainImage} product={{ name: line.name, category: line.category, work: line.work ? { title: line.work } : null }}/></div>
+                  <div><strong>{line.name || "Pieza del carrito"}</strong><small>{line.missing ? "No disponible; no se enviará" : `${line.quantity} ${line.quantity === 1 ? "unidad" : "unidades"} · ${line.price === null ? "A consultar" : formatPrice(line.price)}`}</small></div>
+                  <b>{line.missing ? "No disponible" : line.price === null ? "A consultar" : formatPrice(line.price * line.quantity)}</b>
+                </li>
+              ))}
+            </ul>
+            <p>Total de piezas disponibles con precio: <strong>{formatPrice(review.lines.reduce((sum, line) => sum + (line.missing === false && line.price !== null ? line.price * line.quantity : 0), 0))}</strong></p>
+          </>
+        ) : null}
+        {review.status === "ready" && review.lines.length === 0 ? <p className="status">No hay piezas en el carrito.</p> : null}
+        <p>No pagas nada ahora. Yugen vuelve a comprobar la disponibilidad al recibir la solicitud.</p>
+      </section>
       <form className="cuenta-form" onSubmit={handleSubmit}>
         <label className="field">
           Número de WhatsApp (8 dígitos, con o sin 507)
@@ -140,7 +184,7 @@ export default function Solicitud() {
           <textarea name="comment" rows="3" maxLength="500" />
         </label>
         <div className="form-foot">
-          <button className="button" type="submit" disabled={sending}>{sending ? "Enviando…" : "Enviar solicitud"}</button>
+          <button className="button" type="submit" disabled={sending || review.status !== "ready" || review.lines.every((line) => line.missing !== false)}>{sending ? "Enviando…" : "Enviar solicitud"}</button>
         </div>
         <p className="status status--error" role="alert">{error}</p>
       </form>

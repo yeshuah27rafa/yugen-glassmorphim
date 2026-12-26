@@ -14,7 +14,7 @@ import { openCartDrawer } from "../utils/cartStorage.js";
 import WishlistDrawer from "./WishlistDrawer.jsx";
 import { WishlistProvider, openWishlistDrawer, useWishlist } from "./WishlistContext.jsx";
 
-function LayoutContent() {
+function StoreLayoutContent() {
   const wishlist = useWishlist();
   const location = useLocation();
   const cartLines = useCart();
@@ -73,6 +73,6 @@ function LayoutContent() {
   );
 }
 
-export default function Layout() {
-  return <WishlistProvider><LayoutContent /></WishlistProvider>;
+export default function StoreLayout() {
+  return <WishlistProvider><StoreLayoutContent /></WishlistProvider>;
 }

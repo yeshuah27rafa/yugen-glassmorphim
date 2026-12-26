@@ -45,7 +45,8 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [ ] Completar cuenta, tabs, estados de solicitud y privacidad.
 
 ### Fase 6 — Administración
-- [ ] Separar StoreLayout y AdminLayout.
+- [x] Separar StoreLayout y AdminLayout; el área administrativa ya no monta el header, footer ni drawers comerciales.
+- [ ] Completar sidebar persistente, topbar operativa, breadcrumbs por módulo y adaptación móvil.
 - [ ] Completar sidebar, topbar, breadcrumbs, cola de trabajo y módulos.
 - [x] Añadir ConfirmDialog nativo con showModal y sustituir window.confirm en retención, eliminación de piezas y eliminación de cuenta.
 

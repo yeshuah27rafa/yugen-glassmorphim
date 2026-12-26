@@ -2,7 +2,8 @@
 // Mapa de rutas. Administración, cuentas, carrito y solicitudes se cargan bajo demanda.
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
-import Layout from "./components/Layout.jsx";
+import StoreLayout from "./components/layout/StoreLayout.jsx";
+import AdminLayout from "./components/layout/AdminLayout.jsx";
 import Home from "./pages/Home.jsx";
 import Catalog from "./pages/Catalog.jsx";
 import ProductDetail from "./pages/ProductDetail.jsx";
@@ -35,7 +36,7 @@ function lazyPage(element) {
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<StoreLayout />}>
         <Route index element={<Home />} />
         <Route path="manifiesto" element={<Manifiesto />} />
         <Route path="colecciones" element={<Colecciones />} />
@@ -54,8 +55,10 @@ export default function App() {
         <Route path="cuenta/solicitudes" element={lazyPage(<CuentaSolicitudes />)} />
         <Route path="cuenta/solicitudes/:code" element={lazyPage(<CuentaSolicitud />)} />
         <Route path="cuenta/correo/confirmar" element={lazyPage(<CuentaConfirmarCorreo />)} />
-        <Route path="admin" element={lazyPage(<Admin />)} />
         <Route path="*" element={<ComingSoon title="Página no encontrada" stage="" />} />
+      </Route>
+      <Route element={<AdminLayout />}>
+        <Route path="admin" element={lazyPage(<Admin />)} />
       </Route>
     </Routes>
   );

@@ -17,7 +17,7 @@ export default function CuentaRegistro() {
   const [noticeOpen, setNoticeOpen] = useState(false);
 
   useEffect(() => {
-    if (!noticeOpen) return undefined;
+    if (noticeOpen === false) return undefined;
     function handleKeyDown(event) {
       if (event.key === "Escape") setNoticeOpen(false);
     }
@@ -31,7 +31,7 @@ export default function CuentaRegistro() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!privacyAccepted) {
+    if (privacyAccepted === false) {
       setNoticeOpen(true);
       return;
     }

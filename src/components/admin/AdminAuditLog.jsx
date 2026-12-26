@@ -51,9 +51,9 @@ function humanizeValue(value) {
 }
 
 function auditDetailRows(details) {
-  if (!details || typeof details !== "object" || Array.isArray(details)) return [];
+  if (details === null || details === undefined || typeof details !== "object" || Array.isArray(details)) return [];
   return Object.entries(details)
-    .filter(([key]) => key !== "changes" && !(key === "fields" && Array.isArray(details.changes)))
+    .filter(([key]) => key !== "changes" && (key === "fields" && Array.isArray(details.changes)) === false)
     .map(([key, value]) => ({ key, label: humanizeKey(key), value: Array.isArray(value) && key === "fields" ? value.map((field) => FIELD_LABELS[field] || field) : humanizeValue(value) }));
 }
 

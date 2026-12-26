@@ -30,7 +30,7 @@ export default function CartDrawer() {
   }, []);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (open === false) return undefined;
     const prior = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 20);
@@ -38,14 +38,14 @@ export default function CartDrawer() {
       if (event.key === "Escape") { setOpen(false); return; }
       if (event.key !== "Tab") return;
       const dialog = document.querySelector(".cart-drawer");
-      if (!dialog) return;
+      if (dialog === null) return;
       const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
         .filter((element) => element.getAttribute("aria-hidden") !== "true");
       if (focusable.length === 0) { event.preventDefault(); return; }
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      else if (event.shiftKey === false && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
     document.addEventListener("keydown", onKey);
     return () => {
@@ -59,7 +59,7 @@ export default function CartDrawer() {
   useEffect(() => { setOpen(false); }, [location.pathname]);
 
   useEffect(() => {
-    if (!open) return undefined;
+    if (open === false) return undefined;
     let active = true;
     if (lines.length === 0) {
       setDetail({ status: "ready", lines: [], error: "" });
@@ -72,7 +72,7 @@ export default function CartDrawer() {
     return () => { active = false; };
   }, [open, linesKey, retry]);
 
-  if (!open) return null;
+  if (open === false) return null;
 
   return (
     <div className="cart-drawer-layer">

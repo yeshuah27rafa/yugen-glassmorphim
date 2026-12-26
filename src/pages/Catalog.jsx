@@ -20,9 +20,9 @@ export default function Catalog() {
     if (products.status !== "ready") return [];
     const byWork = new Map(), withoutWork = [];
     products.data.forEach((product) => {
-      if (!product.work?._id) { withoutWork.push(product); return; }
+      if (product.work?._id === undefined || product.work?._id === null) { withoutWork.push(product); return; }
       const key = String(product.work._id);
-      if (!byWork.has(key)) byWork.set(key, { work: product.work, products: [], latest: 0 });
+      if (byWork.has(key) === false) byWork.set(key, { work: product.work, products: [], latest: 0 });
       const shelf = byWork.get(key), created = new Date(product.createdAt || 0).getTime();
       shelf.products.push(product); shelf.latest = Math.max(shelf.latest, Number.isFinite(created) ? created : 0);
     });
@@ -51,7 +51,7 @@ export default function Catalog() {
               <section className="catalog-shelf" key={shelf.work._id} aria-labelledby={`catalog-shelf-${shelf.work._id}`}>
                 <header className="catalog-shelf__head">
                   <div><p className="micro">{shelf.general ? "Fuera de una obra" : "Explorar por obra"}</p><h2 id={`catalog-shelf-${shelf.work._id}`}>{shelf.work.title}</h2></div>
-                  {!shelf.general ? <button className="link-button" type="button" onClick={() => updateFilter("work", shelf.work.slug)}>Ver colección</button> : null}
+                  {shelf.general === false ? <button className="link-button" type="button" onClick={() => updateFilter("work", shelf.work.slug)}>Ver colección</button> : null}
                 </header>
                 <div className="catalog-shelf__track" role="region" aria-label={`Piezas de ${shelf.work.title}`} tabIndex="0">{shelf.products.map((product) => <ProductCard key={product._id} product={product} />)}</div>
               </section>

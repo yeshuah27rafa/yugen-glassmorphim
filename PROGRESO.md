@@ -17,7 +17,7 @@ Punto de partida: `10399744113182abfd48f85a6486bd4ff5c09844`
 - [~] `useApi` incorpora caché de 30 s, revalidación de datos caducados y cancelación de lecturas.
 - [~] Migrar progresivamente reglas heredadas a CSS Modules por componente; el kit y componentes nuevos ya usan módulos.
 - [~] Crear primitivas compartidas Button, Field, Select, Drawer, Sheet, Dialog, Toast, Tabs, Skeleton, EmptyState y ErrorState; ConfirmDialog usa showModal.
-- [ ] Revisar todos los usos heredados de colores directos y migrar reglas restantes a CSS Modules.
+- [~] Los tokens semánticos ahora incluyen los tonos atmosféricos por sala; las nuevas reglas de atmósfera consumen variables. Revisar y migrar colores crudos que permanecen en CSS heredado a CSS Modules.
 - [ ] Ejecutar `npm ci` en entorno local/reproducible; el entorno de trabajo no pudo clonar GitHub por resolución DNS.
 - [x] Build de producción Vercel confirmado en el commit `4c58f8b`: `npm run build`, 119 módulos transformados, 2.05 s; preview responde HTTP 200.
 

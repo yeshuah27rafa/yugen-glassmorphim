@@ -35,6 +35,8 @@
   --font-display: "Shippori Mincho B1", Georgia, serif;
   --font-heading: "Bricolage Grotesque", Arial, sans-serif;
   --font-ui: "Instrument Sans", Arial, sans-serif;
+  --font-condensed: "Instrument Sans", Arial, sans-serif;
+  --font-condensed-weight: 500;
   --edition-gutter: clamp(16px, 4vw, 64px);
   --ink: #141432;
   --night: #141432;
@@ -54,6 +56,13 @@
   --muted: var(--fg-muted);
   --line: var(--border);
   --line-soft: rgba(184,176,217,.16);
+  --room-bg-deep: #211A43;
+  --room-accent: #3B2A5C;
+  --room-glow: rgba(224,168,62,.11);
+  --room-lunar-glow: rgba(243,233,210,.10);
+  --room-mist: rgba(184,176,217,.13);
+  --room-gold-glow: rgba(224,168,62,.09);
+  --room-shadow: rgba(8,7,25,.24);
 }
 
 :root[data-surface="ukiyo"],
@@ -83,6 +92,14 @@
   --iris: #A8321F; --moss: #2F5D50; --cream: #F7F0E3; --gold: #A8321F; --vermil: #A8321F;
   --ash: #4F4A4A; --err: #A3203A; --surface: #F7F0E3; --surface-2: #DED2B9;
   --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #CFC2A8;
+  --room-bg-deep: #E4D8BF;
+  --room-accent: #A8321F;
+  --room-glow: rgba(31,78,121,.06);
+  --room-lunar-glow: rgba(233,223,200,.16);
+  --room-mist: rgba(31,78,121,.10);
+  --room-gold-glow: rgba(28,26,31,.07);
+  --room-shadow: rgba(28,26,31,.07);
+  --room-wave: rgba(233,223,200,.10);
 }
 
 :root[data-surface="showa"],
@@ -104,6 +121,8 @@
   --iris: #B72F24; --moss: #2546D9; --cream: #F4EBD9; --gold: #E8B33F; --vermil: #B72F24;
   --ash: #514A42; --err: #A3203A; --surface: #F4EBD9; --surface-2: #E8B33F;
   --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #9B7D39;
+  --room-accent: #B72F24;
+  --room-halftone: rgba(22,20,24,.08);
 }
 
 :root[data-surface="ma"],
@@ -125,4 +144,5 @@
   --iris: #34407A; --moss: #1F5C50; --cream: #F7F5F1; --gold: #34407A; --vermil: #A3203A;
   --ash: #5A5662; --err: #A3203A; --surface: #F7F5F1; --surface-2: #DEDAD4;
   --text: var(--fg); --muted: var(--fg-muted); --line: var(--border); --line-soft: #D7D2CB;
+  --room-accent: #34407A;
 }

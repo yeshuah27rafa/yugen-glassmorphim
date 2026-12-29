@@ -16,7 +16,7 @@ function toDraft(product) {
   if (product === null) {
     return {
       name: "", slug: "", category: "pin", work: "", price: "", stock: 0,
-      availability: "en_stock", description: "", contexto: "", featured: false, recommended: false, featuredOrder: 0, recommendedOrder: 0,
+      availability: "en_stock", status: "draft", description: "", contexto: "", featured: false, recommended: false, featuredOrder: 0, recommendedOrder: 0,
       images: [{ url: "", alt: "", isMain: true }], specs: []
     };
   }
@@ -28,6 +28,7 @@ function toDraft(product) {
     price: product.price === null ? "" : String(product.price),
     stock: product.stock,
     availability: product.availability,
+    status: product.status || "draft",
     description: product.description || "",
     contexto: product.contexto || "",
     featured: product.featured === true,
@@ -230,6 +231,14 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
             {AVAILABILITY_CHOICES.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
             ))}
+          </select>
+        </label>
+        <label className="field">
+          Publicación
+          <select value={draft.status} onChange={(event) => setField("status", event.target.value)}>
+            <option value="draft">Borrador</option>
+            <option value="published">Publicado</option>
+            <option value="archived">Archivado</option>
           </select>
         </label>
         <label className="field field--check">

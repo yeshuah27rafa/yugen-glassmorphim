@@ -20,7 +20,7 @@ export default function Footer({ categories }) {
         <nav aria-label="Cuenta">
           <h2>Cuenta</h2>
           <Link to="/cuenta/entrar">Entrar</Link>
-          <Link to="/cuenta/solicitudes">Mis solicitudes</Link>
+          <Link to="/cuenta/pedidos">Mis pedidos</Link>
           <Link to="/carrito">Carrito</Link>
           <Link to="/manifiesto">Nuestra mirada</Link>
         </nav>

@@ -21,6 +21,7 @@ const CuentaRecuperar = lazy(() => import("./pages/cuenta/CuentaRecuperar.jsx"))
 const CuentaRestablecer = lazy(() => import("./pages/cuenta/CuentaRestablecer.jsx"));
 const CuentaSolicitudes = lazy(() => import("./pages/cuenta/CuentaSolicitudes.jsx"));
 const CuentaSolicitud = lazy(() => import("./pages/cuenta/CuentaSolicitud.jsx"));
+const CuentaPedidos = lazy(() => import("./pages/cuenta/CuentaPedidos.jsx"));
 const CuentaConfirmarCorreo = lazy(() => import("./pages/cuenta/CuentaConfirmarCorreo.jsx"));
 const Carrito = lazy(() => import("./pages/tienda/Carrito.jsx"));
 const Solicitud = lazy(() => import("./pages/tienda/Solicitud.jsx"));
@@ -54,6 +55,8 @@ export default function App() {
         <Route path="cuenta/restablecer" element={lazyPage(<CuentaRestablecer />)} />
         <Route path="cuenta/solicitudes" element={lazyPage(<CuentaSolicitudes />)} />
         <Route path="cuenta/solicitudes/:code" element={lazyPage(<CuentaSolicitud />)} />
+        <Route path="cuenta/pedidos" element={lazyPage(<CuentaPedidos />)} />
+        <Route path="cuenta/pedidos/:id" element={lazyPage(<CuentaPedidos />)} />
         <Route path="cuenta/correo/confirmar" element={lazyPage(<CuentaConfirmarCorreo />)} />
         <Route path="*" element={<ComingSoon title="Página no encontrada" stage="" />} />
       </Route>

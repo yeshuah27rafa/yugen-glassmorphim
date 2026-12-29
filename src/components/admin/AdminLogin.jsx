@@ -5,10 +5,12 @@ import { apiPost } from "../../api/client.js";
 import LoginAttemptsNotice from "../cuenta/LoginAttemptsNotice.jsx";
 import PasswordField from "../cuenta/PasswordField.jsx";
 
-export default function AdminLogin({ onLogin }) {
+export default function AdminLogin({ onLogin, firstAdmin }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [attempts, setAttempts] = useState({ remainingAttempts: undefined, retryAfterSeconds: 0 });
+  const [showSetup, setShowSetup] = useState(false);
+  const [setupNotice, setSetupNotice] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -31,10 +33,30 @@ export default function AdminLogin({ onLogin }) {
     }
   }
 
+  async function createFirstAdmin(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setSending(true); setError(""); setSetupNotice("");
+    try {
+      await apiPost("/auth/first-admin", { name: data.get("name"), token: data.get("token"), password: data.get("password") });
+      setSetupNotice("Cuenta propietaria creada. Ya puedes iniciar sesión.");
+      setShowSetup(false);
+    } catch (failure) { setError(failure.message || "No pudimos crear la cuenta propietaria."); }
+    finally { setSending(false); }
+  }
+
   return (
     <div className="admin-login">
-      <h1>Administración</h1>
-      <form className="admin-stack" onSubmit={handleSubmit}>
+      <p className="micro">YŪGEN SANTUARIO // SISTEMA INTERNO</p>
+      <h1>{showSetup ? "Primer acceso" : "Acceso administrativo"}</h1>
+      {showSetup ? <form className="admin-stack" onSubmit={createFirstAdmin}>
+        <p className="status">Configura la cuenta propietaria del entorno de prueba. El correo ya está definido para este preview.</p>
+        <label className="field">Nombre<input name="name" required minLength="2" maxLength="160" autoComplete="name" /></label>
+        <label className="field">Correo de administración<input value={firstAdmin.email} readOnly /></label>
+        <label className="field">Código de configuración<input name="token" type="password" required minLength="32" maxLength="256" autoComplete="off" /></label>
+        <label className="field">Crea una contraseña (mínimo 12 caracteres)<PasswordField name="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
+        <div className="form-foot"><button className="button" type="submit" disabled={sending}>{sending ? "Creando…" : "Crear cuenta propietaria"}</button><button className="btn-ghost" type="button" onClick={() => { setShowSetup(false); setError(""); }}>Volver al acceso</button><p className="status status--error" role="alert">{error}</p></div>
+      </form> : <form className="admin-stack" onSubmit={handleSubmit}>
         <label className="field">
           Correo
           <input name="email" type="email" required autoComplete="username" />
@@ -50,7 +72,9 @@ export default function AdminLogin({ onLogin }) {
           <p className="status status--error" role="alert">{error}</p>
           <LoginAttemptsNotice remainingAttempts={attempts.remainingAttempts} retryAfterSeconds={attempts.retryAfterSeconds} />
         </div>
-      </form>
+      </form>}
+      {setupNotice ? <p className="status" role="status">{setupNotice}</p> : null}
+      {!showSetup && firstAdmin.available ? <button className="admin-first-access" type="button" onClick={() => { setShowSetup(true); setError(""); }}>Configurar primer acceso</button> : null}
     </div>
   );
 }

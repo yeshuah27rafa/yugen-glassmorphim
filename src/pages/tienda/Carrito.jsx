@@ -152,7 +152,7 @@ export default function Carrito() {
           <div className="cart-summary">
             <p>Total de piezas con precio: <strong>{formatPrice(total)}</strong></p>
             {hasUnpriced ? <p className="status">Algunas piezas se consultan por precio y no suman al total.</p> : null}
-            <p className="status">No pagas nada ahora. Yugen confirma disponibilidad y coordina contigo.</p>
+            <p className="status">El total de entrega se mostrará antes de crear el pedido. El pago se realiza por Yappy y lo verificamos manualmente.</p>
           </div>
         </>
       ) : null}
@@ -180,9 +180,9 @@ export default function Carrito() {
           className="button"
           type="button"
           onClick={handleRequest}
-          disabled={detail.status !== "ready" || priced.length === 0}
+          disabled={detail.status !== "ready" || priced.length === 0 || hasUnpriced}
         >
-          Continuar con la solicitud
+          Continuar a entrega y pago
         </button>
       ) : loggedIn === null ? <p className="status status--loading" role="status">Comprobando tu cuenta…</p> : null}
     </section>

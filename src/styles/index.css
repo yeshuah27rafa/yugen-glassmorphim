@@ -14,3 +14,4 @@
 @import "./santuario-global.css" layer(pages);
 
 @import "./santuario-commerce-fixes.css" layer(pages);
+@import "./reference-redesign.css" layer(pages);

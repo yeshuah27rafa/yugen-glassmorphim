@@ -5,31 +5,31 @@ import { useSearchParams } from "react-router-dom";
 import { apiGet, apiPost, setCsrfToken } from "../api/client.js";
 import AdminLogin from "../components/admin/AdminLogin.jsx";
 import AdminPanel from "../components/admin/AdminPanel.jsx";
-import AdminDashboard from "../components/admin/AdminDashboard.jsx";
-import AdminRequests from "../components/admin/AdminRequests.jsx";
-import AdminCustomers from "../components/admin/AdminCustomers.jsx";
-import AdminMessages from "../components/admin/AdminMessages.jsx";
 import AdminCatalogManager from "../components/admin/AdminCatalogManager.jsx";
 import AdminWorks from "../components/admin/AdminWorks.jsx";
-import AdminAuditLog from "../components/admin/AdminAuditLog.jsx";
+import AdminOperations from "../components/admin/AdminOperations.jsx";
 import { useSetIsAdmin } from "../components/AdminContext.jsx";
 import AdminSectionNavigation from "../components/layout/AdminSectionNavigation.jsx";
 
 const SECTIONS = [
   { key: "resumen", label: "Resumen" },
   { key: "piezas", label: "Piezas" },
-  { key: "categorias", label: "Categorías" },
-  { key: "obras", label: "Obras" },
-  { key: "solicitudes", label: "Solicitudes" },
+  { key: "inventario", label: "Inventario" },
+  { key: "pedidos", label: "Pedidos" },
   { key: "clientes", label: "Clientes" },
-  { key: "mensajes", label: "Mensajes" },
-  { key: "registro", label: "Registro de ediciones" }
+  { key: "proveedores", label: "Proveedores" },
+  { key: "colecciones", label: "Colecciones" },
+  { key: "contenido", label: "Contenido" },
+  { key: "reportes", label: "Reportes" },
+  { key: "categorias", label: "Categorías" },
+  { key: "obras", label: "Obras" }
 ];
 
 export default function Admin() {
   const [searchParams, setSearchParams] = useSearchParams();
   const setGlobalAdmin = useSetIsAdmin();
   const [session, setSession] = useState({ status: "checking", email: "" });
+  const [firstAdmin, setFirstAdmin] = useState({ available: false, email: "" });
   const [logoutError, setLogoutError] = useState("");
   const initialSection = SECTIONS.some((item) => item.key === searchParams.get("section")) ? searchParams.get("section") : "resumen";
   const [section, setSection] = useState(initialSection);
@@ -71,6 +71,7 @@ export default function Admin() {
         setCsrfToken("");
         setSession({ status: "out", email: "" });
         setGlobalAdmin(false);
+        apiGet("/auth/first-admin/available").then((data) => setFirstAdmin({ available: data.available === true, email: data.email || "" })).catch(() => setFirstAdmin({ available: false, email: "" }));
       });
   }, [setGlobalAdmin]);
 
@@ -98,19 +99,15 @@ export default function Admin() {
   }
 
   if (session.status === "checking") return <section className="admin-page"><p className="status">Cargando…</p></section>;
-  if (session.status === "out") return <section className="admin-page"><AdminLogin onLogin={handleLogin} /></section>;
+  if (session.status === "out") return <section className="admin-page"><AdminLogin onLogin={handleLogin} firstAdmin={firstAdmin} /></section>;
 
   return (
     <section className="admin-page">
       <AdminSectionNavigation sections={SECTIONS} activeSection={section} onNavigate={goToSection} />
-      {section === "resumen" ? <AdminDashboard onNavigate={goToSection} /> : null}
+      {["resumen", "inventario", "pedidos", "clientes", "proveedores", "colecciones", "contenido", "reportes"].includes(section) ? <AdminOperations section={section} onNavigate={goToSection} /> : null}
       {section === "piezas" ? <AdminPanel email={session.email} onLogout={handleLogout} logoutError={logoutError} initialProductSlug={initialProductSlug} /> : null}
       {section === "categorias" ? <AdminCatalogManager /> : null}
       {section === "obras" ? <AdminWorks /> : null}
-      {section === "solicitudes" ? <AdminRequests /> : null}
-      {section === "clientes" ? <AdminCustomers /> : null}
-      {section === "mensajes" ? <AdminMessages /> : null}
-      {section === "registro" ? <AdminAuditLog /> : null}
       {section !== "piezas" ? (
         <div className="form-foot">
           <p className="status">Sesión: {session.email}</p>

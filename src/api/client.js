@@ -79,3 +79,32 @@ export function clienteDelete(path, body) {
 export function clientePost(path, body) {
   return apiRequest(path, "POST", body, customerCsrf);
 }
+
+export async function clienteUpload(path, fields) {
+  const formData = new FormData();
+  Object.entries(fields || {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") formData.append(key, value);
+  });
+  let response;
+  try {
+    response = await fetch(API_URL + path, {
+      method: "POST",
+      credentials: "include",
+      headers: customerCsrf ? { "X-CSRF-Token": customerCsrf } : {},
+      body: formData
+    });
+  } catch (networkError) {
+    if (networkError.name === "AbortError") throw networkError;
+    const error = new Error("No pudimos conectar con el servidor. Intenta de nuevo en un momento.");
+    error.status = 0;
+    throw error;
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "No pudimos completar la solicitud.");
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}

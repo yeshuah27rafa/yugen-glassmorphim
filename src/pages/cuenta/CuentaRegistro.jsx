@@ -6,7 +6,7 @@ import { apiPost, clientePost, setCustomerCsrfToken } from "../../api/client.js"
 import { syncCartAfterLogin } from "../../utils/cartSync.js";
 import PasswordField from "../../components/cuenta/PasswordField.jsx";
 
-const PRIVACY_NOTICE_VERSION = "2026-12-09";
+const PRIVACY_NOTICE_VERSION = "2026-12-29";
 
 export default function CuentaRegistro() {
   const navigate = useNavigate();
@@ -127,7 +127,7 @@ export default function CuentaRegistro() {
           >
             <header className="privacy-notice__head">
               <div>
-                <p className="micro">Yugen · 2026-12-09</p>
+                <p className="micro">Yūgen · 2026-12-29</p>
                 <h2 id="privacy-notice-title">Aviso de privacidad y seguridad</h2>
               </div>
               <button className="privacy-notice__close" type="button" onClick={() => setNoticeOpen(false)} aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
@@ -135,7 +135,7 @@ export default function CuentaRegistro() {
 
             <div className="privacy-notice__body">
               <p id="privacy-notice-intro">
-                En Yugen queremos que sepas qué información utilizamos cuando creas una cuenta y realizas una solicitud.
+                En Yūgen queremos que sepas qué información utilizamos cuando creas una cuenta y realizas un pedido.
                 Este aviso explica cómo se trata y protege esa información.
               </p>
 
@@ -145,29 +145,31 @@ export default function CuentaRegistro() {
                 La cuenta también puede almacenar tu lista de deseos y el carrito asociado.
               </p>
               <p>
-                Cuando envías una solicitud, podemos guardar tu nombre, correo, WhatsApp o correo alternativo si los
-                proporcionas, los productos solicitados, cantidades, comentarios, modalidad de entrega y el historial
-                de estado de la solicitud.
+                Cuando realizas un pedido, podemos guardar tu nombre, correo, teléfono, dirección de entrega, piezas,
+                cantidades, método de entrega y el historial de sus estados. Si pagas por Yappy, también recibimos la
+                referencia y el archivo de comprobante que decidas enviar.
               </p>
 
               <h3>2. Para qué utilizamos la información</h3>
               <p>
                 Utilizamos estos datos para crear y mantener tu cuenta, recordar tus preferencias, recibir y gestionar
-                solicitudes, coordinar contigo los detalles de cada pedido, dar seguimiento y atender consultas o
+                pedidos, coordinar la entrega, comprobar manualmente el pago, dar seguimiento y atender consultas o
                 incidencias relacionadas con el servicio.
               </p>
 
-              <h3>3. Solicitudes y pagos</h3>
+              <h3>3. Pedidos y pagos</h3>
               <p>
-                Yugen funciona mediante solicitudes y coordinación con el cliente. El sitio no procesa pagos en línea.
-                Enviar una solicitud no significa que se haya realizado un cobro ni que el pedido esté confirmado.
+                El pago se realiza fuera del sitio mediante Yappy. El sitio no solicita ni almacena datos de tarjetas.
+                La referencia o el comprobante no confirman el pago: Yūgen revisa el movimiento con su banco y actualiza
+                el estado del pedido después de verificarlo. El método de entrega y su tarifa se muestran antes de crear
+                el pedido.
               </p>
 
               <h3>4. Almacenamiento y proveedores</h3>
               <p>
                 La información se almacena en los servicios tecnológicos que permiten operar Yugen, incluidos el
-                alojamiento de la aplicación y la base de datos. Estos proveedores pueden procesar información técnica
-                necesaria para prestar sus servicios. No vendemos tus datos personales.
+                alojamiento de la aplicación, la base de datos y almacenamiento privado de comprobantes. Estos servicios
+                pueden procesar información técnica necesaria para prestar sus servicios. No vendemos tus datos personales.
               </p>
 
               <h3>5. Seguridad</h3>
@@ -180,13 +182,14 @@ export default function CuentaRegistro() {
               <h3>6. Acceso, actualización y eliminación</h3>
               <p>
                 Puedes consultar y exportar la información disponible desde las herramientas de tu cuenta, actualizar
-                los datos de perfil y solicitar la eliminación de tu cuenta. Al eliminarla, los datos de contacto y
-                comentarios asociados a solicitudes pueden anonimizarse para conservar el registro operativo de estas.
-                La anonimización no equivale a borrar el historial de solicitudes.
+                los datos de perfil y solicitar la eliminación de tu cuenta. Al eliminarla, los datos de contacto
+                asociados a pedidos pueden anonimizarse para conservar el registro operativo y de pagos cuando
+                corresponda; los comprobantes adjuntos a la cuenta se eliminan. La anonimización no equivale a borrar
+                el historial del pedido.
               </p>
               <p>
                 No establecemos en este aviso un plazo fijo de conservación: la información se mantiene mientras sea
-                necesaria para operar el servicio, atender solicitudes y cumplir obligaciones aplicables, y se elimina
+                necesaria para operar el servicio, atender pedidos y cumplir obligaciones aplicables, y se elimina
                 o anonimiza cuando corresponda.
               </p>
 
@@ -194,8 +197,8 @@ export default function CuentaRegistro() {
               <ul>
                 <li>Debes proporcionar información correcta y mantener la confidencialidad de tu contraseña.</li>
                 <li>Tu cuenta es personal; no debes utilizar el sitio para actividades ilícitas, engañosas o abusivas.</li>
-                <li>Las solicitudes están sujetas a disponibilidad y a la confirmación posterior por parte de Yugen.</li>
-                <li>Los precios, disponibilidad, entrega y demás detalles se coordinan con el cliente antes de confirmar.</li>
+                <li>El pedido queda pendiente hasta que se verifique el pago; enviar un comprobante no lo confirma automáticamente.</li>
+                <li>Las piezas están sujetas a existencias. Las opciones de entrega y sus tarifas disponibles se muestran antes de crear el pedido.</li>
                 <li>Yugen puede actualizar el catálogo, las funciones del sitio y este aviso. Los cambios relevantes se comunicarán en el sitio.</li>
               </ul>
 

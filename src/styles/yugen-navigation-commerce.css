@@ -229,3 +229,29 @@
 @media (min-width: 901px) { .admin-nav { position: sticky; top: 86px; max-height: calc(100vh - 110px); overflow-y: auto; } }
 @media (max-width: 900px) { .admin-nav { top: 64px; } }
 .menu-drawer__empty { padding: 12px 0; color: #d9d0e3; font-size: 12px; line-height: 1.5; }
+
+/* Herramientas de operación de la edición de renovación. */
+.admin-ops { display: grid; gap: 24px; min-width: 0; }
+.admin-ops__metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+.admin-ops__metrics button { display: grid; gap: 18px; min-height: 126px; padding: 18px; text-align: left; color: var(--noche); border: 1px solid var(--linea); background: var(--perla); cursor: pointer; }
+.admin-ops__metrics article { display: grid; gap: 18px; min-height: 126px; align-content: space-between; padding: 18px; color: var(--noche); border: 1px solid var(--linea); background: var(--perla); }
+.admin-ops__metrics button:hover { border-color: var(--ciruela); transform: translateY(-2px); }
+.admin-ops__metrics span { color: var(--texto-suave); font-size: 12px; }
+.admin-ops__metrics strong { color: var(--ciruela); font-family: var(--font-display); font-size: clamp(28px, 3vw, 42px); font-weight: 500; }
+.admin-ops__section { display: grid; gap: 14px; min-width: 0; }
+.admin-ops__section h2,.admin-ops__order-detail h2 { margin: 0; font-family: var(--font-display); font-weight: 500; }
+.admin-ops__orders-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .8fr); gap: 18px; align-items: start; }
+.admin-ops__order-detail { display: grid; gap: 14px; min-width: 0; padding: 20px; border: 1px solid var(--linea); background: var(--perla); }
+.admin-ops__order-empty { min-height: 200px; align-content: center; }
+.admin-ops__order-lines { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.admin-ops__order-lines li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--linea); }
+.admin-ops__timeline { display: grid; gap: 8px; }
+.admin-ops__timeline h3 { margin: 0; }
+.admin-ops__timeline p { display: grid; gap: 3px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--linea); font-size: 12px; }
+.admin-ops__timeline span,.admin-ops__timeline small { color: var(--texto-suave); }
+.admin-ops .admin-form { margin: 0; }
+.admin-ops .admin-form select,.admin-ops .admin-form input,.admin-ops .admin-form textarea { max-width: 100%; }
+.admin-ops .admin-table tr.is-selected { background: #eee8f1; }
+.admin-ops .admin-table td small { display: block; }
+@media (max-width: 1000px) { .admin-ops__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-ops__orders-layout { grid-template-columns: 1fr; } }
+@media (max-width: 580px) { .admin-ops__metrics { grid-template-columns: 1fr 1fr; gap: 8px; } .admin-ops__metrics button { min-height: 105px; padding: 12px; } .admin-ops__order-detail { padding: 14px; } }

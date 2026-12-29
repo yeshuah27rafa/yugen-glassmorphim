@@ -1,5 +1,5 @@
 // pages/cuenta/Cuenta.jsx
-// Panel del cliente: datos, correo (con confirmación), contraseña, exportación de datos y acceso a solicitudes.
+// Panel del cliente: datos, seguridad, privacidad y seguimiento de pedidos.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { clienteDelete, clienteGet, clientePost, clientePut, setCustomerCsrfToken } from "../../api/client.js";
@@ -14,7 +14,7 @@ import { Tabs } from "../../components/ui/primitives.jsx";
 
 // Traduce cada estado de solicitud sin agrupar etapas distintas del seguimiento.
 const REQUEST_STATUS = {
-  nueva: { label: "Nueva", tone: "process" },
+  nueva: { label: "Pago pendiente", tone: "process" },
   contactado: { label: "Contactado", tone: "process" },
   aprobada: { label: "Aprobada", tone: "success" },
   en_proceso: { label: "En proceso", tone: "process" },
@@ -40,7 +40,7 @@ export default function Cuenta() {
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteBusy, setDeleteBusy] = useState(false);
-  const [activeTab, setActiveTab] = useState("solicitudes");
+  const [activeTab, setActiveTab] = useState("pedidos");
 
   useEffect(() => {
     let active = true;
@@ -49,7 +49,7 @@ export default function Cuenta() {
         if (active === false) return;
         setCustomerCsrfToken(data.csrfToken);
         setSession({ status: "in", name: data.name, email: data.email, error: "" });
-        clienteGet("/cuenta/solicitudes").then((result) => { if (active) setRequests(result.requests || []); }).catch(() => { if (active) setRequests([]); }).finally(() => { if (active) setRequestsLoading(false); });
+        clienteGet("/cuenta/pedidos").then((result) => { if (active) setRequests((result || []).map((order) => ({ ...order, status: ({ awaiting_payment: "nueva", payment_review: "en_proceso", confirmed: "aprobada", preparing: "en_proceso", ready_for_pickup: "en_proceso", in_transit: "en_proceso", delivered: "completada", payment_rejected: "rechazada", canceled: "cancelada" }[order.status] || order.status), items: (order.items || []).map((item) => ({ ...item, name: item.nameSnapshot, image: item.imageSnapshot })) }))); }).catch(() => { if (active) setRequests([]); }).finally(() => { if (active) setRequestsLoading(false); });
       })
       .catch((failure) => {
         if (active === false) return;
@@ -252,29 +252,29 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
         value={activeTab}
         onChange={setActiveTab}
         items={[
-          { value: "solicitudes", label: "Solicitudes" },
+          { value: "pedidos", label: "Pedidos" },
           { value: "datos", label: "Datos" },
           { value: "seguridad", label: "Seguridad" },
           { value: "privacidad", label: "Privacidad" }
         ]}
       />
-      {activeTab === "solicitudes" ? <>
+      {activeTab === "pedidos" ? <>
       <section className="account-overview" aria-label="Resumen de actividad">
-        <div className="account-overview__intro"><p className="micro">Una vista de tu actividad</p><h2>Lo que has reunido<br/>y lo que sigue.</h2><p>Este espacio mantiene a mano tus solicitudes, tus piezas guardadas y la información de tu cuenta.</p></div>
+        <div className="account-overview__intro"><p className="micro">Una vista de tu actividad</p><h2>Lo que has reunido<br/>y lo que sigue.</h2><p>Este espacio mantiene a mano tus pedidos, tus piezas guardadas y la información de tu cuenta.</p></div>
         <div className="account-overview__stats">
-          <div><span>Solicitudes registradas</span><strong>{requestsLoading ? "—" : String(requests.length).padStart(2, "0")}</strong></div>
-          <div><span>En revisión</span><strong>{requestsLoading ? "—" : String(requests.filter((item) => item.status === "nueva").length).padStart(2, "0")}</strong></div>
+          <div><span>Pedidos registrados</span><strong>{requestsLoading ? "—" : String(requests.length).padStart(2, "0")}</strong></div>
+          <div><span>Pagos pendientes</span><strong>{requestsLoading ? "—" : String(requests.filter((item) => ["nueva", "en_proceso"].includes(item.status)).length).padStart(2, "0")}</strong></div>
           <div><span>En Favoritos</span><strong>{String(wishlist.count).padStart(2, "0")}</strong></div>
         </div>
       </section>
 
       <section className="account-recent" aria-labelledby="account-recent-title">
-        <div className="account-recent__head"><div><p className="micro">Actividad reciente</p><h2 id="account-recent-title">Tus últimas solicitudes.</h2></div><Link className="text-link" to="/cuenta/solicitudes">Ver historial</Link></div>
+        <div className="account-recent__head"><div><p className="micro">Actividad reciente</p><h2 id="account-recent-title">Tus últimos pedidos.</h2></div><Link className="text-link" to="/cuenta/pedidos">Ver historial</Link></div>
         {requestsLoading ? <p className="status status--loading">Cargando tu actividad…</p> : requests.length === 0 ? <div className="account-recent__empty"><div><strong>Aquí comenzará tu historial.</strong><p>Cuando envíes una solicitud, podrás consultar su evolución desde este espacio.</p></div><Link className="link-button" to="/catalogo">Explorar catálogo</Link></div> : (
           <div className="account-recent__list">{requests.slice(0, 3).map((request) => { const first = request.items?.[0]; return <article className="account-recent__item" key={request.code}>
-            <Link className="account-recent__item-main" to={`/cuenta/solicitudes/${encodeURIComponent(request.code)}`} aria-label={`Abrir seguimiento de la solicitud ${request.code}`}>
+            <Link className="account-recent__item-main" to={`/cuenta/pedidos/${encodeURIComponent(request._id)}`} aria-label={`Abrir seguimiento del pedido ${request.code}`}>
               <div className="account-recent__image">{first?.image?.url ? <ProductImage image={first.image} product={{ name: first.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
-              <div className="account-recent__copy"><small>{request.code} · {new Date(request.createdAt).toLocaleDateString("es-PA")}</small><strong>{first?.name || "Solicitud"}{request.items?.length > 1 ? ` y ${request.items.length - 1} más` : ""}</strong><span>{request.items?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) || 0} piezas</span></div>
+              <div className="account-recent__copy"><small>{request.code} · {new Date(request.createdAt).toLocaleDateString("es-PA")}</small><strong>{first?.name || "Pedido"}{request.items?.length > 1 ? ` y ${request.items.length - 1} más` : ""}</strong><span>{request.items?.reduce((sum, item) => sum + Number(item.quantity || 1), 0) || 0} piezas</span></div>
               <span className={`request-status request-status--${getRequestStatus(request.status).tone}`}>{getRequestStatus(request.status).label}</span>
               <span className="account-recent__arrow" aria-hidden="true"></span>
             </Link>

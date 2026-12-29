@@ -1,10 +1,11 @@
-// Indicador compartido de los tres pasos de una solicitud sin cobro en línea.
+// Indicador compartido de los pasos de compra y verificación manual de pago.
 import styles from "./RequestSteps.module.css";
 
 const STEPS = [
   { id: "carrito", label: "Carrito" },
-  { id: "datos", label: "Datos" },
-  { id: "confirmacion", label: "Confirmación" }
+  { id: "datos", label: "Entrega" },
+  { id: "pago", label: "Pago" },
+  { id: "confirmacion", label: "Pedido" }
 ];
 
 export default function RequestSteps({ active }) {

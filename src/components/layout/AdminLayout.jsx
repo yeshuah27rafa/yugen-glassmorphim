@@ -20,9 +20,9 @@ export default function AdminLayout() {
     <div className={styles.shell}>
       <a className={styles.skip} href="#admin-main">Saltar al contenido</a>
       <header className={styles.topbar}>
-        <Link className={styles.brand} to="/">YUGEN<span>ADMINISTRACIÓN</span></Link>
-        <div className={styles.breadcrumbs} aria-label="Ruta actual"><span>Espacio de trabajo</span><span aria-hidden="true">/</span><strong>Administración / {sectionLabels[section] || "Resumen"}</strong></div>
-        <Link className={styles.storeLink} to="/">Volver a la tienda</Link>
+        <Link className={styles.brand} to="/"><span className={styles.brandMark} aria-hidden="true">幽玄</span><span className={styles.brandCopy}><strong>YŪGEN SANTUARIO // SISTEMA INTERNO</strong><small>ADMIN / ENTORNO DE PRUEBA</small></span></Link>
+        <div className={styles.breadcrumbs} aria-label="Ruta actual"><span>ADMINISTRACIÓN</span><span aria-hidden="true">/</span><strong>{sectionLabels[section] || "Resumen"}</strong></div>
+        <div className={styles.topActions}><span className={styles.previewStatus}>● PREVIEW</span><Link className={styles.storeLink} to="/">Ver tienda</Link></div>
       </header>
       <main id="admin-main" className={styles.main} tabIndex={-1}>
         <Outlet />

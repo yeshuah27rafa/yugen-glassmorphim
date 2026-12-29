@@ -5,3 +5,13 @@ dist/
 !.env.example
 .DS_Store
 *.log
+
+# Entorno local del backend aislado
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.private/
+backend/.local-mongodb/
+
+# Base local privada de prueba
+backend/scripts/.local-mongodb/

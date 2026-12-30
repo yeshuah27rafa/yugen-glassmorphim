@@ -2,10 +2,10 @@
 import styles from "./RequestSteps.module.css";
 
 const STEPS = [
-  { id: "carrito", label: "Carrito" },
+  { id: "carrito", label: "Bolsa" },
   { id: "datos", label: "Entrega" },
   { id: "pago", label: "Pago" },
-  { id: "confirmacion", label: "Pedido" }
+  { id: "confirmacion", label: "Confirmación" }
 ];
 
 export default function RequestSteps({ active }) {

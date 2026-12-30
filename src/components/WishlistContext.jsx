@@ -23,6 +23,8 @@ function normalizeProduct(product) {
     price: product.price === null || product.price === undefined ? null : Number(product.price),
     availability: String(product.availability || "en_stock"),
     mainImage,
+    savedAt: product.savedAt || null,
+    format: product.format, collection: product.collection, availableUnits: product.availableUnits,
     images: Array.isArray(product.images) ? product.images : [],
     work: product.work || null,
     contexto: String(product.contexto || "")
@@ -76,7 +78,7 @@ export function WishlistProvider({ children }) {
           setItems(uniqueProducts(readWishlist()));
         } else {
           // Un error de red no debe vaciar una lista que ya se había cargado desde la cuenta.
-          setSyncError(failure.message || "No pudimos sincronizar tu Favoritos.");
+          setSyncError(failure.message || "No pudimos sincronizar tu lista de deseos.");
         }
       }
     }
@@ -97,10 +99,11 @@ export function WishlistProvider({ children }) {
 
   const update = useCallback(async (nextItems) => {
     const normalized = uniqueProducts(nextItems);
+    if (nextItems.length > normalized.length) return { ok: false, message: "Tu lista admite hasta 200 piezas." };
     const previous = items;
     setItems(normalized);
     setSyncError("");
-    if (account === null || account === undefined) {
+    if (!account) {
       writeWishlist(normalized);
       return { ok: true };
     }
@@ -119,13 +122,13 @@ export function WishlistProvider({ children }) {
       } else {
         setItems(previous);
       }
-      setSyncError(failure.message || "No pudimos actualizar tu Favoritos.");
+      setSyncError(failure.message || "No pudimos actualizar tu lista de deseos.");
       return { ok: false, message: failure.message };
     }
   }, [account, items]);
 
   const toggle = useCallback((product) => {
-    const normalized = normalizeProduct(product);
+    const normalized = normalizeProduct({ ...product, savedAt: new Date().toISOString() });
     if (normalized === null) return Promise.resolve({ ok: false });
     const exists = items.some((item) => item.id === normalized.id);
     return update(exists ? items.filter((item) => item.id !== normalized.id) : [...items, normalized]);

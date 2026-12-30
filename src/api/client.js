@@ -1,5 +1,6 @@
 // api/client.js
 // Única puerta de salida del frontend hacia la API. Se preservan rutas, credenciales y tokens CSRF.
+export const preview = import.meta.env.MODE === "preview";
 const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 let adminCsrf = "";
@@ -15,6 +16,7 @@ export function setCustomerCsrfToken(token) {
 
 // Envía peticiones y permite cancelar lecturas sin alterar el contrato HTTP.
 async function apiRequest(path, method, body, csrf, options = {}) {
+  if (preview) return (await import("./preview.js")).previewRequest(path, method, body);
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (method !== "GET" && csrf !== "") headers["X-CSRF-Token"] = csrf;
@@ -81,6 +83,7 @@ export function clientePost(path, body) {
 }
 
 export async function clienteUpload(path, fields) {
+  if (preview) throw new Error("La vista de prueba no admite archivos.");
   const formData = new FormData();
   Object.entries(fields || {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null && value !== "") formData.append(key, value);

@@ -1,48 +1,36 @@
-import { Link } from "react-router-dom";
-import { useApi } from "../hooks/useApi.js";
-import ProductImage from "../components/art/ProductImage.jsx";
+import { Link, useLocation } from "react-router-dom";
+import { useShop } from "../components/Shop.jsx";
 
-const PRINCIPLES = [
-  { number: "I", title: "LA FILOSOFÍA DEL VACÍO // 余白の美", body: "Yūgen evoca lo que permanece oculto a simple vista: la sutileza, la sombra y el detalle. No replicamos mercancía; custodiamos piezas de archivo numeradas bajo curaduría artesanal.", note: "Una belleza que sugiere." },
-  { number: "II", title: "EL OFICIO DE LA SERIGRAFÍA // 職人の技", body: "Cada pieza es procesada en papel Hahnemühle FineArt de 310 g/m² libre de ácido. Capa por capa de tinta pigmentada, curada a mano y verificada contra la master original de archivo.", note: "El cuidado en cada capa." },
-  { number: "III", title: "EL COMPROMISO NUMERADO // 認証と継承", body: "Cada edición está estrictamente limitada. Su tirada original, el sello de lacre y el Certificado de Autenticidad (COA) digital y físico acompañan la pieza.", note: "Una pieza con historia propia." }
+const principles = [
+  ["La filosofía del vacío // 余白の美","Yūgen evoca aquello que queda en la sombra. Una mirada, un silencio o el espacio en blanco pueden devolvernos a una escena.",4],
+  ["El oficio de la serigrafía // 職人の技","En la serigrafía, cada color atraviesa una malla. La presión, el registro y el secado entre capas dan carácter a la estampa.",5],
+  ["El compromiso numerado // 継承","El número de una estampa la sitúa dentro de su tirada. La ficha de cada edición identifica su formato y su procedencia.",6]
 ];
-
+const process = [
+  ["Papel de archivo","La fibra, la textura y el gramaje cambian el modo en que la tinta se asienta sobre el papel. Observa los tonos claros con luz lateral para ver el relieve."],
+  ["Serigrafía","Una plantilla delimita qué zonas de la malla dejan pasar la tinta. Cada capa se alinea sobre la anterior para construir el color final."],
+  ["Numeración","En una edición numerada, la primera cifra identifica la copia y la segunda indica el tamaño de la tirada. Guarda la documentación de la obra junto a tu registro de compra."],
+  ["Conservación","Sujeta la estampa por los bordes con las manos limpias y secas. Evita el sol directo, la humedad y el contacto con adhesivos. Para guardarla, utiliza una carpeta libre de ácido."]
+];
 export default function Manifiesto() {
-  const works = useApi("/works");
-  const featured = useApi("/products/featured");
-  const pieces = (featured.data || []).slice(0, 3);
-
-  return <article className="reference-manifesto">
-    <header className="reference-manifesto__hero">
-      <div className="reference-manifesto__hero-copy">
-        <p className="reference-eyebrow">YŪGEN / MANIFIESTO · EDICIÓN II</p>
-        <h1>EL MANIFIESTO YŪGEN <span>// 幽玄の美学</span></h1>
-        <p className="reference-manifesto__subtitle">La profundidad de lo invisible, la permanencia de la obra de culto.</p>
-        <p className="reference-manifesto__edition">Edición II · Santuario de Arte, Archivo y Coleccionismo</p>
-        <p className="reference-manifesto__body">YŪGEN no es un catálogo efímero. Es un santuario de preservación gráfica dedicado a las visiones que marcaron el imaginario analógico y digital: la memoria de Lain, la melancolía de Violet, el vértigo de Mima. Obras numeradas, impresas en papel de algodón de 310 g con serigrafía multicapa, concebidas para perdurar más allá de la pantalla.</p>
-      </div>
-      <div className="reference-manifesto__landscape" aria-hidden="true"><span>幽玄</span><i>深奥なる美</i></div>
-    </header>
-
-    <section className="reference-manifesto__principles" aria-label="Principios de Yūgen">
-      {PRINCIPLES.map((principle) => <article className="reference-manifesto__principle" key={principle.number}>
-        <p className="reference-eyebrow">{principle.number} / ARCHIVO YŪGEN</p>
-        <h2>{principle.title}</h2>
-        <p>{principle.body}</p>
-        <span>{principle.note}</span>
-      </article>)}
-    </section>
-
-    {pieces.length ? <section className="reference-manifesto__selection">
-      <p className="reference-eyebrow">OBRAS DEL ARCHIVO</p>
-      <div>{pieces.map((product) => <Link to={`/producto/${product.slug}`} key={product._id} aria-label={`Ver ${product.name}`}><ProductImage image={product.mainImage} product={product}/></Link>)}</div>
-    </section> : null}
-
-    <footer className="reference-manifesto__cta">
-      <strong>Explora la Selección Activa — 003</strong>
-      <div><Link className="reference-button" to="/catalogo">VER CATÁLOGO DE EDICIONES</Link><Link className="reference-button reference-button--outline" to="/colecciones">LEER CRÓNICA DE PRESERVACIÓN</Link></div>
-    </footer>
-    {works.status === "error" ? <p className="reference-manifesto__quiet">El archivo se está actualizando.</p> : null}
-  </article>;
+  const { content } = useShop();
+  const { hash } = useLocation();
+  return <div className="wrap page manifesto">
+    <header className="panel statement"><div className="atlas art-3"/><div>
+      <h1>EL MANIFIESTO YŪGEN // 幽玄の美学</h1>
+      <p>La profundidad de lo invisible, la permanencia de la obra de culto.</p>
+      <p>Edición II · Santuario de arte, archivo y coleccionismo</p>
+      <p>{content.manifestoBody} La memoria de Lain, la melancolía de Violet y el vértigo de Mima encuentran otra vida en el papel.</p>
+    </div><b lang="ja">幽玄｜深奥なる美</b></header>
+    <div className="principles">{principles.map(([title,copy,i],n) => <article key={title} className="panel">
+      <h2><span className="amber">{["I","II","III"][n]} / </span>{title}</h2>
+      <div><p>{copy}</p><div className={"atlas art-" + i}/></div>
+    </article>)}</div>
+    <div className="panel manifesto-links"><h2>Explora la selección activa — 003</h2>
+      <div className="actions"><Link className="btn ivory" to="/catalogo">Ver catálogo de ediciones</Link>
+      <Link className="btn" to={hash ? "/manifiesto" : "#proceso"}>{hash ? "Cerrar crónica" : "Leer crónica de preservación"}</Link></div></div>
+    {hash && <section id="proceso" className="process"><h2>Crónica de preservación</h2>
+      {process.map(([title,copy],i) => <article id={"paso-" + i} key={title} className="panel"><div className={"atlas art-" + (i+4)}/><div><h2>{title}</h2><p>{copy}</p></div></article>)}
+    </section>}
+  </div>;
 }

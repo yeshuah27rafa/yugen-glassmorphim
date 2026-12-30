@@ -1,0 +1,469 @@
+{
+  "/products": [
+    {
+      "_id": "6b3444f50e858262668c6571",
+      "slug": "violet-jardin-de-memorias",
+      "availabilityMode": "stock",
+      "category": "manga",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": false,
+      "featuredOrder": 7,
+      "format": "Edición de archivo · 100 × 150 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/works/violet-evergarden.svg",
+          "alt": "Violet Evergarden: Jardín de Memorias",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Violet Evergarden: Jardín de Memorias",
+      "recommended": true,
+      "recommendedOrder": 7,
+      "sku": "DEMO-VT-007",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6563",
+        "slug": "violet-evergarden",
+        "name": "Violet Evergarden",
+        "id": "6b3444f50e858262668c6563",
+        "title": "Violet Evergarden",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 12,
+      "id": "6b3444f50e858262668c6571",
+      "price": 20,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Edición de archivo · 100 × 150 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/works/violet-evergarden.svg",
+        "alt": "Violet Evergarden: Jardín de Memorias",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c6570",
+      "slug": "perfect-blue-mima",
+      "availabilityMode": "stock",
+      "category": "obra",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": false,
+      "featuredOrder": 6,
+      "format": "Serigrafía · 120 × 180 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/works/perfect-blue.svg",
+          "alt": "Perfect Blue: Mima",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Perfect Blue: Mima",
+      "recommended": true,
+      "recommendedOrder": 6,
+      "sku": "DEMO-PB-006",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6564",
+        "slug": "perfect-blue",
+        "name": "Perfect Blue",
+        "id": "6b3444f50e858262668c6564",
+        "title": "Perfect Blue",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 4,
+      "id": "6b3444f50e858262668c6570",
+      "price": 38,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Serigrafía · 120 × 180 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/works/perfect-blue.svg",
+        "alt": "Perfect Blue: Mima",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c656f",
+      "slug": "lain-serial-experiments",
+      "availabilityMode": "stock",
+      "category": "archivo",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": false,
+      "featuredOrder": 5,
+      "format": "Edición numerada · 120 × 180 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/works/lain.svg",
+          "alt": "Lain: Serial Experiments",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Lain: Serial Experiments",
+      "recommended": false,
+      "recommendedOrder": 5,
+      "sku": "DEMO-LN-005",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6562",
+        "slug": "lain",
+        "name": "Serial Experiments Lain",
+        "id": "6b3444f50e858262668c6562",
+        "title": "Serial Experiments Lain",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 15,
+      "id": "6b3444f50e858262668c656f",
+      "price": 25,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Edición numerada · 120 × 180 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/works/lain.svg",
+        "alt": "Lain: Serial Experiments",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c656e",
+      "slug": "neon-genesis-unidad-01",
+      "availabilityMode": "stock",
+      "category": "figura",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": true,
+      "featuredOrder": 4,
+      "format": "Edición de archivo · 160 × 220 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/products/reference-unit-01.jpg",
+          "alt": "Neon Genesis: Unidad 01",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Neon Genesis: Unidad 01",
+      "recommended": true,
+      "recommendedOrder": 4,
+      "sku": "DEMO-NG-004",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6565",
+        "slug": "evangelion",
+        "name": "Neon Genesis Evangelion",
+        "id": "6b3444f50e858262668c6565",
+        "title": "Neon Genesis Evangelion",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 30,
+      "id": "6b3444f50e858262668c656e",
+      "price": 25,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Edición de archivo · 160 × 220 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/products/reference-unit-01.jpg",
+        "alt": "Neon Genesis: Unidad 01",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c656d",
+      "slug": "perfect-blue-mima-illusion-poster",
+      "availabilityMode": "stock",
+      "category": "obra",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": true,
+      "featuredOrder": 3,
+      "format": "Serigrafía · 120 × 180 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/products/reference-mima.jpg",
+          "alt": "Perfect Blue: Mima Illusion Poster",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Perfect Blue: Mima Illusion Poster",
+      "recommended": false,
+      "recommendedOrder": 3,
+      "sku": "DEMO-PB-003",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6564",
+        "slug": "perfect-blue",
+        "name": "Perfect Blue",
+        "id": "6b3444f50e858262668c6564",
+        "title": "Perfect Blue",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 4,
+      "id": "6b3444f50e858262668c656d",
+      "price": 25,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Serigrafía · 120 × 180 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/products/reference-mima.jpg",
+        "alt": "Perfect Blue: Mima Illusion Poster",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c656c",
+      "slug": "violet-memoria-mecanica",
+      "availabilityMode": "stock",
+      "category": "obra",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": true,
+      "featuredOrder": 2,
+      "format": "Serigrafía · 100 × 150 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/products/reference-violet.jpg",
+          "alt": "Violet: Memoria Mecánica",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Violet: Memoria Mecánica",
+      "recommended": true,
+      "recommendedOrder": 2,
+      "sku": "DEMO-VT-002",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6563",
+        "slug": "violet-evergarden",
+        "name": "Violet Evergarden",
+        "id": "6b3444f50e858262668c6563",
+        "title": "Violet Evergarden",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 12,
+      "id": "6b3444f50e858262668c656c",
+      "price": 20,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Serigrafía · 100 × 150 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/products/reference-violet.jpg",
+        "alt": "Violet: Memoria Mecánica",
+        "isMain": true,
+        "order": 0
+      }
+    },
+    {
+      "_id": "6b3444f50e858262668c656b",
+      "slug": "lain-protocol-neural-art-print",
+      "availabilityMode": "stock",
+      "category": "obra",
+      "collection": {
+        "_id": "6b3444f50e858262668c656a",
+        "slug": "archivo-nocturno",
+        "name": "Archivo Nocturno",
+        "id": "6b3444f50e858262668c656a"
+      },
+      "contexto": "Contenido de demostración para revisar el catálogo y la ficha de producto.",
+      "currency": "USD",
+      "description": "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
+      "featured": true,
+      "featuredOrder": 1,
+      "format": "Serigrafía · 120 × 180 mm",
+      "images": [
+        {
+          "url": "/assets/yugen-samples/products/reference-lain.jpg",
+          "alt": "Lain: Protocol Neural Art Print",
+          "isMain": true,
+          "order": 0
+        }
+      ],
+      "name": "Lain: Protocol Neural Art Print",
+      "recommended": true,
+      "recommendedOrder": 1,
+      "sku": "DEMO-LN-001",
+      "specifications": [],
+      "status": "published",
+      "work": {
+        "_id": "6b3444f50e858262668c6562",
+        "slug": "lain",
+        "name": "Serial Experiments Lain",
+        "id": "6b3444f50e858262668c6562",
+        "title": "Serial Experiments Lain",
+        "cover": "",
+        "sortOrder": 0,
+        "active": false,
+        "showOnHome": true
+      },
+      "availableUnits": 15,
+      "id": "6b3444f50e858262668c656b",
+      "price": 20,
+      "availability": "en_stock",
+      "specs": [],
+      "presentation": "Serigrafía · 120 × 180 mm",
+      "mainImage": {
+        "url": "/assets/yugen-samples/products/reference-lain.jpg",
+        "alt": "Lain: Protocol Neural Art Print",
+        "isMain": true,
+        "order": 0
+      }
+    }
+  ],
+  "/categories": [
+    {
+      "_id": "6b3444f50e858262668c6566",
+      "slug": "obra",
+      "active": true,
+      "description": "",
+      "imageUrl": "",
+      "kanji": "",
+      "name": "Obra",
+      "seed": "Obra",
+      "showOnHome": true,
+      "sortOrder": 1
+    },
+    {
+      "_id": "6b3444f50e858262668c6567",
+      "slug": "figura",
+      "active": true,
+      "description": "",
+      "imageUrl": "",
+      "kanji": "",
+      "name": "Figura",
+      "seed": "Figura",
+      "showOnHome": true,
+      "sortOrder": 2
+    },
+    {
+      "_id": "6b3444f50e858262668c6568",
+      "slug": "manga",
+      "active": true,
+      "description": "",
+      "imageUrl": "",
+      "kanji": "",
+      "name": "Manga",
+      "seed": "Manga",
+      "showOnHome": true,
+      "sortOrder": 3
+    },
+    {
+      "_id": "6b3444f50e858262668c6569",
+      "slug": "archivo",
+      "active": true,
+      "description": "",
+      "imageUrl": "",
+      "kanji": "",
+      "name": "Archivo",
+      "seed": "Archivo",
+      "showOnHome": true,
+      "sortOrder": 4
+    }
+  ],
+  "/collections": [
+    {
+      "coverImage": {
+        "alt": "",
+        "url": ""
+      },
+      "_id": "6b3444f50e858262668c656a",
+      "slug": "archivo-nocturno",
+      "description": "",
+      "endsAt": null,
+      "name": "Archivo Nocturno",
+      "order": 1,
+      "showOnHome": true,
+      "startsAt": null,
+      "status": "published",
+      "summary": "Ediciones seleccionadas del archivo Yūgen."
+    }
+  ],
+  "/content/home": {
+    "_id": "6b3444f50e858262668c6572",
+    "key": "main",
+    "featuredEyebrow": "OBRAS DESTACADAS // FEATURED WORKS",
+    "featuredTitle": "Piezas para detenerse.",
+    "heroDescription": "Edición de coleccionista — Piezas de culto, arte y santuario.",
+    "heroImageUrl": "",
+    "heroKicker": "EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO",
+    "heroTitle": "YŪGEN SANTUARIO / 幽玄",
+    "manifestoBody": "Yūgen reúne piezas de archivo de edición limitada, elegidas por el vínculo que mantienen con sus obras.",
+    "manifestoHeading": "No replicamos mercancía; custodiamos piezas de archivo numeradas bajo curaduría artesanal."
+  }
+}

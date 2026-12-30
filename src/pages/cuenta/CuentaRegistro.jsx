@@ -1,14 +1,14 @@
 // pages/cuenta/CuentaRegistro.jsx
 // Registro de cliente con aceptación explícita del aviso de privacidad y las condiciones de uso.
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { apiPost, clientePost, setCustomerCsrfToken } from "../../api/client.js";
-import { syncCartAfterLogin } from "../../utils/cartSync.js";
 import PasswordField from "../../components/cuenta/PasswordField.jsx";
 
 const PRIVACY_NOTICE_VERSION = "2026-12-29";
 
-export default function CuentaRegistro() {
+export default function CuentaRegistro({ embedded = false }) {
+  const { state } = useLocation();
   const navigate = useNavigate();
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState("");
@@ -54,10 +54,9 @@ export default function CuentaRegistro() {
       try {
         const session = await clientePost("/cuenta/entrar", credentials);
         setCustomerCsrfToken(session.csrfToken);
-        await syncCartAfterLogin();
         form.reset();
         setPrivacyAccepted(false);
-        navigate("/cuenta", { replace: true });
+        navigate(state?.from?.pathname === "/solicitud" ? "/solicitud" : "/cuenta", { replace: true });
       } catch {
         form.reset();
         setPrivacyAccepted(false);
@@ -71,11 +70,11 @@ export default function CuentaRegistro() {
   }
 
   return (
-    <section className="cuenta-page">
-      <h1>Crear cuenta</h1>
+    <section className={embedded ? "signup" : "cuenta-page"}>
+      {embedded ? <><h2>Registro de coleccionista // 新規登録</h2><p>Guarda tus piezas favoritas y consulta el historial de tus pedidos.</p></> : <h1>Crear cuenta</h1>}
       <form className="cuenta-form" onSubmit={handleSubmit} onInvalidCapture={handleInvalid}>
         <label className="field">Nombre<input name="name" required minLength="2" maxLength="120" autoComplete="name" /></label>
-        <label className="field">Correo<input name="email" type="email" required autoComplete="email" /></label>
+        <label className="field">Correo<input name="email" type="email" defaultValue={state?.email || ""} required autoComplete="email" /></label>
         <label className="field">
           Contraseña (mínimo 10 caracteres)
           <PasswordField name="password" required minLength="10" maxLength="128" autoComplete="new-password" />
@@ -88,6 +87,7 @@ export default function CuentaRegistro() {
               required
               checked={privacyAccepted}
               onClick={(event) => {
+                if (privacyAccepted) { setPrivacyAccepted(false); return; }
                 event.preventDefault();
                 setNoticeOpen(true);
               }}
@@ -109,7 +109,7 @@ export default function CuentaRegistro() {
             {error.exists ? (
               <p className="form-foot">
                 <Link className="link-button" to="/cuenta/entrar">Entrar</Link>
-                <Link className="link-button" to="/cuenta/recuperar">Recuperar contraseña</Link>
+                <Link className="link-button" to="/contacto">Ayuda con mi cuenta</Link>
               </p>
             ) : null}
           </div>

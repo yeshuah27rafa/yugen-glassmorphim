@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { clienteGet, clientePost, setCustomerCsrfToken } from "../../api/client.js";
 import PasswordField from "../../components/cuenta/PasswordField.jsx";
-import { syncCartAfterLogin } from "../../utils/cartSync.js";
-import BackLink from "../../components/layout/BackLink.jsx";
+import CuentaRegistro from "./CuentaRegistro.jsx";
+import { preview } from "../../api/client.js";
 
 export default function CuentaEntrar() {
   const navigate = useNavigate();
@@ -39,7 +39,6 @@ export default function CuentaEntrar() {
         password: data.get("password")
       });
       setCustomerCsrfToken(session.csrfToken);
-      await syncCartAfterLogin();
       const requested = location.state && location.state.from;
       const destination = requested && typeof requested.pathname === "string"
         && requested.pathname.startsWith("/") && requested.pathname.startsWith("//") === false
@@ -52,26 +51,29 @@ export default function CuentaEntrar() {
     }
   }
 
-  const originPath = location.state && location.state.from && location.state.from.pathname;
-  const backTarget = originPath === "/solicitud" ? "/carrito" : (originPath || "/");
-
   if (checkingSession) return <section className="cuenta-page"><p className="status status--loading" role="status">Comprobando tu sesión…</p></section>;
 
-  return (
-    <section className="cuenta-page">
-      <BackLink to={backTarget}>{backTarget === "/" ? "Volver a la tienda" : "Volver"}</BackLink>
-      <h1>Entrar</h1>
-      {location.state && location.state.message ? <p className="account-intent" role="status">{location.state.message}</p> : null}
-      <form className="cuenta-form" onSubmit={handleSubmit}>
-        <label className="field">Correo<input name="email" type="email" required autoComplete="username" /></label>
-        <label className="field">Contraseña<PasswordField name="password" required autoComplete="current-password" /></label>
-        <div className="form-foot">
-          <button className="button" type="submit" disabled={sending}>{sending ? "Entrando…" : "Entrar"}</button>
-          <Link className="link-button" to="/cuenta/recuperar">Olvidé mi contraseña</Link>
-        </div>
-        <p className="status status--error" role="alert">{error}</p>
-      </form>
-      <p className="status">¿No tienes cuenta? <Link className="link-button" to="/cuenta/registro">Crear cuenta</Link></p>
-    </section>
-  );
+
+  return <section className="access panel">
+    <header><span lang="ja">幽玄</span><div><h1>Acceso al santuario // Collector access</h1>
+      <p>{preview ? "La vista pública permite explorar como invitado. El registro requiere el servidor de pruebas." : location.state?.message || "Ingresa a tu archivo personal o regístrate como coleccionista."}</p></div></header>
+    {preview ? <div className="access-grid">
+      <section><h2>Lista de deseos // お気に入り</h2><p>Revisa las ediciones que has guardado en este navegador.</p>
+        <Link className="btn gold" to="/favoritos">Ver mi selección →</Link></section>
+      <section><h2>Bolsa de compra // 買い物かご</h2><p>Ajusta cantidades y revisa el total de tus piezas de prueba.</p>
+        <Link className="btn" to="/carrito">Revisar mi bolsa →</Link></section>
+    </div> : <div className="access-grid">
+      <section><h2>Iniciar sesión // ログイン</h2>
+        <form className="cuenta-form" onSubmit={handleSubmit}>
+          <label className="field">Correo electrónico<input name="email" type="email" required autoComplete="username"/></label>
+          <label className="field">Contraseña<PasswordField name="password" required autoComplete="current-password"/></label>
+          <button className="button" type="submit" disabled={sending}>{sending ? "Entrando…" : "Acceder al archivo →"}</button>
+          {error && <p className="status status--error" role="alert">{error}</p>}
+          <Link className="text-link" to="/contacto">Ayuda con mi cuenta</Link>
+        </form>
+      </section>
+      <CuentaRegistro embedded/>
+    </div>}
+    <footer>YŪGEN SANTUARIO · Archivo personal del coleccionista</footer>
+  </section>;
 }

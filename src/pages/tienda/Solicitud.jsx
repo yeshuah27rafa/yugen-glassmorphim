@@ -1,7 +1,7 @@
 // Checkout Yūgen: datos de entrega, pedido y pago manual por Yappy.
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiGet, apiPost, clienteGet, clientePost, clienteUpload, setCustomerCsrfToken } from "../../api/client.js";
+import { preview, apiGet, apiPost, clienteGet, clientePost, clienteUpload, setCustomerCsrfToken } from "../../api/client.js";
 import { useCart } from "../../hooks/useCart.js";
 import { writeCart } from "../../utils/cartStorage.js";
 import BackLink from "../../components/layout/BackLink.jsx";
@@ -34,7 +34,7 @@ export default function Solicitud() {
   const [draft, setDraft] = useState(() => {
     try { return { ...EMPTY_DRAFT, ...(JSON.parse(window.sessionStorage.getItem("yugen_checkout_draft") || "{}")) }; } catch { return EMPTY_DRAFT; }
   });
-  const [order, setOrder] = useState(readSavedOrder);
+  const [order, setOrder] = useState(null);
   const [reference, setReference] = useState("");
   const [proof, setProof] = useState(null);
   const [sending, setSending] = useState(false);
@@ -50,10 +50,11 @@ export default function Solicitud() {
         if (!active) return;
         setCustomerCsrfToken(data.csrfToken);
         setDraft((current) => ({ ...current, recipient: current.recipient || data.name || "", phone: current.phone || data.phone || "" }));
-        if (location.state?.orderId) {
+        const orderId = location.state?.orderId || (!lines.length && readSavedOrder()?._id);
+        if (orderId) {
           try {
-            const recovered = await clienteGet(`/cuenta/pedidos/${encodeURIComponent(location.state.orderId)}`);
-            if (active) { setOrder(recovered); window.sessionStorage.setItem(ORDER_KEY, JSON.stringify(recovered)); }
+            const recovered = await clienteGet(`/cuenta/pedidos/${encodeURIComponent(orderId)}`);
+            if (active) { setOrder(recovered); window.sessionStorage.setItem(ORDER_KEY, JSON.stringify({ _id: recovered._id })); }
           } catch (failure) {
             if (active) setError(failure.message || "No pudimos recuperar ese pedido.");
           }
@@ -66,6 +67,11 @@ export default function Solicitud() {
           navigate("/cuenta/entrar", { replace: true, state: { from: { pathname: location.pathname, search: location.search, hash: location.hash }, message: "Inicia sesión para continuar con tu pedido." } });
         } else { setSessionError(failure.message || "No pudimos comprobar tu sesión."); setChecking(false); }
       }
+    }
+    if (preview) {
+      setConfig({deliveryFees:{pickup:0},yappy:{configured:false}});
+      setChecking(false);
+      return;
     }
     loadSession();
     apiGet("/checkout/config").then((data) => { if (active) setConfig(data); }).catch(() => { if (active) setConfig({ deliveryFees: { pickup: 0 }, yappy: { configured: false } }); });
@@ -83,13 +89,15 @@ export default function Solicitud() {
   function update(key, value) {
     setDraft((current) => {
       const next = { ...current, [key]: value };
-      try { window.sessionStorage.setItem("yugen_checkout_draft", JSON.stringify(next)); } catch { /* El checkout conserva estado en memoria. */ }
+      try { if (!preview) window.sessionStorage.setItem("yugen_checkout_draft", JSON.stringify(next)); } catch { /* El checkout conserva estado en memoria. */ }
       return next;
     });
   }
 
   async function createOrder(event) {
-    event.preventDefault(); setSending(true); setError(""); setNotice("");
+    event.preventDefault();
+    if (preview) return;
+    setSending(true); setError(""); setNotice("");
     try {
       const latest = await apiPost("/carrito/resumen", { items: lines });
       const available = (latest.lines || []).filter((line) => line.missing === false && line.price !== null);
@@ -102,7 +110,7 @@ export default function Solicitud() {
         delivery: { method: mapDelivery(draft.method), addressSnapshot, instructions: draft.instructions.trim() }
       });
       setOrder(created);
-      window.sessionStorage.setItem(ORDER_KEY, JSON.stringify(created));
+      window.sessionStorage.setItem(ORDER_KEY, JSON.stringify({ _id: created._id }));
       writeCart([]);
       setNotice("Pedido creado. Revisa el nombre del destinatario antes de enviar el pago.");
     } catch (failure) {
@@ -121,7 +129,7 @@ export default function Solicitud() {
     try {
       const updated = await clienteUpload(`/cuenta/pedidos/${order._id}/pago`, { reference: reference.trim(), proof });
       setOrder(updated);
-      window.sessionStorage.setItem(ORDER_KEY, JSON.stringify(updated));
+      window.sessionStorage.setItem(ORDER_KEY, JSON.stringify({ _id: updated._id }));
       setNotice("Recibimos tus datos de pago. El pedido queda en revisión hasta que Yūgen confirme el movimiento en su banco.");
     } catch (failure) {
       if (failure.status === 401) {
@@ -154,14 +162,14 @@ export default function Solicitud() {
   const fee = config?.deliveryFees?.[draft.method];
 
   return <section className="cart-page yugen-checkout">
-    <RequestSteps active="datos"/><BackLink to="/carrito">Volver al carrito</BackLink><p className="micro">B.5 · Entrega</p><h1>¿Cómo recibes tu pedido?</h1>
+    <RequestSteps active="datos"/><BackLink to="/carrito">Volver al carrito</BackLink><p className="micro">Envío y datos</p><h1>¿Cómo recibes tu pedido?</h1>
     <div className={styles.layout}><section className={styles.review} aria-labelledby="checkout-summary-title"><header><p className="micro">Resumen</p><h2 id="checkout-summary-title">Piezas seleccionadas</h2></header>{review.status === "loading" ? <p className="status">Revisando precios y existencias…</p> : null}{review.status === "error" ? <p className="status status--error">{review.error}<button className="link-button" type="button" onClick={() => setReviewRetry((value) => value + 1)}>Reintentar</button></p> : null}<ul className={styles.items}>{review.lines.map((line) => <li key={line.productId}><div className={styles.image}><ProductImage image={line.mainImage} product={{ name: line.name, category: line.category, work: line.work ? { title: line.work } : null }}/></div><div><strong>{line.name || "Pieza del carrito"}</strong><small>{line.missing ? line.unavailableReason || "No disponible" : `${line.quantity} ${line.quantity === 1 ? "unidad" : "unidades"}`}</small></div><b>{line.price === null || line.missing ? "No disponible" : formatPrice(line.price * line.quantity)}</b></li>)}</ul><p>Subtotal de piezas: <strong>{formatPrice(itemTotal)}</strong></p><p>Entrega: <strong>{fee === undefined ? "Se requiere configuración" : formatPrice(fee / 100)}</strong></p><p>Total: <strong>{fee === undefined ? "Pendiente" : formatPrice(itemTotal + fee / 100)}</strong></p></section>
       <form className="cuenta-form" onSubmit={createOrder}><fieldset className={styles.deliveryOptions}><legend>Entrega</legend><label><input type="radio" name="delivery" value="pickup" checked={draft.method === "pickup"} onChange={() => update("method", "pickup")}/><span><strong>Retiro coordinado</strong><small>Sin costo. Yūgen te confirma el punto y horario.</small></span></label><label><input type="radio" name="delivery" value="local_delivery" disabled={config?.deliveryFees?.local_delivery === undefined} checked={draft.method === "local_delivery"} onChange={() => update("method", "local_delivery")}/><span><strong>Entrega local</strong><small>{config?.deliveryFees?.local_delivery === undefined ? "La tarifa se configurará antes de habilitarla." : formatPrice(config.deliveryFees.local_delivery / 100)}</small></span></label><label><input type="radio" name="delivery" value="national_shipping" disabled={config?.deliveryFees?.national_shipping === undefined} checked={draft.method === "national_shipping"} onChange={() => update("method", "national_shipping")}/><span><strong>Envío nacional</strong><small>{config?.deliveryFees?.national_shipping === undefined ? "La tarifa se configurará antes de habilitarla." : formatPrice(config.deliveryFees.national_shipping / 100)}</small></span></label></fieldset>
         {draft.method !== "pickup" ? <div className="admin-grid"><label className="field">Recibe<input required maxLength="160" value={draft.recipient} onChange={(event) => update("recipient", event.target.value)}/></label><label className="field">Teléfono<input required maxLength="40" value={draft.phone} onChange={(event) => update("phone", event.target.value)}/></label><label className="field">Dirección<input required maxLength="240" value={draft.line1} onChange={(event) => update("line1", event.target.value)}/></label><label className="field">Distrito / ciudad<input required maxLength="120" value={draft.city} onChange={(event) => update("city", event.target.value)}/></label><label className="field">Provincia<input required maxLength="120" value={draft.province} onChange={(event) => update("province", event.target.value)}/></label><label className="field">Código postal<input maxLength="30" value={draft.postalCode} onChange={(event) => update("postalCode", event.target.value)}/></label></div> : null}
         <label className="field">Indicaciones para la entrega<textarea rows="3" maxLength="1000" value={draft.instructions} onChange={(event) => update("instructions", event.target.value)}/></label>
-        <div className="request-confirmation__next"><p className="micro">Pago</p><p>Después de crear el pedido, podrás pagar por Yappy. Yūgen confirmará el ingreso manualmente antes de preparar el envío.</p></div>
-        {!config?.yappy?.configured ? <p className="status status--error">El destinatario oficial de Yappy aún no está configurado. No podemos crear un pedido con pago hasta que esos datos estén listos.</p> : null}
-        {error ? <p className="status status--error" role="alert">{error}</p> : null}<button className="button" type="submit" disabled={sending || !config?.yappy?.configured || review.status !== "ready" || availableLines.length !== lines.length || hasUnknownPrice || fee === undefined}>{sending ? "Creando pedido…" : "Continuar a pago"}</button>
+        {preview ? <div className="panel note"><b>Fin del recorrido de prueba</b>El retiro es la única opción con tarifa definida. La vista pública no envía datos ni genera pedidos o cobros.<Link className="text-link" to="/carrito">Editar mi bolsa →</Link></div> : <><div className="request-confirmation__next"><p className="micro">Pago</p><p>Yūgen verificará cada transferencia por Yappy antes de preparar el envío.</p></div>
+        {!config?.yappy?.configured ? <p className="status status--error">Entorno de prueba. El registro de pedidos y el pago por Yappy están desactivados.</p> : null}
+        {error ? <p className="status status--error" role="alert">{error}</p> : null}<button className="button" type="submit" disabled={sending || !config?.yappy?.configured || review.status !== "ready" || availableLines.length !== lines.length || hasUnknownPrice || fee === undefined}>{sending ? "Creando pedido…" : "Continuar a pago"}</button></>}
       </form></div>
   </section>;
 }

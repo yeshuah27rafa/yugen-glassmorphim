@@ -1,6 +1,7 @@
 // utils/cartStorage.js
 // Carrito del navegador (invitados y cuentas). Guarda solo identificador y cantidad, nunca precios.
 // Límites: 20 piezas distintas y 10 unidades por pieza. Cada cambio avisa a los componentes que lo muestran.
+let memory = null;
 const KEY = "yugen_carrito";
 const MAX_LINES = 20;
 const MAX_QTY = 10;
@@ -14,7 +15,7 @@ export function openCartDrawer() {
 // Lee el carrito y descarta cualquier dato corrupto o manipulado sin romper la página.
 export function readCart() {
   try {
-    const raw = window.localStorage.getItem(KEY);
+    const raw = memory ?? window.localStorage.getItem(KEY);
     const data = raw ? JSON.parse(raw) : [];
     if (Array.isArray(data) === false) return [];
     return data
@@ -29,16 +30,20 @@ export function readCart() {
 export function writeCart(lines) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(lines));
+    memory = null;
   } catch (error) {
-    // Si el almacenamiento no está disponible, el carrito funciona solo durante la visita.
+    memory = JSON.stringify(lines);
   }
   window.dispatchEvent(new Event(CART_EVENT));
 }
 
 // Agrega una pieza. Devuelve { ok, message } para mostrar el resultado al usuario.
-export function addToCart(productId, quantity) {
+export function addToCart(productId, quantity, stock = MAX_QTY) {
   const lines = readCart();
   const index = lines.findIndex((line) => line.productId === productId);
+  if (!Number.isInteger(quantity) || quantity < 1 || (lines[index]?.quantity || 0) + quantity > Math.min(MAX_QTY, stock)) {
+    return { ok: false, message: "Superas la cantidad disponible para esta pieza." };
+  }
   if (index === -1) {
     if (lines.length >= MAX_LINES) {
       return { ok: false, message: `Tu carrito puede tener como máximo ${MAX_LINES} piezas distintas.` };

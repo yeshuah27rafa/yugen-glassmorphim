@@ -1,133 +1,67 @@
-// pages/ProductDetail.jsx
-// Detalle de producto: lee el slug de la URL y pide el producto y sus relacionados a la API.
-import { Link, useParams } from "react-router-dom";
-import { useApi } from "../hooks/useApi.js";
-import { categoryLabel } from "../utils/format.js";
-import ProductGallery from "../components/product/ProductGallery.jsx";
-import ProductInquiry from "../components/product/ProductInquiry.jsx";
-import AddToCartButton from "../components/cart/AddToCartButton.jsx";
-import PriceBlock from "../components/cart/PriceBlock.jsx";
-import WishlistToggle from "../components/WishlistToggle.jsx";
-import ProductCard from "../components/ProductCard.jsx";
-import DataState from "../components/DataState.jsx";
-import { useIsAdmin } from "../components/AdminContext.jsx";
-import { useCatalogCategories } from "../components/CatalogContext.jsx";
+import { useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { ArrowLeft, Award, Package, Truck, ZoomIn } from "lucide-react";
+import { Art, Buy, LoadState, Modal, Save, Stepper, money, stock, useShop } from "../components/Shop.jsx";
 
+const mounts = ["Sin marco", "Negro archivo", "Madera natural"];
+function Detail({ p }) {
+  const { lines } = useShop();
+  const { state } = useLocation();
+  const [frame, setFrame] = useState(0);
+  const [qty, setQty] = useState(1);
+  const [view, setView] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const max = Math.min(stock(p),10) - (lines.find(l => l.productId === p._id)?.quantity || 0);
+  const back = state?.origin?.startsWith("/colecciones") || state?.origin?.startsWith("/catalogo") ? state.origin : "/catalogo";
+  const images = [p.mainImage,...(p.images || []).filter(i => i.url !== p.mainImage?.url)];
+  const modes = ["Plano general","Detalle","Enmarcado",...images.slice(1).map((_,i) => "Imagen " + (i+2))];
+  const image = images[view > 2 ? view-2 : 0];
+  function select(i) {
+    setView(i);
+    setFrame(i === 2 ? frame || 1 : 0);
+  }
+  const contact = "/contacto?pieza=" + encodeURIComponent(p.name);
+  return <>
+    <div className="crumb"><Link to="/catalogo">Catálogo</Link> / {p.collection && <><Link to={"/colecciones/" + p.collection.slug}>{p.collection.name}</Link> / </>}{p.name}</div>
+    <Link className="btn back" to={back}><ArrowLeft/> Volver {back.startsWith("/colecciones") ? "a la colección" : "al catálogo"}</Link>
+    <div className="detail">
+      <div>
+        <button className={"gallery panel mount-" + frame + (view === 1 ? " closeup" : "")} aria-label="Ampliar imagen" onClick={() => setZoom(true)}>
+          <Art p={p} image={image} eager/><span className="btn"><ZoomIn/> Ampliar detalle</span>
+        </button>
+        <div className="thumbs">{modes.map((name,i) =>
+          <button key={name} aria-pressed={view === i} onClick={() => select(i)}>
+            <div className={"panel" + (i === 1 ? " closeup" : i === 2 ? " mount-1" : "")}><Art p={p} image={images[i > 2 ? i-2 : 0]}/></div>
+            <small>0{i+1} {name}</small>
+          </button>)}</div>
+      </div>
+      <article className="panel specs">
+        <div className="micro amber">{p.collection?.name || p.category} // {p.work?.title}</div>
+        <h1>{p.name}</h1><p>{p.sku?.startsWith("DEMO-") ? p.format : p.description}</p>
+        <div className="cost"><b className="price">{money(p.price)}{p.price != null && " USD"}</b> · {stock(p)} unidades disponibles</div>
+        <div className="physical"><p><b>Formato</b> · {p.format || p.presentation || p.category}</p>
+          {p.sku && <p><b>Referencia</b> · {p.sku}</p>}
+          {(p.specs || []).map((s,i) => <p key={i}><b>{s.label || s.name}</b> · {s.value}</p>)}
+          {p.contexto && !p.sku?.startsWith("DEMO-") && <p>{p.contexto}</p>}
+        </div>
+        {p.category === "obra" && <fieldset><legend>Vista previa del marco · Se vende sin marco</legend>
+          <div className="chips">{mounts.map((m,i) => <button className="btn" key={m} aria-pressed={frame === i} onClick={() => {setFrame(i);setView(i ? 2 : 0);}}>{m}</button>)}</div>
+        </fieldset>}
+        {max > 0 && <fieldset><legend>Cantidad</legend><Stepper name={p.name} value={Math.min(qty,max)} max={max} change={setQty}/></fieldset>}
+        <div className="actions"><Buy full p={p} qty={Math.max(1,Math.min(qty,max))}/><Save full p={p}/></div>
+        <div className="panel guarantees">
+          <Link to={contact}><Award/><span>Edición y autenticidad<small>Consultar la tirada y el certificado de esta pieza.</small></span></Link>
+          <Link to="/manifiesto#paso-3"><Package/><span>Conservación<small>Cómo proteger la edición y conservar el papel.</small></span></Link>
+          <Link to="/contacto#entregas"><Truck/><span>Entrega en Panamá<small>Consultar opciones de envío y retiro.</small></span></Link>
+        </div>
+      </article>
+    </div>
+    {zoom && <Modal title={p.name} close={() => setZoom(false)} className="zoom"><Art p={p} image={image} eager/></Modal>}
+  </>;
+}
 export default function ProductDetail() {
   const { slug } = useParams();
-  const isAdmin = useIsAdmin();
-  const categories = useCatalogCategories();
-  const product = useApi(`/products/${encodeURIComponent(slug)}`);
-  const related = useApi(`/products/${encodeURIComponent(slug)}/related`);
-
-  if (product.status === "loading") {
-    return <section className="detail-status"><p className="status">Cargando producto…</p></section>;
-  }
-
-  if (product.status === "error") {
-    return product.httpStatus === 404 ? <NotFound /> : <LoadError message={product.error} />;
-  }
-
-  const item = product.data;
-  const categoryName = categories.find((category) => category.slug === item.category)?.name || categoryLabel(item.category);
-  const inStock = item.availability === "en_stock";
-
-  return (
-    <article className="detail">
-      <nav className="detail__breadcrumbs" aria-label="Ruta de navegación"><Link to="/">Inicio</Link><span aria-hidden="true">/</span><Link to="/catalogo">Catálogo</Link><span aria-hidden="true">/</span>{item.work ? <><Link to={`/colecciones/${item.work.slug}`}>{item.work.title}</Link><span aria-hidden="true">/</span></> : null}<span aria-current="page">{item.name}</span></nav>
-      <div className="detail__layout">
-        <div className="detail__gallery-shell">
-          <ProductGallery images={item.images} name={item.name} product={item} />
-        </div>
-
-        <div className="detail__info">
-          {isAdmin ? <Link className="edit-link detail__admin-edit" to={`/admin?section=piezas&edit=${encodeURIComponent(item.slug)}`}>Editar esta pieza</Link> : null}
-          <p className="detail__meta">
-            {categoryName}
-            {item.work ? (
-              <>
-                {" · "}
-                <Link to={`/colecciones/${item.work.slug}`}>{item.work.title}</Link>
-              </>
-            ) : null}
-          </p>
-          <h1 className="detail__title">{item.name}</h1>
-          <PriceBlock price={item.price} availability={item.availability}/>
-          {inStock && item.stock > 0 ? <p className="detail__availability">{item.stock} disponibles</p> : null}
-
-          <div className="detail__purchase">
-            <AddToCartButton productId={item._id} availability={item.availability}/>
-            <WishlistToggle product={item} variant="inline" className="detail__wishlist-inline"/>
-          </div>
-          <ProductInquiry product={item}/>
-          {item.contexto ? (
-            <section className="ficha" aria-labelledby="ficha-title">
-              <h2 id="ficha-title">Por qué está aquí</h2>
-              <p>{item.contexto}</p>
-            </section>
-          ) : null}
-
-          {item.description ? <p className="detail__description">{item.description}</p> : null}
-
-          {item.specs && item.specs.length > 0 ? (
-            <dl className="specs">
-              {item.specs.map((spec, index) => (
-                <div key={`${spec.label}-${index}`}>
-                  <dt>{spec.label}</dt>
-                  <dd>{spec.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-
-        </div>
-      </div>
-      <div className="detail-mobile-purchase" aria-label="Compra rápida">
-        <PriceBlock price={item.price} availability={item.availability}/>
-        <AddToCartButton productId={item._id} availability={item.availability}/>
-      </div>
-
-      <section className="detail__related" aria-labelledby="related-title">
-        <header className="section__head">
-          <h2 id="related-title">Piezas relacionadas</h2>
-        </header>
-        <DataState
-          state={related}
-          emptyText="Por ahora no hay otras piezas relacionadas."
-          render={(items) => (
-            <div className="detail__related-track" role="region" aria-label="Desplaza horizontalmente para ver piezas cercanas" tabIndex={0}>
-              {items.map((relatedItem) => (
-                <ProductCard key={relatedItem._id} product={relatedItem} />
-              ))}
-            </div>
-          )}
-        />
-      </section>
-    </article>
-  );
-}
-
-// Producto inexistente: mensaje claro y salida al catálogo.
-function NotFound() {
-  return (
-    <section className="detail-status">
-      <h1>Esta pieza no está en el catálogo</h1>
-      <p className="status">Puede que el enlace sea antiguo o que la pieza ya no esté disponible.</p>
-      <Link className="button" to="/catalogo">Ver el catálogo</Link>
-    </section>
-  );
-}
-
-// Error de carga (servidor apagado, red, etc.): permite reintentar sin perder la página.
-function LoadError({ message }) {
-  return (
-    <section className="detail-status">
-      <h1>No pudimos cargar esta pieza</h1>
-      <p className="status status--error">{message}</p>
-      <div className="form-foot">
-        <button className="button" type="button" onClick={() => window.location.reload()}>Reintentar</button>
-        <Link className="link-button" to="/catalogo">Volver al catálogo</Link>
-      </div>
-    </section>
-  );
+  const { products } = useShop();
+  const p = products.find(item => item.slug === slug);
+  return <div className="wrap wide page"><LoadState>{p ? <Detail p={p} key={slug}/> : <div className="empty"><h1>Edición no disponible</h1><Link to="/catalogo" className="btn">Ver catálogo</Link></div>}</LoadState></div>;
 }

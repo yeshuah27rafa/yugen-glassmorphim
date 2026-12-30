@@ -1,15 +1,15 @@
 // App.jsx
 // Mapa de rutas. Administración, cuentas, carrito y solicitudes se cargan bajo demanda.
+import { preview } from "./api/client.js";
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Link, Navigate } from "react-router-dom";
 import StoreLayout from "./components/layout/StoreLayout.jsx";
 import AdminLayout from "./components/layout/AdminLayout.jsx";
 import Home from "./pages/Home.jsx";
 import Catalog from "./pages/Catalog.jsx";
 import ProductDetail from "./pages/ProductDetail.jsx";
-import ComingSoon from "./pages/ComingSoon.jsx";
 import Manifiesto from "./pages/Manifiesto.jsx";
-import Coleccion from "./pages/Coleccion.jsx";
+import Contacto from "./pages/Contacto.jsx";
 import Colecciones from "./pages/Colecciones.jsx";
 
 const Admin = lazy(() => import("./pages/Admin.jsx"));
@@ -41,12 +41,14 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="manifiesto" element={<Manifiesto />} />
         <Route path="colecciones" element={<Colecciones />} />
-        <Route path="colecciones/:slug" element={<Coleccion />} />
+        <Route path="colecciones/:slug" element={<Colecciones />} />
+        <Route path="contacto" element={<Contacto />} />
         <Route path="catalogo" element={<Catalog />} />
         <Route path="producto/:slug" element={<ProductDetail />} />
         <Route path="carrito" element={lazyPage(<Carrito />)} />
         <Route path="favoritos" element={lazyPage(<Favoritos />)} />
         <Route path="solicitud" element={lazyPage(<Solicitud />)} />
+        {preview ? <Route path="cuenta/*" element={lazyPage(<CuentaEntrar />)} /> : <>
         <Route path="cuenta" element={lazyPage(<Cuenta />)} />
         <Route path="cuenta/registro" element={lazyPage(<CuentaRegistro />)} />
         <Route path="cuenta/entrar" element={lazyPage(<CuentaEntrar />)} />
@@ -58,10 +60,11 @@ export default function App() {
         <Route path="cuenta/pedidos" element={lazyPage(<CuentaPedidos />)} />
         <Route path="cuenta/pedidos/:id" element={lazyPage(<CuentaPedidos />)} />
         <Route path="cuenta/correo/confirmar" element={lazyPage(<CuentaConfirmarCorreo />)} />
-        <Route path="*" element={<ComingSoon title="Página no encontrada" stage="" />} />
+        </>}
+        <Route path="*" element={<div className="wrap empty"><h1>Página no encontrada</h1><Link className="btn" to="/catalogo">Explorar catálogo</Link></div>} />
       </Route>
       <Route element={<AdminLayout />}>
-        <Route path="admin" element={lazyPage(<Admin />)} />
+        <Route path="admin" element={preview ? <Navigate replace to="/cuenta/entrar"/> : lazyPage(<Admin />)} />
       </Route>
     </Routes>
   );

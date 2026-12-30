@@ -1,9 +1,12 @@
-// Arranque React: una entrada de estilos con capas semánticas para las cuatro salas.
+// Arranque React: estilos compartidos, tienda y operaciones.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles/index.css";
+import "./styles/shop.css";
+import "./styles/operations.css";
+import "./styles/layout.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

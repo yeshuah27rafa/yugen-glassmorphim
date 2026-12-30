@@ -76,19 +76,6 @@ export default function Cuenta() {
     }
   }
 
-  async function handleEmail(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    try {
-      const response = await clientePost("/cuenta/correo", { password: data.get("password"), newEmail: data.get("newEmail") });
-      form.reset();
-      show("ok", response.message);
-    } catch (failure) {
-      show("error", failure.message);
-    }
-  }
-
   async function handlePassword(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -209,8 +196,9 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
     try {
       await clientePost("/cuenta/salir");
     } catch (failure) {
-      // Si la sesión ya no es válida en el servidor, se cierra igualmente en la interfaz.
+      if (failure.status !== 401) { show("error", "No pudimos cerrar la sesión. Vuelve a intentarlo."); return; }
     }
+    try { sessionStorage.removeItem("yugen_checkout_draft"); sessionStorage.removeItem("yugen_checkout_order"); } catch { /* El navegador puede bloquear el almacenamiento. */ }
     // El carrito es del navegador: al cerrar sesión se vacía para no mostrarlo a la siguiente cuenta.
     writeCart([]);
     setCustomerCsrfToken("");
@@ -263,14 +251,14 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
         <div className="account-overview__intro"><p className="micro">Una vista de tu actividad</p><h2>Lo que has reunido<br/>y lo que sigue.</h2><p>Este espacio mantiene a mano tus pedidos, tus piezas guardadas y la información de tu cuenta.</p></div>
         <div className="account-overview__stats">
           <div><span>Pedidos registrados</span><strong>{requestsLoading ? "—" : String(requests.length).padStart(2, "0")}</strong></div>
-          <div><span>Pagos pendientes</span><strong>{requestsLoading ? "—" : String(requests.filter((item) => ["nueva", "en_proceso"].includes(item.status)).length).padStart(2, "0")}</strong></div>
-          <div><span>En Favoritos</span><strong>{String(wishlist.count).padStart(2, "0")}</strong></div>
+          <div><span>Pagos pendientes</span><strong>{requestsLoading ? "—" : String(requests.filter((item) => item.status === "nueva").length).padStart(2, "0")}</strong></div>
+          <Link to="/favoritos"><span>Lista de deseos →</span><strong>{String(wishlist.count).padStart(2, "0")}</strong></Link>
         </div>
       </section>
 
       <section className="account-recent" aria-labelledby="account-recent-title">
         <div className="account-recent__head"><div><p className="micro">Actividad reciente</p><h2 id="account-recent-title">Tus últimos pedidos.</h2></div><Link className="text-link" to="/cuenta/pedidos">Ver historial</Link></div>
-        {requestsLoading ? <p className="status status--loading">Cargando tu actividad…</p> : requests.length === 0 ? <div className="account-recent__empty"><div><strong>Aquí comenzará tu historial.</strong><p>Cuando envíes una solicitud, podrás consultar su evolución desde este espacio.</p></div><Link className="link-button" to="/catalogo">Explorar catálogo</Link></div> : (
+        {requestsLoading ? <p className="status status--loading">Cargando tu actividad…</p> : requests.length === 0 ? <div className="account-recent__empty"><div><strong>Aquí comenzará tu historial.</strong><p>Cuando registres un pedido, podrás consultar su evolución desde este espacio.</p></div><Link className="link-button" to="/catalogo">Explorar catálogo</Link></div> : (
           <div className="account-recent__list">{requests.slice(0, 3).map((request) => { const first = request.items?.[0]; return <article className="account-recent__item" key={request.code}>
             <Link className="account-recent__item-main" to={`/cuenta/pedidos/${encodeURIComponent(request._id)}`} aria-label={`Abrir seguimiento del pedido ${request.code}`}>
               <div className="account-recent__image">{first?.image?.url ? <ProductImage image={first.image} product={{ name: first.name }} /> : <span aria-hidden="true">幽玄</span>}</div>
@@ -285,24 +273,20 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
       {previewRequest ? <RequestPreviewDrawer request={previewRequest} onClose={() => setPreviewRequest(null)} returnLabel="Volver a Cuenta" /> : null}
 
       </> : null}
-      <div className="account-dashboard__section-title" id="datos-cuenta">
+      {activeTab !== "pedidos" && <div className="account-dashboard__section-title" id="datos-cuenta">
         <p className="micro">{activeTab === "datos" ? "Tu información" : activeTab === "seguridad" ? "Protección de cuenta" : "Tus derechos"}</p>
         <h2>{activeTab === "datos" ? "Datos de cuenta." : activeTab === "seguridad" ? "Seguridad." : "Privacidad y control."}</h2>
         <p>{activeTab === "datos" ? "Mantén actualizados tus datos de contacto." : activeTab === "seguridad" ? "Gestiona el acceso a tu cuenta." : "Consulta y administra la información que conservamos."}</p>
-      </div>
+      </div>}
       <div className="account-dashboard__grid">
-        {activeTab === "datos" ? <>{profile}        <section className="account-card account-card--email">
-          <p className="micro">Correo</p>
-          <h2>Cambiar correo</h2>
-          <p className="status">Te enviaremos un enlace al correo nuevo. El cambio se aplica al confirmarlo.</p>
-          <form className="cuenta-form" onSubmit={handleEmail}>
-            <label className="field">Contraseña actual<PasswordField name="password" required autoComplete="current-password" /></label>
-            <label className="field">Correo nuevo<input name="newEmail" type="email" required autoComplete="email" /></label>
-            <div className="form-foot"><button className="button" type="submit">Enviar enlace</button></div>
+        {activeTab === "datos" && <section className="account-card">
+          <h2>Perfil de coleccionista</h2>
+          <form className="cuenta-form" onSubmit={handleName}>
+            <label className="field">Nombre<input name="name" defaultValue={session.name} autoComplete="name" minLength={2} maxLength={120} required/></label>
+            <label className="field">Correo de acceso<input type="email" readOnly value={session.email}/></label>
+            <button className="button">Guardar cambios</button>
           </form>
-        </section>
-
-</> : null}
+        </section>}
         {activeTab === "seguridad" ?         <section className="account-card account-card--security">
           <p className="micro">Seguridad</p>
           <h2>Cambiar contraseña</h2>
@@ -314,7 +298,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px}
         </section>
 
  : null}
-        {activeTab === "privacidad" ? <>{exportCard}        <section className="account-card account-card--danger">
+        {activeTab === "privacidad" ? <><section className="account-card"><h2>Tu archivo personal</h2><p>Revisa tus datos y descarga una copia para conservarla.</p><div className="form-foot"><button className="btn" onClick={handleExport}>Preparar informe</button></div></section><section className="account-card account-card--danger">
           <p className="micro">Decisión irreversible</p>
           <h2>Eliminar mi cuenta</h2>
           <p className="status">Tu cuenta se borra y tus solicitudes quedan anonimizadas. Esta acción no se puede deshacer.</p>

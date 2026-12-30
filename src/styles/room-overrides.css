@@ -74,20 +74,8 @@
 .edition-arrivals[data-surface="showa"] .edition-product__copy small { color: var(--fg-muted); }
 .edition-arrivals[data-surface="showa"] .edition-product__price { color: var(--fg); }
 
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 89;
-  pointer-events: none;
-  background: linear-gradient(130deg, transparent 30%, var(--link) 50%, transparent 70%);
-  opacity: 0;
-  animation: room-ink-sweep .65s ease-out both;
-}
-@keyframes room-ink-sweep {
-  0% { opacity: .18; transform: translateX(-100%); }
-  100% { opacity: 0; transform: translateX(100%); }
-}
+/* Evita capas de transición fijas que permanecen visibles si una pestaña
+   en segundo plano pausa la animación. */
 @media (max-width: 900px) {
   :root[data-surface="ma"] .admin-pill { display: none; }
 }
@@ -153,16 +141,9 @@ body::before {
 :root[data-surface="ma"] .cart-page, :root[data-surface="ma"] .cuenta-page, :root[data-surface="ma"] .admin-page { background: transparent; }
 @media (prefers-reduced-motion: reduce) { :root[data-surface="showa"] .catalog-product-grid .product-card { transition: none; } }
 
-/* Transición nativa cuando el navegador la admite y entrada CSS como fallback SPA. */
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: yugen-view-out .22s ease both; }
-::view-transition-new(root) { animation: yugen-view-in .34s ease both; }
-@keyframes yugen-view-out { to { opacity: 0; } }
-@keyframes yugen-view-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-#main { animation: yugen-view-in .3s ease both; }
-@media(prefers-reduced-motion:reduce) {
-  #main,::view-transition-old(root),::view-transition-new(root) { animation: none; }
-}
+/* El contenido se muestra sin depender de animaciones de entrada: algunas
+   ventanas en segundo plano pausan la animación y dejaban toda la página invisible. */
+#main { animation: none; }
 
 /* Bruma nocturna en capas: el contenido queda por encima de la luz difusa. */
 :root[data-surface="night"] .edition-home { position: relative; isolation: isolate; overflow: clip; }

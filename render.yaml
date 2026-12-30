@@ -23,7 +23,7 @@ services:
       - key: ADMIN_SESSION_SECRET
         generateValue: true
       - key: ADMIN_BOOTSTRAP_EMAIL
-        sync: false
+        value: yeshuah27rafa@gmail.com
       - key: ADMIN_BOOTSTRAP_TOKEN
         generateValue: true
       - key: CUSTOMER_SESSION_SECRET

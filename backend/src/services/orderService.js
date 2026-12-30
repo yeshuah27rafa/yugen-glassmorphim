@@ -168,7 +168,10 @@ async function transitionOrder({ orderId, adminId, to, note = "" }) {
     await session.withTransaction(async () => {
       const order = await Order.findById(orderId).session(session);
       if (order === null) throw new AppError(404, "No encontramos ese pedido.", "ORDER_NOT_FOUND");
-      if ((TRANSITIONS[order.status] || []).includes(to) === false) {
+      if (["payment_review", "payment_rejected", "confirmed"].includes(to) ||
+          (to === "ready_for_pickup" && order.delivery.method !== "pickup") ||
+          (to === "in_transit" && order.delivery.method === "pickup") ||
+          (TRANSITIONS[order.status] || []).includes(to) === false) {
         throw new AppError(409, `No se puede cambiar el pedido de ${order.status} a ${to}.`, "ORDER_STATE_CONFLICT");
       }
       const from = order.status;

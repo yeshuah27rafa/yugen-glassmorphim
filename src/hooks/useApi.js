@@ -5,6 +5,8 @@ import { apiGet } from "../api/client.js";
 
 const apiCache = new Map();
 const CACHE_MAX_AGE = 30000;
+const canCache = path => !path.startsWith("/admin/") && !path.startsWith("/cuenta/");
+if (typeof window !== "undefined") window.addEventListener("yugen:catalog-updated", () => apiCache.clear());
 
 function cachedState(path) {
   const cached = apiCache.get(path);
@@ -37,7 +39,7 @@ export function useApi(path) {
 
     apiGet(path, { signal: controller.signal })
       .then((data) => {
-        apiCache.set(path, { data, updatedAt: Date.now() });
+        if (canCache(path)) apiCache.set(path, { data, updatedAt: Date.now() });
         if (active) setState({ status: "ready", data, error: "", httpStatus: 200, stale: false });
       })
       .catch((error) => {

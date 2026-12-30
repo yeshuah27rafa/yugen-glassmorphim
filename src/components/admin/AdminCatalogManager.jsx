@@ -29,6 +29,7 @@ export default function AdminCatalogManager() {
   const [deleteTarget, setDeleteTarget] = useState(null);
 
   function edit(category) {
+    window.scrollTo(0,0);
     setEditing(category ? category._id : "new");
     setDraft(toDraft(category));
     setFeedback({ kind: "", text: "" });

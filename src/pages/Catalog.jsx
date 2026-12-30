@@ -19,13 +19,13 @@ export function Sort({ value, change }) {
   </label>;
 }
 export default function Catalog() {
-  const { products, categories } = useShop();
+  const { products, categories, collections, workState } = useShop();
   const [params, set] = useSearchParams();
   const [expanded, toggle] = useState(false);
   const q = params.get("q") || "";
   const ceiling = Math.max(1, ...products.map(p => Math.ceil(p.price)));
   const price = params.has("max") ? Number(params.get("max")) : ceiling;
-  const types = groups([...categories.map(c => c.slug), ...products.map(p => p.category)]);
+  const types = groups([...categories.map(c => c.slug), ]);
   const title = slug => categories.find(c => c.slug === slug)?.name || slug;
   const active = (key,value) => params.getAll(key).includes(value);
   const matches = (key,value) => !params.has(key) || active(key,value);
@@ -38,12 +38,12 @@ export default function Catalog() {
     set(next, { replace: key === "max" });
   }
   const visible = sorted(products.filter(p =>
-    matches("categoria",p.category) && matches("coleccion",p.collection?.slug) && matches("formato",kind(p)) &&
+    matches("categoria",p.category) && matches("obra",p.work?.slug) && (!params.has("coleccion") || p.collections.some(c => active("coleccion",c.slug))) && matches("formato",kind(p)) &&
     (!params.has("max") || (p.price != null && p.price <= price)) &&
     (!params.has("stock") || stock(p) > 0) &&
     (!params.has("ultimas") || (stock(p) > 0 && stock(p) <= 4)) &&
     (!params.has("pedido") || p.availability === "pedido_exterior") &&
-    normalize([p.name,p.work?.title,p.format,p.collection?.name,p.category,p.sku].join(" ")).includes(normalize(q))
+    normalize([p.name,p.work?.title,p.format,...p.collections.map(c=>c.name),p.category,p.sku].join(" ")).includes(normalize(q))
   ), params.get("orden"));
   function filter(key,value,label,n) {
     return <label key={value}><input type="checkbox" checked={active(key,value)} onChange={() => update(key,value,true)}/>{label}{n != null && <span>({n})</span>}</label>;
@@ -61,7 +61,8 @@ export default function Catalog() {
       <button className="btn filters-toggle" aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal/>{expanded ? "Ver resultados" : "Filtros y orden"}</button>
       <aside className={"panel filters" + (expanded ? " expanded" : "")}>
         <fieldset><legend>Filtros / Categoría</legend>{types.map(t => filter("categoria",t,title(t),products.filter(p => p.category === t).length))}</fieldset>
-        <fieldset><legend>Colección</legend>{groups(products.map(p => p.collection?.slug)).map(slug => filter("coleccion",slug,products.find(p => p.collection?.slug === slug).collection.name))}</fieldset>
+        <fieldset><legend>Obra</legend>{workState.data?.map(w => filter("obra",w.slug,w.name))}</fieldset>
+        <fieldset><legend>Colección</legend>{collections.map(c => filter("coleccion",c.slug,c.name))}</fieldset>
         <fieldset><legend>Formato</legend>{groups(products.map(kind)).map(f => filter("formato",f,f))}</fieldset>
         <fieldset><legend>Precio máx. (${price})</legend><input aria-label="Precio máximo" type="range" min="0" max={ceiling} value={price} onChange={e => update("max",+e.target.value === ceiling ? "" : e.target.value)}/></fieldset>
         <fieldset>{filter("stock","1","Solo en stock")}{filter("ultimas","1","Últimas unidades")}{products.some(p => p.availability === "pedido_exterior") && filter("pedido","1","Bajo pedido")}</fieldset>

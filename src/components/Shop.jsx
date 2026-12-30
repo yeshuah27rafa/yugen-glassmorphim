@@ -19,10 +19,15 @@ export const groups = values => [...new Set(values.filter(Boolean))];
 export function ShopProvider({ children }) {
   const catalog = useApi("/products");
   const { data: content } = useApi("/content/home");
-  const { data: collections } = useApi("/collections");
+  const collectionState = useApi("/collections");
+  const workState = useApi("/works");
+  const collections = collectionState.data || [];
   const { data: categories } = useApi("/categories");
-  const products = useMemo(() => (catalog.data || []).slice().sort((a,b) =>
-    Number(b.featured) - Number(a.featured) || a.featuredOrder - b.featuredOrder), [catalog.data]);
+  const products = useMemo(() => (catalog.data || []).map(p => {
+    const memberships = collections.filter(c => c.works?.includes(p.work?._id));
+    return { ...p, collections: memberships, collection: memberships[0] };
+  }).sort((a,b) =>
+    Number(b.featured) - Number(a.featured) || a.featuredOrder - b.featuredOrder), [catalog.data, collectionState.data]);
   const lines = useCart();
   const count = lines.reduce((n, l) => n + l.quantity, 0);
   const total = lines.reduce((n, l) => n + (products.find(p => p._id === l.productId)?.price || 0) * l.quantity, 0);
@@ -50,7 +55,7 @@ export function ShopProvider({ children }) {
     const added = eligible.filter(p => addToCart(p._id, 1, stock(p)).ok).length;
     notify({ text: added + " de " + eligible.length + " piezas nuevas añadidas." + (added < eligible.length ? " La bolsa está llena." : ""), cart: true });
   }
-  return <ShopContext.Provider value={{ products, lines, count, total, add, addSelection, notify, show, catalog, content: content || {}, categories: categories || [], collections: collections || [] }}>
+  return <ShopContext.Provider value={{ products, lines, count, total, add, addSelection, notify, show, catalog, content: content || {}, categories: categories || [], collectionState, workState, collections }}>
     {children}
     {quick && <QuickView p={quick} close={() => show(null)} />}
     {notice && <aside className="toast panel" role="status">

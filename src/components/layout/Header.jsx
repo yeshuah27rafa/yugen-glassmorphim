@@ -43,7 +43,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
       <nav className="s003-header__links" aria-label="Navegación principal">
         <Link to="/catalogo" aria-current={location.pathname.startsWith("/catalogo") ? "page" : undefined}>CATÁLOGO</Link>
         <Link to="/colecciones" aria-current={location.pathname.startsWith("/colecciones") ? "page" : undefined}>COLECCIONES</Link>
-        <Link to="/#obras">OBRAS</Link><Link to="/manifiesto">MANIFIESTO</Link><Link to="/catalogo">TIENDA</Link>
+        <Link to="/obras" aria-current={location.pathname.startsWith("/obras") ? "page" : undefined}>OBRAS</Link><Link to="/manifiesto">MANIFIESTO</Link><Link to="/catalogo">TIENDA</Link>
       </nav>
       <div className="s003-header__actions">
         <button type="button" aria-label="Buscar" onClick={() => setSearchOpen(true)}><Icon name="search" size={17}/></button>
@@ -54,7 +54,7 @@ export default function Header({ works, categories, cartCount, onOpenCart, wishl
       </div>
       <button className="s003-mobile-menu" type="button" onClick={() => setMenuOpen(true)} aria-label="Abrir menú"><Icon name="menu" size={20}/></button>
     </header>
-    <nav className="s003-mobile-nav" aria-label="Navegación móvil"><Link to="/">INICIO</Link><Link to="/catalogo">CATÁLOGO</Link><Link to="/colecciones">OBRAS</Link><Link to="/favoritos">FAVORITOS ({wishlistCount})</Link><button type="button" onClick={onOpenCart}>BOLSA ({cartCount})</button></nav>
+    <nav className="s003-mobile-nav" aria-label="Navegación móvil"><Link to="/">INICIO</Link><Link to="/catalogo">CATÁLOGO</Link><Link to="/obras">OBRAS</Link><Link to="/favoritos">FAVORITOS ({wishlistCount})</Link><button type="button" onClick={onOpenCart}>BOLSA ({cartCount})</button></nav>
     <MenuDrawer open={menuOpen} onClose={closeMenu} categories={categories} works={works} isAdmin={isAdmin}/>
     <Dialog open={searchOpen} title="Buscar en el archivo" description="Encuentra una obra o pieza dentro de Yugen." className="s003-search-dialog" onClose={() => setSearchOpen(false)}>
       <form className="s003-search-form" onSubmit={submitSearch}><label htmlFor="s003-search">¿Qué estás buscando?</label><input id="s003-search" ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nombre de una obra o pieza…"/><button type="submit">Buscar</button></form>

@@ -40,6 +40,8 @@ export default function App() {
       <Route element={<StoreLayout />}>
         <Route index element={<Home />} />
         <Route path="manifiesto" element={<Manifiesto />} />
+        <Route path="obras" element={<Colecciones seriesMode />} />
+        <Route path="obras/:slug" element={<Colecciones seriesMode />} />
         <Route path="colecciones" element={<Colecciones />} />
         <Route path="colecciones/:slug" element={<Colecciones />} />
         <Route path="contacto" element={<Contacto />} />

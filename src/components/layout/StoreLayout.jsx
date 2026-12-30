@@ -10,7 +10,7 @@ function Brand({ home }) {
     <span lang="ja">幽玄</span><span>YŪGEN<small>SANTUARIO{!home && " / ARCHIVO"}</small></span>
   </Link>;
 }
-const sections = [["Catálogo","/catalogo"], ["Colecciones","/colecciones"], ["Obras","/#obras"], ["Manifiesto","/manifiesto"], ["Tienda","/contacto"]];
+const sections = [["Catálogo","/catalogo"], ["Colecciones","/colecciones"], ["Obras","/obras"], ["Manifiesto","/manifiesto"], ["Tienda","/contacto"]];
 function Header() {
   const { count, total, content } = useShop();
   const { count: saved, account } = useWishlist();

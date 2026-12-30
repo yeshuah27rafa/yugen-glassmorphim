@@ -2,33 +2,33 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Card, LoadState, groups, stock, useShop } from "../components/Shop.jsx";
 import { Sort, sorted } from "./Catalog.jsx";
 
-function useGroups() {
-  const { products, collections } = useShop();
-  const series = groups(products.map(p => p.work?.slug)).map(slug => {
-    const work = products.find(p => p.work?.slug === slug).work;
-    return { ...work, name: work.title || work.name, series: true };
-  });
-  return [...collections, ...series].map((item,i) => ({
-    ...item, art: i % 3,
-    pieces: products.filter(p => (item.series ? p.work : p.collection)?.slug === item.slug)
-  })).filter(item => item.pieces.length);
+function useGroups(seriesMode) {
+  const { products, collections, workState } = useShop();
+  return (seriesMode ? workState.data || [] : collections).map((item,i) => ({
+    ...item, art:i%3, series:seriesMode,
+    pieces:products.filter(p => seriesMode ? p.work?._id === item._id : item.works?.includes(p.work?._id))
+  }));
 }
 function Cover({ item }) {
   const url = item.coverImage?.url || item.cover;
   if (url && !url.startsWith("/assets/yugen-samples/works/")) return <img src={url} alt=""/>;
-  if (item.series && !["lain","violet-evergarden"].includes(item.slug)) return <img src={item.pieces[0].mainImage?.url} alt=""/>;
+  if (item.series && item.pieces[0]?.mainImage && !["lain","violet-evergarden"].includes(item.slug)) return <img src={item.pieces[0].mainImage?.url} alt=""/>;
   return <div className={"atlas art-" + (item.slug === "lain" ? 1 : item.slug === "violet-evergarden" ? 2 : item.art)}/>;
 }
-export function CollectionTiles({ compact }) {
-  const items = useGroups().filter(item => !compact || item.showOnHome !== false);
-  return <div className="tiles">{items.slice(0,compact ? 3 : undefined).map(item =>
-    <Link key={item.slug} className="panel tile" to={"/colecciones/" + item.slug}>
-      <Cover item={item}/><div><b>{item.name}</b><small>{item.pieces.length} {item.pieces.length === 1 ? "edición" : "ediciones"} · {item.series ? "Serie" : "Colección"}</small><span>Explorar {item.series ? "serie" : "colección"} →</span></div>
+export function CollectionTiles({ compact, seriesMode = false }) {
+  const items = useGroups(seriesMode).filter(item => !compact || item.showOnHome !== false);
+  return <div className="tiles">{items.map(item =>
+    <Link key={item.slug} className="panel tile" to={(seriesMode ? "/obras/" : "/colecciones/") + item.slug}>
+      <Cover item={item}/><div><b>{item.name}</b><small>{item.pieces.length} {item.pieces.length === 1 ? "edición" : "ediciones"} · {item.series ? "Serie" : (item.works?.length || 0) + (item.works?.length===1 ? " obra" : " obras")}</small><span>Explorar {item.series ? "serie" : "colección"} →</span></div>
     </Link>)}</div>;
 }
-export default function Colecciones() {
+export default function Colecciones({ seriesMode = false }) {
+  const { workState, collectionState } = useShop();
+  const directory = seriesMode ? workState : collectionState;
+  const base = seriesMode ? "/obras" : "/colecciones";
+  const label = seriesMode ? "Obras" : "Colecciones";
   const { slug } = useParams();
-  const items = useGroups();
+  const items = useGroups(seriesMode);
   const item = items.find(x => x.slug === slug);
   const [params,set] = useSearchParams();
   const by = params.get("orden");
@@ -41,12 +41,14 @@ export default function Colecciones() {
   }
   const pieces = sorted((item?.pieces || []).filter(p => !only || stock(p)), by);
   const series = grouped ? groups(pieces.map(p => p.work?.title || "Otras ediciones")) : [""];
+  if (directory.status !== "ready") return <div className="wrap page">{directory.error || "Cargando…"}</div>;
   return <div className="wrap page">
-    <div className="crumb"><Link to="/">Inicio</Link> / <Link to="/colecciones">Colecciones</Link>{item && " / " + item.name}</div>
-    <LoadState>{!slug ? <><h1>Colecciones de autor // 幽玄</h1><CollectionTiles/></> : !item ?
-      <div className="empty">No hay ediciones en esta colección.<Link className="btn" to="/colecciones">Ver colecciones</Link></div> :
+    <div className="crumb"><Link to="/">Inicio</Link> / <Link to={base}>{label}</Link>{item && " / " + item.name}</div>
+    <LoadState>{!slug ? <><h1>{label} // 幽玄</h1><CollectionTiles seriesMode={seriesMode}/>{!items.length && <p>Aún no hay publicaciones.</p>}</> : !item ?
+      <div className="empty">Esta página no está disponible.<Link className="btn" to={base}>Ver {label}</Link></div> :
       <>
-        <div className="collection-cover panel"><Cover item={item}/><div><span className="micro">Yūgen // {item.series ? "Serie" : "Colección"}</span><h1>{item.name}</h1><p>{item.summary || item.description || item.pieces.length + " ediciones en el archivo"}</p></div></div>
+        <div className="collection-cover panel"><Cover item={item}/><div><span className="micro">Yūgen // {item.series ? "Serie" : "Colección"}</span><h1>{item.name}</h1><p>{item.synopsis || item.summary || item.description || item.pieces.length + " ediciones en el archivo"}</p></div></div>
+        {!seriesMode && <div className="chips">{workState.data?.filter(w=>item.works?.includes(w._id)).map(w=><Link key={w._id} className="btn" to={"/obras/"+w.slug}>{w.name} →</Link>)}</div>}
         <div className="toolbar"><b>{pieces.length} ediciones</b>
           {!item.series && <label><input type="checkbox" checked={grouped} onChange={() => change("series",grouped ? "" : "1")}/>Agrupar por serie</label>}
           <label><input type="checkbox" checked={only} onChange={() => change("stock",only ? "" : "1")}/>Solo en stock</label>

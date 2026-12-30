@@ -7,12 +7,12 @@ const { decidePayment, transitionOrder } = require("../services/orderService");
 const { receivePurchase } = require("../services/purchaseService");
 const { proofPath } = require("../services/paymentProofStorage");
 const fs = require("node:fs/promises");
-const { serializeProduct } = require("../services/serializers");
+const { serializeProduct, serializeWork } = require("../services/serializers");
 const { AppError } = require("../services/errors");
 const { requireCsrf, requireSession } = require("../services/sessionService");
 
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i);
-const productSchema = z.object({ name: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), sku: z.string().trim().max(80).optional(), description: z.string().max(8000).optional(), contexto: z.string().max(8000).optional(), category: z.string().trim().min(1).max(80), collection: idSchema.nullable().optional(), work: z.union([idSchema, z.literal("")]).nullable().optional(), priceCents: z.number().int().nonnegative().nullable().optional(), price: z.union([z.number(), z.string().regex(/^\d*(?:\.\d{0,2})?$/)]).nullable().optional(), stock: z.number().int().nonnegative().max(100000).optional(), currency: z.enum(["USD", "PAB"]).optional(), status: z.enum(["draft", "published", "archived"]).optional(), availabilityMode: z.enum(["stock", "preorder", "on_request"]).optional(), availability: z.enum(["en_stock", "agotado", "pedido_exterior"]).optional(), images: z.array(z.object({ url: z.string().max(2000), alt: z.string().max(240).optional(), isMain: z.boolean().optional(), order: z.number().int().nonnegative().optional() })).max(30).optional(), featured: z.boolean().optional(), featuredOrder: z.number().int().nonnegative().optional(), recommended: z.boolean().optional(), recommendedOrder: z.number().int().nonnegative().optional(), specifications: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional(), specs: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional() });
+const productSchema = z.object({ name: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), sku: z.string().trim().max(80).optional(), description: z.string().max(8000).optional(), contexto: z.string().max(8000).optional(), category: z.string().trim().min(1).max(80), format: z.string().max(120).optional(), work: z.union([idSchema, z.literal("")]).nullable().optional(), priceCents: z.number().int().nonnegative().nullable().optional(), price: z.union([z.number(), z.string().regex(/^\d*(?:\.\d{0,2})?$/)]).nullable().optional(), stock: z.number().int().nonnegative().max(100000).optional(), currency: z.enum(["USD", "PAB"]).optional(), status: z.enum(["draft", "published", "archived"]).optional(), availabilityMode: z.enum(["stock", "preorder", "on_request"]).optional(), availability: z.enum(["en_stock", "agotado", "pedido_exterior"]).optional(), images: z.array(z.object({ url: z.string().max(2000), alt: z.string().max(240).optional(), isMain: z.boolean().optional(), order: z.number().int().nonnegative().optional() })).max(30).optional(), featured: z.boolean().optional(), featuredOrder: z.number().int().nonnegative().optional(), recommended: z.boolean().optional(), recommendedOrder: z.number().int().nonnegative().optional(), specifications: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional(), specs: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional() });
 function normalizeProduct(data) {
   const normalized = { ...data };
   if (normalized.priceCents === undefined && normalized.price !== undefined) normalized.priceCents = normalized.price === null || normalized.price === "" ? null : Math.round(Number(normalized.price) * 100);
@@ -45,7 +45,15 @@ function createAdminOperationsRouter(config) {
   }));
   router.put("/catalog/categories/:id", asyncRoute(async (req, res) => {
     if (!idSchema.safeParse(req.params.id).success) throw new AppError(400, "La categoría indicada no es válida.", "INVALID_ID");
-    const category = await Category.findByIdAndUpdate(req.params.id, { $set: parse(categorySchema.partial(), req.body) }, { new: true, runValidators: true });
+    const data = parse(categorySchema.partial(), req.body);
+    const category = await Category.db.transaction(async session => {
+      const old = await Category.findById(req.params.id).session(session);
+      if (!old) return null;
+      if (data.slug && data.slug !== old.slug) {
+        await Product.updateMany({ category: old.slug }, { $set: { category: data.slug } }, { session });
+      }
+      return Category.findByIdAndUpdate(old._id, { $set: data }, { session, new: true, runValidators: true });
+    });
     if (!category) throw new AppError(404, "Categoría no encontrada.", "CATEGORY_NOT_FOUND");
     return res.json(category);
   }));
@@ -58,7 +66,7 @@ function createAdminOperationsRouter(config) {
     return res.status(204).end();
   }));
 
-  const workSchema = z.object({ title: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), year: z.union([z.string().max(12), z.number().int().min(1900).max(2200)]).optional(), synopsis: z.string().max(2000).optional(), cover: z.string().max(2000).optional(), sortOrder: z.number().int().nonnegative().max(9999).optional(), catalogOrder: z.number().int().nonnegative().max(9999).optional(), showOnHome: z.boolean().optional() });
+  const workSchema = z.object({ title: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), year: z.union([z.string().max(12), z.number().int().min(1900).max(2200)]).optional(), synopsis: z.string().max(2000).optional(), cover: z.string().max(2000).optional(), sortOrder: z.number().int().nonnegative().max(9999).optional(), catalogOrder: z.number().int().nonnegative().max(9999).or(z.literal("").transform(() => undefined)).optional(), showOnHome: z.boolean().optional() });
   const normalizeWork = ({ title, sortOrder, catalogOrder, cover, ...data }) => ({ ...data, name: title, order: sortOrder ?? catalogOrder ?? 0, coverImage: { url: cover || "", alt: title }, status: "published" });
   router.get("/obras", asyncRoute(async (req, res) => res.json((await Work.find().sort({ order: 1, name: 1 })).map((work) => serializeWork(work)))));
   router.post("/obras", asyncRoute(async (req, res) => {
@@ -84,16 +92,24 @@ function createAdminOperationsRouter(config) {
   router.delete("/obras/:id", asyncRoute(async (req, res) => {
     if (!idSchema.safeParse(req.params.id).success) throw new AppError(400, "La obra indicada no es válida.", "INVALID_ID");
     if (await Product.exists({ work: req.params.id })) throw new AppError(409, "Desvincula primero las piezas de esta obra.", "WORK_IN_USE");
+    if (await Collection.exists({ works: req.params.id })) throw new AppError(409, "Retira primero la obra de sus colecciones.", "WORK_IN_COLLECTION");
     const work = await Work.findByIdAndDelete(req.params.id);
     if (!work) throw new AppError(404, "Obra no encontrada.", "WORK_NOT_FOUND");
     return res.status(204).end();
   }));
 
-  const collectionSchema = z.object({ name: z.string().trim().min(1).max(160), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), summary: z.string().max(1000).optional(), description: z.string().max(8000).optional(), coverUrl: z.string().max(2000).optional(), coverAlt: z.string().max(240).optional(), status: z.enum(["draft", "published", "archived"]).optional(), order: z.number().int().nonnegative().max(9999).optional(), showOnHome: z.boolean().optional(), startsAt: z.union([z.string().datetime(), z.null()]).optional(), endsAt: z.union([z.string().datetime(), z.null()]).optional() });
+  async function validateWorks(data) {
+    if (!data.works) return;
+    data.works = [...new Set(data.works.map(id => id.toLowerCase()))];
+    if (await Work.countDocuments({ _id: { $in: data.works } }) !== data.works.length)
+      throw new AppError(400, "Alguna obra ya no existe. Actualiza la selección.", "UNKNOWN_WORK");
+  }
+  const collectionSchema = z.object({ works: z.array(idSchema).max(500).optional(), name: z.string().trim().min(1).max(160), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), summary: z.string().max(1000).optional(), description: z.string().max(8000).optional(), coverUrl: z.string().max(2000).optional(), coverAlt: z.string().max(240).optional(), status: z.enum(["draft", "published", "archived"]).optional(), order: z.number().int().nonnegative().max(9999).optional(), showOnHome: z.boolean().optional(), startsAt: z.union([z.string().datetime(), z.null()]).optional(), endsAt: z.union([z.string().datetime(), z.null()]).optional() });
   const serializeCollection = (collection) => { const value = collection.toObject(); return { ...value, title: value.name, cover: value.coverImage?.url || "" }; };
   router.get("/collections", asyncRoute(async (req, res) => res.json((await Collection.find().sort({ order: 1, name: 1 })).map(serializeCollection))));
   router.post("/collections", asyncRoute(async (req, res) => {
     const data = parse(collectionSchema, req.body);
+    await validateWorks(data);
     const collection = await Collection.create({ ...data, coverImage: { url: data.coverUrl || "", alt: data.coverAlt || data.name } });
     await AuditLog.create({ actor: adminId(req), action: "collection_created", entityType: "collection", entityId: collection._id });
     return res.status(201).json(serializeCollection(collection));
@@ -101,6 +117,7 @@ function createAdminOperationsRouter(config) {
   router.put("/collections/:id", asyncRoute(async (req, res) => {
     if (!idSchema.safeParse(req.params.id).success) throw new AppError(400, "La colección indicada no es válida.", "INVALID_ID");
     const data = parse(collectionSchema.partial(), req.body);
+    await validateWorks(data);
     const fields = { ...data };
     delete fields.coverUrl;
     delete fields.coverAlt;
@@ -112,12 +129,15 @@ function createAdminOperationsRouter(config) {
   }));
   router.delete("/collections/:id", asyncRoute(async (req, res) => {
     if (!idSchema.safeParse(req.params.id).success) throw new AppError(400, "La colección indicada no es válida.", "INVALID_ID");
-    if (await Product.exists({ collection: req.params.id })) throw new AppError(409, "Retira primero las piezas de esta colección.", "COLLECTION_IN_USE");
     const collection = await Collection.findByIdAndDelete(req.params.id);
     if (!collection) throw new AppError(404, "Colección no encontrada.", "COLLECTION_NOT_FOUND");
     return res.status(204).end();
   }));
 
+  async function validateProduct(data) {
+    if (data.work && !await Work.exists({ _id: data.work })) throw new AppError(400, "Selecciona una obra existente.", "UNKNOWN_WORK");
+    if (data.category && !await Category.exists({ slug: data.category })) throw new AppError(400, "Selecciona una categoría existente.", "UNKNOWN_CATEGORY");
+  }
   router.get("/products", asyncRoute(async (req, res) => {
     const filter = {};
     if (req.query.status) filter.status = String(req.query.status);
@@ -127,6 +147,7 @@ function createAdminOperationsRouter(config) {
   }));
   router.post("/products", asyncRoute(async (req, res) => {
     const { normalized: data, stock = 0 } = normalizeProduct(parse(productSchema, req.body));
+    await validateProduct(data);
     const product = await Product.create({ ...data, inventory: { onHand: 0, reserved: 0, reorderPoint: 0 } });
     if (stock > 0) await applyMovement({ productId: product._id, kind: "opening_balance", onHandDelta: stock, referenceType: "manual", note: "Existencia inicial del producto.", actorId: adminId(req), actorRole: "admin" });
     await AuditLog.create({ actor: adminId(req), action: "product_created", entityType: "product", entityId: product._id });
@@ -135,6 +156,7 @@ function createAdminOperationsRouter(config) {
   router.put("/products/:id", asyncRoute(async (req, res) => {
     const { normalized: data, stock } = normalizeProduct(parse(productSchema.partial(), req.body));
     if (!idSchema.safeParse(req.params.id).success) throw new AppError(400, "El producto indicado no es válido.", "INVALID_ID");
+    await validateProduct(data);
     const before = await Product.findById(req.params.id);
     if (!before) throw new AppError(404, "Producto no encontrado.", "PRODUCT_NOT_FOUND");
     if (stock !== undefined && stock !== before.inventory.onHand) await applyMovement({ productId: before._id, kind: "correction", onHandDelta: stock - before.inventory.onHand, referenceType: "manual", note: "Ajuste desde el formulario de producto.", actorId: adminId(req), actorRole: "admin" });
@@ -261,7 +283,7 @@ function createAdminOperationsRouter(config) {
     }
     const [customers, orderStats] = await Promise.all([
       Customer.find(filter).sort({ createdAt: -1 }).limit(500).select("name email phone status emailVerifiedAt createdAt lastLoginAt"),
-      Order.aggregate([{ $group: { _id: "$customer", orderCount: { $sum: 1 }, spendCents: { $sum: "$totalCents" } } }])
+      Order.aggregate([{ $group: { _id: "$customer", orderCount: { $sum: 1 }, spendCents: { $sum: { $cond: [{ $eq: ["$payment.status", "verified"] }, "$totalCents", 0] } } } }])
     ]);
     const stats = new Map(orderStats.map((item) => [String(item._id), item]));
     return res.json(customers.map((customer) => ({ ...customer.toObject(), ...stats.get(String(customer._id)) })));
@@ -303,13 +325,18 @@ function createAdminOperationsRouter(config) {
   }));
 
   router.get("/dashboard", asyncRoute(async (req, res) => {
-    const [ordersAwaitingPayment, paymentReview, lowStock, recentOrders, activeSuppliers, customerCount] = await Promise.all([
+    const [ordersAwaitingPayment, paymentReview, lowStock, recentOrders, activeSuppliers, customerCount, biggest, best, sales] = await Promise.all([
       Order.countDocuments({ status: "awaiting_payment" }), Order.countDocuments({ status: "payment_review" }),
       Product.countDocuments({ $expr: { $lte: [{ $subtract: ["$inventory.onHand", "$inventory.reserved"] }, "$inventory.reorderPoint"] }, status: { $ne: "archived" } }),
       Order.find().sort({ createdAt: -1 }).limit(8).select("code customerSnapshot status totalCents currency createdAt payment.status"),
-      Supplier.countDocuments({ status: "active" }), Customer.countDocuments({ status: "active" })
+      Supplier.countDocuments({ status: "active" }), Customer.countDocuments({}),
+      Order.findOne({ "payment.status": "verified" }).sort({ totalCents: -1 }).select("code totalCents currency"),
+      Order.aggregate([{ $match: { "payment.status": "verified" } }, { $unwind: "$items" },
+        { $group: { _id: "$items.product", name: { $first: "$items.nameSnapshot" }, units: { $sum: "$items.quantity" } } },
+        { $sort: { units: -1, name: 1 } }, { $limit: 1 }]),
+      Order.aggregate([{ $match: { "payment.status": "verified" } }, { $group: { _id: null, total: { $sum: "$totalCents" }, count: { $sum: 1 } } }])
     ]);
-    return res.json({ ordersAwaitingPayment, paymentReview, lowStock, recentOrders, activeSuppliers, customerCount });
+    return res.json({ biggest, best: best[0], sales: sales[0], preview: config.seedEmptyPreview, ordersAwaitingPayment, paymentReview, lowStock, recentOrders, activeSuppliers, customerCount });
   }));
   router.get("/activity", asyncRoute(async (req, res) => res.json(await AuditLog.find().sort({ createdAt: -1 }).limit(100).populate("actor", "name email"))));
   const siteContentDefaults = { heroKicker: "YŪGEN SANTUARIO / 幽玄", heroTitle: "Un lugar para las piezas que permanecen.", heroDescription: "Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.", heroImageUrl: "", featuredEyebrow: "OBRAS DESTACADAS // FEATURED WORKS", featuredTitle: "Piezas para detenerse.", manifestoHeading: "La conexión va antes que la categoría.", manifestoBody: "No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo." };
@@ -327,7 +354,7 @@ function createAdminOperationsRouter(config) {
       Order.aggregate([{ $match: { "payment.status": "verified", "payment.reviewedAt": { $gte: since } } }, { $group: { _id: "$currency", count: { $sum: 1 }, revenueCents: { $sum: "$totalCents" } } }]),
       Order.aggregate([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: "$status", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
       Order.aggregate([{ $match: { "payment.status": "verified", "payment.reviewedAt": { $gte: since } } }, { $unwind: "$items" }, { $group: { _id: "$items.product", name: { $first: "$items.nameSnapshot" }, units: { $sum: "$items.quantity" }, revenueCents: { $sum: "$items.lineTotalCents" } } }, { $sort: { units: -1 } }, { $limit: 10 }]),
-      Product.aggregate([{ $match: { status: { $ne: "archived" } } }, { $project: { name: 1, sku: 1, onHand: "$inventory.onHand", reserved: "$inventory.reserved", reorderPoint: "$inventory.reorderPoint", availableUnits: { $subtract: ["$inventory.onHand", "$inventory.reserved"] } } }, { $sort: { availableUnits: 1 } }, { $limit: 20 }]),
+      Product.aggregate([{ $match: { status: { $ne: "archived" } } }, { $project: { name: 1, sku: 1, onHand: "$inventory.onHand", reserved: "$inventory.reserved", reorderPoint: "$inventory.reorderPoint", availableUnits: { $subtract: ["$inventory.onHand", "$inventory.reserved"] } } }, { $match: { $expr: { $lte: ["$availableUnits", "$reorderPoint"] } } }, { $sort: { availableUnits: 1 } }, { $limit: 20 }]),
       Supplier.countDocuments({ status: "active" })
     ]);
     return res.json({ rangeDays: range, sales, ordersByStatus, bestSellers, stock, activeSuppliers: suppliers });

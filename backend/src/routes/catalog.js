@@ -12,7 +12,7 @@ function safeSearch(value) {
 
 function stockQuery(availability) {
   const available = { $subtract: [{ $ifNull: ["$inventory.onHand", 0] }, { $ifNull: ["$inventory.reserved", 0] }] };
-  if (availability === "en_stock") return { $expr: { $gt: [available, 0] } };
+  if (availability === "en_stock") return { availabilityMode: "stock", $expr: { $gt: [available, 0] } };
   if (availability === "agotado") return { $expr: { $lte: [available, 0] }, availabilityMode: { $ne: "preorder" } };
   if (availability === "pedido_exterior") return { availabilityMode: "preorder" };
   return {};
@@ -24,18 +24,19 @@ async function listProducts(query = {}, extraFilter = {}, limit = 0) {
   if (query.q) filter.name = { $regex: safeSearch(query.q), $options: "i" };
   if (query.availability && ["en_stock", "agotado", "pedido_exterior"].includes(String(query.availability))) Object.assign(filter, stockQuery(String(query.availability)));
   if (query.work) {
-    const work = await Work.findOne({ slug: String(query.work).toLowerCase() }).select("_id");
+    const work = await Work.findOne({ slug: String(query.work).toLowerCase(), status: "published" }).select("_id");
     if (!work) return [];
     filter.work = work._id;
   }
   if (query.collection) {
-    const collection = await Collection.findOne({ slug: String(query.collection).toLowerCase(), status: "published" }).select("_id");
+    const collection = await Collection.findOne({ slug: String(query.collection).toLowerCase(), status: "published" }).select("works");
     if (!collection) return [];
-    filter.collection = collection._id;
+    if (filter.work && !collection.works.includes(filter.work)) return [];
+    filter.work ??= { $in: collection.works };
   }
   const requestedSort = String(query.sort || "newest");
   const sort = extraFilter.featured ? { featuredOrder: 1, createdAt: -1 } : extraFilter.recommended ? { recommendedOrder: 1, createdAt: -1 } : SORTS[requestedSort] || SORTS.newest;
-  let result = await Product.find(filter).sort(sort).populate("work", "name slug").populate("collection", "name slug");
+  let result = await Product.find(filter).sort(sort).populate("work", "name slug").select("-collection");
   if (limit > 0) result = result.slice(0, limit);
   return result.map(serializeProduct);
 }
@@ -60,17 +61,17 @@ router.get("/:slug/related", async (req, res, next) => {
   try {
     const product = await Product.findOne({ slug: req.params.slug, status: "published" });
     if (!product) throw new AppError(404, "Producto no encontrado.", "PRODUCT_NOT_FOUND");
-    const sameWork = product.work ? (await Product.find({ status: "published", work: product.work, _id: { $ne: product._id } }).sort(SORTS.newest).limit(4).populate("work", "name slug").populate("collection", "name slug")).map(serializeProduct) : [];
+    const sameWork = product.work ? (await Product.find({ status: "published", work: product.work, _id: { $ne: product._id } }).sort(SORTS.newest).limit(4).populate("work", "name slug").select("-collection")).map(serializeProduct) : [];
     if (sameWork.length >= 4) return res.json(sameWork.slice(0, 4));
     const exclude = [product._id, ...sameWork.map((item) => item._id)];
-    const sameCategory = await Product.find({ status: "published", category: product.category, _id: { $nin: exclude } }).sort(SORTS.newest).limit(4 - sameWork.length).populate("work", "name slug").populate("collection", "name slug");
+    const sameCategory = await Product.find({ status: "published", category: product.category, _id: { $nin: exclude } }).sort(SORTS.newest).limit(4 - sameWork.length).populate("work", "name slug").select("-collection");
     return res.json([...sameWork, ...sameCategory.map(serializeProduct)]);
   } catch (error) { return next(error); }
 });
 
 router.get("/:slug", async (req, res, next) => {
   try {
-    const product = await Product.findOne({ slug: req.params.slug, status: "published" }).populate("work", "name slug").populate("collection", "name slug");
+    const product = await Product.findOne({ slug: req.params.slug, status: "published" }).populate("work", "name slug").select("-collection");
     if (!product) throw new AppError(404, "Producto no encontrado.", "PRODUCT_NOT_FOUND");
     return res.json(serializeProduct(product));
   } catch (error) { return next(error); }
@@ -108,7 +109,7 @@ function createCollectionRouter() {
     try {
       const collection = await Collection.findOne({ slug: String(req.params.slug).toLowerCase(), status: "published" });
       if (!collection) throw new AppError(404, "Colección no encontrada.", "COLLECTION_NOT_FOUND");
-      const products = await Product.find({ collection: collection._id, status: "published" }).sort({ featuredOrder: 1, createdAt: -1 }).populate("work", "name slug");
+      const products = await Product.find({ work: { $in: collection.works }, status: "published" }).sort({ featuredOrder: 1, createdAt: -1 }).populate("work", "name slug");
       return res.json({ ...collection.toObject(), products: products.map(serializeProduct) });
     } catch (error) { return next(error); }
   });

@@ -24,6 +24,7 @@ async function start() {
   if (config.seedEmptyPreview) {
     const { seedEmptyPreview } = require("../scripts/seed-demo");
     await seedEmptyPreview();
+    await require("../scripts/preview-operations").seedOperations();
   }
   const app = createApp(config);
   const server = app.listen(config.port, config.serveWeb && process.env.RENDER_EXTERNAL_URL ? "0.0.0.0" : "127.0.0.1", () => {

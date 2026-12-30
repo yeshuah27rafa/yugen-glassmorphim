@@ -7,7 +7,7 @@ import DataState from "../DataState.jsx";
 import ProductList from "./ProductList.jsx";
 import ProductForm from "./ProductForm.jsx";
 import ConfirmDialog from "../ui/ConfirmDialog.jsx";
-import { Drawer } from "../ui/primitives.jsx";
+
 
 export default function AdminPanel({ email, onLogout, logoutError, initialProductSlug }) {
   const products = useApi("/admin/products");
@@ -21,6 +21,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
   const [formDirty, setFormDirty] = useState(false);
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
 
+  useEffect(() => { if (editing) window.scrollTo(0, 0); }, [editing]);
   const sessionExpired = products.status === "error" && products.httpStatus === 401;
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
     setDeleteBusy(true);
     try {
       await apiDelete(`/admin/products/${pendingDelete._id}`);
-      setNotice({ kind: "success", text: "Pieza eliminada." });
+      setNotice({ kind: "success", text: "Pieza archivada." });
       setPendingDelete(null);
       products.reload();
     } catch (error) {
@@ -111,7 +112,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
           )}
         />
       ) : (
-        <Drawer open={editing !== null} title={editing === "new" ? "Nueva pieza" : `Editar: ${editing.name}`} description={formDirty ? "Hay cambios sin guardar. Guarda o descarta antes de salir." : "Edita la pieza y revisa la vista previa antes de guardar."} onClose={requestClose}>
+        <section className="piece-editor"><button type="button" className="btn-ghost" onClick={requestClose}>← Volver a piezas</button>
           <ProductForm
             product={editing === "new" ? null : editing}
             worksState={works}
@@ -120,7 +121,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
             onCancel={requestClose}
             onDirtyChange={setFormDirty}
           />
-        </Drawer>
+        </section>
       )}
       <ConfirmDialog
         open={discardConfirmOpen}
@@ -133,9 +134,9 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
       />
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Eliminar pieza"
-        description={pendingDelete ? `¿Eliminar "${pendingDelete.name}"? Esta acción no se puede deshacer.` : ""}
-        confirmLabel="Eliminar pieza"
+        title="Archivar pieza"
+        description={pendingDelete ? `¿Archivar "${pendingDelete.name}"? Podrás volver a publicarla desde el editor.` : ""}
+        confirmLabel="Archivar pieza"
         danger
         busy={deleteBusy}
         onConfirm={confirmDelete}

@@ -13,6 +13,7 @@ async function receivePurchase({ purchaseOrderId, receivedQuantities, adminId, n
         throw new AppError(409, "Esta compra no acepta más recepciones.", "PURCHASE_STATE_CONFLICT");
       }
       const quantities = receivedQuantities || {};
+      if (!purchase.items.some(line => quantities[String(line.product)] > 0)) throw new AppError(400, "Indica cuántas unidades llegaron.", "EMPTY_RECEIPT");
       for (const line of purchase.items) {
         const requested = Number(quantities[String(line.product)] || 0);
         if (Number.isInteger(requested) === false || requested < 0 || requested > line.quantityOrdered - line.quantityReceived) {

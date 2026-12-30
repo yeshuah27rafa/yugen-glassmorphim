@@ -1,34 +1,36 @@
+import CategoryArtwork from "../components/home/CategoryArtwork.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import { Box, Layers, Maximize, Palette } from "lucide-react";
-import { Art, Card, LoadState, ProductLink, Stock, dimensions, kind, money, useShop } from "../components/Shop.jsx";
+import { Art, Card, LoadState, Stock, dimensions, kind, money, useShop } from "../components/Shop.jsx";
 import { CollectionTiles } from "./Colecciones.jsx";
 import { preview } from "../api/client.js";
 
 function Feature({ p }) {
-  return <ProductLink p={p} className="panel feature">
-    <Art p={p}/><div><b>{p.work?.title?.replace("Neon Genesis Evangelion","Neon Genesis · 01") || p.name}</b>
+  return <Link to={p.work ? "/obras/"+p.work.slug : "/producto/"+p.slug} className="panel feature">
+    <Art p={p}/><div><b>{p.work?.title || p.name}</b>
       <div className="tags"><span>{p.collection?.name || p.category}</span></div>
-      <small><Layers/>{p.category}</small><small><Palette/>{kind(p)}</small>
+      <small><Layers/>{p.name}</small><small><Palette/>{kind(p)}</small>
       <small><Maximize/>{dimensions(p) || p.name}</small>
       <small><Box/><Stock p={p}/></small>
       <div className="spread"><b>{money(p.price)}</b><small>{p.sku?.replace("DEMO-","")}</small></div>
     </div>
-  </ProductLink>;
+  </Link>;
 }
 
 export default function Home() {
-  const { products, content } = useShop();
+  const { products, content, workState, categories, collections } = useShop();
   const navigate = useNavigate();
   const featured = products.filter(p => p.featured);
   const top = (featured.length ? featured : products).slice(0, 4);
-  const works = (top.every(p => p.sku?.startsWith("DEMO-")) ? [top[0],top[3],top[2],top[1]] : top).filter(Boolean);
+  const works = (workState.data || []).filter(w=>w.showOnHome).map(w=>products.find(p=>p.work?._id===w._id)).filter(Boolean);
+  const homeCategories = categories.filter(c=>c.showOnHome);
   return <>
     <section className="cover">
       <div className="hero">
         <img className="scene" fetchPriority="high" alt="" src={content.heroImageUrl || "/assets/yugen-samples/atardecer.webp"}/>
         <div><h1>{content.heroTitle || "YŪGEN SANTUARIO / 幽玄"}</h1>
           <p>{content.heroDescription || "Edición de coleccionista — Piezas de culto, arte y santuario."}</p>
-          <div className="tags"><Link to="/colecciones">Series de culto</Link>·<Link to="/catalogo">Ediciones limitadas</Link></div>
+          <div className="tags"><Link to="/obras">Series de culto</Link>·<Link to="/catalogo">Ediciones limitadas</Link></div>
           <div className="actions"><Link className="btn ivory" to="/catalogo">Explorar Catálogo</Link><Link className="btn" to="/manifiesto">Ver Manifiesto</Link></div>
         </div>
       </div>
@@ -38,7 +40,8 @@ export default function Home() {
       <section id="obras"><h2 className="micro">{content.featuredEyebrow || "Obras destacadas // Featured works"}</h2>
         <LoadState><div className="features">{works.map(p => <Feature p={p} key={p._id}/>)}</div></LoadState>
       </section>
-      <section><h2>Colecciones de Autor</h2><CollectionTiles compact/></section>
+      {collections.some(c=>c.showOnHome) && <section><h2>Colecciones de Autor</h2><CollectionTiles compact/><Link className="btn" to="/colecciones">Todas las colecciones →</Link></section>}
+      {homeCategories.length>0 && <section><h2>Formas de llevarse una obra</h2><div className="category-links">{homeCategories.map(c=><Link key={c._id} className="panel" to={"/catalogo?categoria="+c.slug}><CategoryArtwork category={c}/><span><b>{c.name}</b><small>{c.description}</small></span></Link>)}</div></section>}
       <section><h2 className="micro">Proceso de archivo y artesanía // Craftsmanship</h2>
         <div className="craft">{["Papel de archivo", "Serigrafía", "Numeración", "Conservación"].map((name,i) =>
           <Link key={name} className="panel" to={"/manifiesto#paso-" + i}><div className={"atlas art-" + (i+4)}/><b>{name}</b></Link>)}</div>

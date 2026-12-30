@@ -45,6 +45,7 @@ async function apiRequest(path, method, body, csrf, options = {}) {
     error.data = data;
     throw error;
   }
+  if (method !== "GET" && path.startsWith("/admin/")) window.dispatchEvent(new Event("yugen:catalog-updated"));
   return data;
 }
 

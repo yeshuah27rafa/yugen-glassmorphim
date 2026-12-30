@@ -73,7 +73,7 @@ export default function ProductList({ products, categories = [], onEdit, onDelet
             <tbody>
               {filtered.map((product) => (
                 <tr key={product._id}>
-                  <td data-label="Pieza"><span className={styles.productCell}><span className={styles.thumbnail}><ProductImage image={product.mainImage || product.images.find((image) => image.isMain) || product.images[0]} product={product}/></span><span><strong>{product.name}</strong><small className="admin-table__sub">{product.slug}</small></span></span></td>
+                  <td data-label="Pieza"><span className={styles.productCell}><span className={styles.thumbnail}><ProductImage image={product.mainImage || product.images.find((image) => image.isMain) || product.images[0]} product={product}/></span><span><strong>{product.name}</strong><small className="admin-table__sub">{product.slug} · {{published:"Publicada",archived:"Archivada",draft:"Borrador"}[product.status]}</small></span></span></td>
                   <td data-label="Categoría">{labelBySlug[product.category] || categoryLabel(product.category)}</td>
                   <td data-label="Obra">{product.work ? product.work.title : "—"}</td>
                   <td data-label="Precio">{formatPrice(product.price)}</td>
@@ -82,7 +82,7 @@ export default function ProductList({ products, categories = [], onEdit, onDelet
                   <td data-label="Recomendación · orden">{product.recommended ? `Sí · ${product.recommendedOrder ?? 0}` : "No"}</td>
                   <td data-label="Acciones" className="admin-table__actions">
                     <button type="button" className="link-button" onClick={() => onEdit(product)}>Editar</button>
-                    <button type="button" className="link-button link-button--danger" onClick={() => onDelete(product)}>Eliminar</button>
+                    <button type="button" className="link-button link-button--danger" onClick={() => onDelete(product)}>Archivar</button>
                   </td>
                 </tr>
               ))}

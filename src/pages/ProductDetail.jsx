@@ -12,7 +12,7 @@ function Detail({ p }) {
   const [view, setView] = useState(0);
   const [zoom, setZoom] = useState(false);
   const max = Math.min(stock(p),10) - (lines.find(l => l.productId === p._id)?.quantity || 0);
-  const back = state?.origin?.startsWith("/colecciones") || state?.origin?.startsWith("/catalogo") ? state.origin : "/catalogo";
+  const back = state?.origin?.startsWith("/obras/") || state?.origin?.startsWith("/colecciones") || state?.origin?.startsWith("/catalogo") ? state.origin : "/catalogo";
   const images = [p.mainImage,...(p.images || []).filter(i => i.url !== p.mainImage?.url)];
   const modes = ["Plano general","Detalle","Enmarcado",...images.slice(1).map((_,i) => "Imagen " + (i+2))];
   const image = images[view > 2 ? view-2 : 0];
@@ -22,8 +22,8 @@ function Detail({ p }) {
   }
   const contact = "/contacto?pieza=" + encodeURIComponent(p.name);
   return <>
-    <div className="crumb"><Link to="/catalogo">Catálogo</Link> / {p.collection && <><Link to={"/colecciones/" + p.collection.slug}>{p.collection.name}</Link> / </>}{p.name}</div>
-    <Link className="btn back" to={back}><ArrowLeft/> Volver {back.startsWith("/colecciones") ? "a la colección" : "al catálogo"}</Link>
+    <div className="crumb"><Link to="/catalogo">Catálogo</Link> / {p.work && <><Link to={"/obras/" + p.work.slug}>{p.work.title}</Link> / </>}{p.name}</div>
+    <Link className="btn back" to={back}><ArrowLeft/> Volver {back.startsWith("/colecciones") ? "a la colección" : back.startsWith("/obras") ? "a la obra" : "al catálogo"}</Link>
     <div className="detail">
       <div>
         <button className={"gallery panel mount-" + frame + (view === 1 ? " closeup" : "")} aria-label="Ampliar imagen" onClick={() => setZoom(true)}>

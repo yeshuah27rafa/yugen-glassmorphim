@@ -1,7 +1,7 @@
 // components/DataState.jsx
 // Muestra carga, error o vacío antes de renderizar datos. El error indica el motivo real (código HTTP incluido).
 export default function DataState({ state, emptyText, render }) {
-  if (state.status === "loading") {
+  if (state.status === "loading" || state.status === "idle") {
     return <p className="status status--loading" role="status">Cargando…</p>;
   }
   if (state.status === "error") {
@@ -16,7 +16,7 @@ export default function DataState({ state, emptyText, render }) {
       </p>
     );
   }
-  if (state.data.length === 0) {
+  if (state.data?.length === 0) {
     return <div className="status">{emptyText}</div>;
   }
   return render(state.data);

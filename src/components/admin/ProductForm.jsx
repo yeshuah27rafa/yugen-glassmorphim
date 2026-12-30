@@ -6,28 +6,27 @@ import { apiPost, apiPut } from "../../api/client.js";
 const MAX_IMAGES = 8;
 const MAX_SPECS = 10;
 const AVAILABILITY_CHOICES = [
-  { value: "en_stock", label: "En stock" },
-  { value: "pedido_exterior", label: "Pedido al exterior" },
-  { value: "agotado", label: "Agotado" }
+  { value: "en_stock", label: "Según existencias" },
+  { value: "pedido_exterior", label: "Pedido al exterior" }
 ];
 
 // Convierte la pieza de la API en un borrador editable. Una pieza nueva empieza con valores por defecto.
 function toDraft(product) {
   if (product === null) {
     return {
-      name: "", slug: "", category: "pin", work: "", price: "", stock: 0,
+      name: "", slug: "", format: "", category: "pin", work: "", price: "", stock: 0,
       availability: "en_stock", status: "draft", description: "", contexto: "", featured: false, recommended: false, featuredOrder: 0, recommendedOrder: 0,
       images: [{ url: "", alt: "", isMain: true }], specs: []
     };
   }
   return {
     name: product.name,
-    slug: product.slug,
+    slug: product.slug, format: product.format || "",
     category: product.category,
     work: product.work ? product.work._id : "",
     price: product.price === null ? "" : String(product.price),
     stock: product.stock,
-    availability: product.availability,
+    availability: product.availabilityMode === "preorder" ? "pedido_exterior" : "en_stock",
     status: product.status || "draft",
     description: product.description || "",
     contexto: product.contexto || "",
@@ -137,10 +136,16 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
     setSending(true);
     setError("");
     try {
+      const slug = draft.slug.trim() || draft.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const images = draft.images.filter(i => i.url.trim());
+      if (images.length && !images.some(i => i.isMain)) images[0] = { ...images[0], isMain: true };
+      const payload = { ...draft, slug, stock: Number(draft.stock), images };
+      if (!isNew && draft.availability === initialDraft.availability) delete payload.availability;
+      if (!isNew && payload.stock === product.stock) delete payload.stock;
       if (isNew) {
-        await apiPost("/admin/products", draft);
+        await apiPost("/admin/products", payload);
       } else {
-        await apiPut(`/admin/products/${product._id}`, draft);
+        await apiPut(`/admin/products/${product._id}`, payload);
       }
       setInitialDraft(draft);
       onSaved();
@@ -193,7 +198,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
             required
             disabled={worksReady === false}
           >
-            <option value="">{worksReady ? "Sin obra · selección general" : "Cargando obras…"}</option>
+            <option value="">{worksReady ? "Selecciona una obra" : "Cargando obras…"}</option>
             {works.map((work) => (
               <option key={work._id} value={work._id}>{work.title}</option>
             ))}
@@ -206,6 +211,9 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
           ) : null}
         </label>
         <label className="field">
+          Formato<input value={draft.format} maxLength={120} onChange={event => setField("format", event.target.value)} placeholder="Serigrafía · 120 × 180 mm"/>
+        </label>
+        <label className="field">
           Precio (USD, vacío = consultar)
           <input
             type="number"
@@ -216,7 +224,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
           />
         </label>
         <label className="field">
-          Stock
+          Existencias físicas ({product?.reserved || 0} reservadas)
           <input
             type="number"
             min="0"
@@ -226,7 +234,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
           />
         </label>
         <label className="field">
-          Disponibilidad
+          Disponibilidad · 0 unidades para agotar
           <select value={draft.availability} onChange={(event) => setField("availability", event.target.value)}>
             {AVAILABILITY_CHOICES.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>

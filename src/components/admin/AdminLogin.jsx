@@ -52,7 +52,7 @@ export default function AdminLogin({ onLogin, firstAdmin }) {
       {showSetup ? <form className="admin-stack" onSubmit={createFirstAdmin}>
         <p className="status">Configura la cuenta propietaria del entorno de prueba. El correo ya está definido para este preview.</p>
         <label className="field">Nombre<input name="name" required minLength="2" maxLength="160" autoComplete="name" /></label>
-        <label className="field">Correo de administración<input value={firstAdmin.email} readOnly /></label>
+        <p className="status">Se usará el correo propietario configurado en Render.</p>
         <label className="field">Código de configuración<input name="token" type="password" required minLength="32" maxLength="256" autoComplete="off" /></label>
         <label className="field">Crea una contraseña (mínimo 12 caracteres)<PasswordField name="password" required minLength={12} maxLength={128} autoComplete="new-password" /></label>
         <div className="form-foot"><button className="button" type="submit" disabled={sending}>{sending ? "Creando…" : "Crear cuenta propietaria"}</button><button className="btn-ghost" type="button" onClick={() => { setShowSetup(false); setError(""); }}>Volver al acceso</button><p className="status status--error" role="alert">{error}</p></div>

@@ -21,7 +21,9 @@ const schema = z.object({
 });
 
 function readConfig(env = process.env) {
-  const parsed = schema.safeParse(env);
+  const serveWeb = env.YUGEN_SERVE_WEB === "1";
+  const renderOrigin = serveWeb && env.RENDER_EXTERNAL_URL ? new URL(env.RENDER_EXTERNAL_URL).origin : undefined;
+  const parsed = schema.safeParse({ ...env, FRONTEND_ORIGINS: env.FRONTEND_ORIGINS || renderOrigin });
   if (!parsed.success) {
     const details = parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
     throw new Error(`Configuración inválida para Yūgen Renovación: ${details}`);
@@ -37,6 +39,8 @@ function readConfig(env = process.env) {
     throw new Error("Las claves de sesión de administración y clientes deben ser distintas.");
   }
   return {
+    serveWeb,
+    seedEmptyPreview: env.YUGEN_SEED_EMPTY_PREVIEW === "1" && config.MONGODB_DB_NAME === "yugen_renovacion_preview",
     nodeEnv: config.NODE_ENV,
     port: config.PORT,
     appId: config.APP_ID,

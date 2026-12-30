@@ -1,3 +1,4 @@
+const path = require("node:path");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
@@ -17,6 +18,10 @@ function createApp(config) {
   if (config.trustProxy > 0) app.set("trust proxy", config.trustProxy);
   app.disable("x-powered-by");
   app.use(helmet());
+  if (config.serveWeb) app.use((req, res, next) => {
+    res.set("X-Robots-Tag", "noindex, nofollow");
+    next();
+  });
   app.use(cors({
     origin(origin, callback) {
       if (!origin || config.origins.includes(origin)) return callback(null, true);
@@ -50,6 +55,15 @@ function createApp(config) {
   });
 
   app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada." }));
+  if (config.serveWeb) {
+    const dist = path.resolve(__dirname, "../../dist");
+    app.use(express.static(dist, { index: false, dotfiles: "ignore" }));
+    app.get("/{*route}", (req, res, next) => {
+      if (path.extname(req.path) || !req.accepts("html")) return next();
+      res.set("Cache-Control", "no-cache");
+      return res.sendFile(path.join(dist, "index.html"));
+    });
+  }
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.type === "entity.parse.failed") return res.status(400).json({ error: "La solicitud JSON no es válida." });
@@ -61,7 +75,7 @@ function createApp(config) {
     }
     if (error.code === 11000) return res.status(409).json({ error: "El registro ya existe.", code: "DUPLICATE_RECORD" });
     if (error.name === "ValidationError" || error.name === "ZodError") return res.status(400).json({ error: "Los datos enviados no son válidos.", code: "VALIDATION_FAILED" });
-    console.error("Error de API", { name: error.name, message: error.message });
+    console.error("Error de API", { name: error.name, code: error.code });
     return res.status(500).json({ error: "No pudimos completar la solicitud.", code: "INTERNAL_ERROR" });
   });
   return app;

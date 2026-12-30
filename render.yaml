@@ -1,15 +1,17 @@
+# Plantilla para un entorno nuevo. El servicio de pruebas se gestiona desde Render.
 services:
   - type: web
-    name: yugen-integral-preview-api
+    name: yugen-santuario-pruebas
     runtime: node
-    rootDir: backend
+    branch: renovacion-integral-redesign
+    region: virginia
     plan: free
-    buildCommand: npm ci
-    startCommand: npm start
+    buildCommand: npm ci --include=dev && npm run build && npm ci --prefix backend --omit=dev
+    startCommand: npm start --prefix backend
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: 24.13.1
+        value: "24.13.1"
       - key: NODE_ENV
         value: production
       - key: APP_ID
@@ -18,12 +20,10 @@ services:
         sync: false
       - key: MONGODB_DB_NAME
         value: yugen_renovacion_preview
-      - key: FRONTEND_ORIGINS
-        sync: false
       - key: ADMIN_SESSION_SECRET
         generateValue: true
       - key: ADMIN_BOOTSTRAP_EMAIL
-        value: yeshuah27rafa@gmail.com
+        sync: false
       - key: ADMIN_BOOTSTRAP_TOKEN
         generateValue: true
       - key: CUSTOMER_SESSION_SECRET
@@ -34,20 +34,7 @@ services:
         value: lax
       - key: TRUST_PROXY
         value: "1"
-      - key: YAPPY_RECEIVER_NAME
-        value: ""
-      - key: YAPPY_RECEIVER_PHONE
-        value: ""
-
-  - type: web
-    name: yugen-integral-preview
-    runtime: static
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        sync: false
+      - key: YUGEN_SERVE_WEB
+        value: "1"
+      - key: YUGEN_SEED_EMPTY_PREVIEW
+        value: "1"

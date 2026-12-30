@@ -1,4 +1,4 @@
-require("dotenv").config();
+if (require.main === module) require("dotenv").config();
 const mongoose = require("mongoose");
 const { readConfig } = require("../src/config/env");
 const { Category, Collection, Product, SiteContent, Work } = require("../src/models");
@@ -33,18 +33,24 @@ async function seed() {
     throw new Error("La carga demo requiere una base dev/preview y YUGEN_ALLOW_DEMO_DATA=1.");
   }
   await mongoose.connect(config.mongoUri, { dbName: config.mongoDbName, appName: "yugen-preview-demo-seed" });
+  await insertDemoCatalog();
+  console.log("Catálogo de demostración listo en", config.mongoDbName);
+  await mongoose.disconnect();
+}
+
+async function insertDemoCatalog(session) {
   const workIds = new Map();
   for (const [index, work] of demoWorks.entries()) {
-    const result = await Work.findOneAndUpdate({ slug: work.slug }, { $set: { ...work, order: index + 1, showOnHome: true, status: "published" } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
+    const result = await Work.findOneAndUpdate({ slug: work.slug }, { $setOnInsert: { ...work, order: index + 1, showOnHome: true, status: "published" } }, { session, upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
     workIds.set(work.slug, result._id);
   }
   for (const category of demoCategories) {
-    await Category.findOneAndUpdate({ slug: category.slug }, { $set: { ...category, active: true, showOnHome: true, seed: category.name } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
+    await Category.findOneAndUpdate({ slug: category.slug }, { $setOnInsert: { ...category, active: true, showOnHome: true, seed: category.name } }, { session, upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
   }
-  const collection = await Collection.findOneAndUpdate({ slug: "archivo-nocturno" }, { $set: { name: "Archivo Nocturno", summary: "Ediciones seleccionadas del archivo Yūgen.", status: "published", showOnHome: true, order: 1 } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
+  const collection = await Collection.findOneAndUpdate({ slug: "archivo-nocturno" }, { $setOnInsert: { name: "Archivo Nocturno", summary: "Ediciones seleccionadas del archivo Yūgen.", status: "published", showOnHome: true, order: 1 } }, { session, upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
   for (const [index, product] of demoProducts.entries()) {
     const { workSlug, stock, image, ...fields } = product;
-    await Product.findOneAndUpdate({ slug: product.slug }, { $set: {
+    await Product.findOneAndUpdate({ slug: product.slug }, { $setOnInsert: {
       ...fields,
       work: workIds.get(workSlug),
       collection: collection._id,
@@ -56,23 +62,40 @@ async function seed() {
       recommendedOrder: index + 1,
       description: "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen.",
       contexto: "Contenido de demostración para revisar el catálogo y la ficha de producto."
-    } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
+    } }, { session, upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
   }
-  await SiteContent.findOneAndUpdate({ key: "main" }, { $set: {
+  await SiteContent.findOneAndUpdate({ key: "main" }, { $setOnInsert: {
     heroKicker: "EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO",
     heroTitle: "YŪGEN SANTUARIO / 幽玄",
     heroDescription: "Edición de coleccionista — Piezas de culto, arte y santuario.",
-    heroImageUrl: "/assets/yugen-samples/home-hero-detail.jpg",
+    heroImageUrl: "",
     featuredEyebrow: "OBRAS DESTACADAS // FEATURED WORKS",
     featuredTitle: "Piezas para detenerse.",
-    manifestoHeading: "No replicamos mercancía; custodiamos piezas de archivo numeradas bajo curaduría artesanal.",
+    manifestoHeading: "Conservamos piezas de archivo numeradas bajo curaduría artesanal.",
     manifestoBody: "Yūgen reúne piezas de archivo de edición limitada, elegidas por el vínculo que mantienen con sus obras."
-  } }, { upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
-  console.log(`Catálogo de demostración listo en ${config.mongoDbName}: ${demoProducts.length} productos.`);
-  await mongoose.disconnect();
+  } }, { session, upsert: true, returnDocument: "after", setDefaultsOnInsert: true });
 }
 
-seed().catch(async (error) => {
+// Una marca en la misma transacción evita repoblar el catálogo tras una edición o un reinicio.
+async function seedEmptyPreview() {
+  if (mongoose.connection.name !== "yugen_renovacion_preview") throw new Error("Base no autorizada para demostración.");
+  const marks = mongoose.connection.collection("preview_setup");
+  const key = { _id: "catalog-v1" };
+  if (await marks.findOne(key)) return;
+  for (const model of [Work, Category, Collection, Product, SiteContent]) await model.init();
+  await mongoose.connection.transaction(async session => {
+    if (await marks.findOne(key, { session })) return;
+    let empty = true;
+    for (const model of [Work, Category, Collection, Product, SiteContent]) {
+      if (await model.exists({}).session(session)) { empty = false; break; }
+    }
+    if (empty) await insertDemoCatalog(session);
+    await marks.insertOne({ ...key, inserted: empty, at: new Date() }, { session });
+  });
+}
+module.exports = { seedEmptyPreview };
+
+if (require.main === module) seed().catch(async (error) => {
   console.error("No se pudo cargar el catálogo demo:", error.message);
   await mongoose.disconnect().catch(() => {});
   process.exit(1);

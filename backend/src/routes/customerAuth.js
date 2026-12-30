@@ -159,7 +159,7 @@ function createCustomerAuthRouter(config) {
 
   router.put("/favoritos", session, requireCsrf(), async (req, res, next) => {
     try {
-      const parsed = z.object({ productIds: z.array(z.string().regex(/^[a-f\\d]{24}$/i)).max(200) }).safeParse(req.body);
+      const parsed = z.object({ productIds: z.array(z.string().regex(/^[a-f\d]{24}$/i)).max(200) }).safeParse(req.body);
       if (!parsed.success) throw new AppError(400, "La lista de deseos no es válida.", "INVALID_WISHLIST");
       const ids = [...new Set(parsed.data.productIds)];
       const products = await Product.find({ _id: { $in: ids }, status: "published" }).select("_id");
@@ -200,16 +200,22 @@ function createCustomerAuthRouter(config) {
     } catch (error) { return next(error); }
   });
 
-  router.post("/pedidos", session, requireCsrf(), async (req, res, next) => {
+  function requirePaymentSetup(req, res, next) {
+    if (!config.yappyReceiver.name && !config.yappyReceiver.phone) {
+      return res.status(503).json({ error: "Los pedidos y pagos están desactivados hasta configurar Yappy.", code: "PAYMENTS_DISABLED" });
+    }
+    next();
+  }
+  router.post("/pedidos", session, requireCsrf(), requirePaymentSetup, async (req, res, next) => {
     try {
-      const parsed = z.object({ items: z.array(z.object({ productId: z.string().regex(/^[a-f\d]{24}$/i), quantity: z.number().int().positive().max(20) })).min(1).max(30), delivery: z.object({ method: z.enum(["pickup", "local_delivery", "national_shipping"]), addressSnapshot: z.record(z.string(), z.unknown()).optional(), instructions: z.string().max(1000).optional() }) }).safeParse(req.body);
+      const parsed = z.object({ items: z.array(z.object({ productId: z.string().regex(/^[a-f\d]{24}$/i), quantity: z.number().int().positive().max(20) })).min(1).max(30), delivery: z.object({ method: z.enum(["pickup", "local_delivery", "national_shipping"]), addressSnapshot: z.record(z.string(), z.unknown()).nullish(), instructions: z.string().max(1000).optional() }) }).safeParse(req.body);
       if (!parsed.success) throw new AppError(400, "Revisa las piezas y el método de entrega.", "INVALID_ORDER");
       const order = await createOrder({ customerId: req.auth.subject._id, ...parsed.data, deliveryFees: config.deliveryFees });
       return res.status(201).json(order);
     } catch (error) { return next(error); }
   });
 
-  router.post("/pedidos/:id/pago", session, requireCsrf(), proofUpload.single("proof"), async (req, res, next) => {
+  router.post("/pedidos/:id/pago", session, requireCsrf(), requirePaymentSetup, proofUpload.single("proof"), async (req, res, next) => {
     let newProof = null;
     try {
       if (!mongoose.isValidObjectId(req.params.id)) throw new AppError(400, "El pedido indicado no es válido.", "INVALID_ID");

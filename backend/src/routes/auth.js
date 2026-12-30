@@ -19,7 +19,7 @@ function createAdminAuthRouter(config) {
   router.get("/first-admin/available", async (req, res, next) => {
     try {
       const available = Boolean(config.adminBootstrapEmail && config.adminBootstrapToken) && !(await AdminUser.exists({}));
-      return res.json({ available, email: available ? config.adminBootstrapEmail : "" });
+      return res.json({ available });
     } catch (error) { return next(error); }
   });
 

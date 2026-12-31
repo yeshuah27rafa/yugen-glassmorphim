@@ -10,6 +10,10 @@ export function setCsrfToken(token) {
   adminCsrf = token || "";
 }
 
+export function hasCustomerSessionToken() {
+  return Boolean(customerCsrf);
+}
+
 export function setCustomerCsrfToken(token) {
   customerCsrf = token || "";
 }

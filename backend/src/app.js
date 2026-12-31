@@ -9,6 +9,7 @@ const { createAdminAuthRouter } = require("./routes/auth");
 const { createCustomerAuthRouter } = require("./routes/customerAuth");
 const { createCategoryRouter, createCollectionRouter, createProductRouter, createWorkRouter } = require("./routes/catalog");
 const { createAdminOperationsRouter } = require("./routes/adminOperations");
+const { createCatalogCache, publicList, invalidateAfterWrite } = require("./services/catalogCache");
 const { SiteContent } = require("./models");
 const multer = require("multer");
 const { createCheckoutRouter } = require("./routes/checkout");
@@ -35,6 +36,8 @@ function createApp(config) {
   app.use(cookieParser());
   app.use("/api", rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: "draft-7", legacyHeaders: false }));
 
+  app.locals.catalogCache = createCatalogCache();
+  app.use(["/api/admin", "/api/cuenta/pedidos", "/api/cuenta/solicitudes"], invalidateAfterWrite);
   app.use("/api/auth", createAdminAuthRouter(config));
   app.use("/api/cuenta", createCustomerAuthRouter(config));
   app.use("/api/products", createProductRouter());
@@ -43,12 +46,10 @@ function createApp(config) {
   app.use("/api/categories", createCategoryRouter());
   app.use("/api/admin", createAdminOperationsRouter(config));
   app.use("/api", createCheckoutRouter(config));
-  app.get("/api/content/home", async (req, res, next) => {
-    try {
-      const content = await SiteContent.findOne({ key: "main" }).lean();
-      return res.json(content || { heroKicker: "YŪGEN SANTUARIO / 幽玄", heroTitle: "Un lugar para las piezas que permanecen.", heroDescription: "Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.", heroImageUrl: "", featuredEyebrow: "OBRAS DESTACADAS // FEATURED WORKS", featuredTitle: "Piezas para detenerse.", manifestoHeading: "La conexión va antes que la categoría.", manifestoBody: "No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo." });
-    } catch (error) { return next(error); }
-  });
+  app.get("/api/content/home", publicList("home", async () => {
+    const content = await SiteContent.findOne({ key: "main" }).lean();
+    return content || { heroKicker: "YŪGEN SANTUARIO / 幽玄", heroTitle: "Un lugar para las piezas que permanecen.", heroDescription: "Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.", heroImageUrl: "", featuredEyebrow: "OBRAS DESTACADAS // FEATURED WORKS", featuredTitle: "Piezas para detenerse.", manifestoHeading: "La conexión va antes que la categoría.", manifestoBody: "No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo." };
+  }));
   app.get("/api/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({ service: config.appId, status: connected ? "ready" : "starting", database: connected ? "connected" : "disconnected" });
@@ -57,7 +58,15 @@ function createApp(config) {
   app.use("/api", (req, res) => res.status(404).json({ error: "Ruta no encontrada." }));
   if (config.serveWeb) {
     const dist = path.resolve(__dirname, "../../dist");
-    app.use(express.static(dist, { index: false, dotfiles: "ignore" }));
+    app.use(express.static(dist, {
+      index: false, dotfiles: "ignore",
+      setHeaders(res, file) {
+        // Only Vite bundles with a content hash can outlive a release.
+        if (path.dirname(file) === path.join(dist, "assets") && /-[\w-]{8}\.(js|css|woff2?)$/.test(file)) {
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        }
+      }
+    }));
     app.get("/{*route}", (req, res, next) => {
       if (path.extname(req.path) || !req.accepts("html")) return next();
       res.set("Cache-Control", "no-cache");

@@ -3,6 +3,8 @@ const { Category, Product, Work, Collection } = require("../models");
 const { serializeProduct, serializeWork } = require("../services/serializers");
 const { AppError } = require("../services/errors");
 
+const { publicList } = require("../services/catalogCache");
+
 const router = express.Router();
 const SORTS = { newest: { createdAt: -1 }, price_asc: { priceCents: 1, createdAt: -1 }, price_desc: { priceCents: -1, createdAt: -1 } };
 
@@ -36,8 +38,9 @@ async function listProducts(query = {}, extraFilter = {}, limit = 0) {
   }
   const requestedSort = String(query.sort || "newest");
   const sort = extraFilter.featured ? { featuredOrder: 1, createdAt: -1 } : extraFilter.recommended ? { recommendedOrder: 1, createdAt: -1 } : SORTS[requestedSort] || SORTS.newest;
-  let result = await Product.find(filter).sort(sort).populate("work", "name slug").select("-collection");
-  if (limit > 0) result = result.slice(0, limit);
+  const products = Product.find(filter).sort(sort).populate("work", "name slug").select("-collection");
+  if (limit > 0) products.limit(limit);
+  const result = await products;
   return result.map(serializeProduct);
 }
 
@@ -53,9 +56,7 @@ router.get("/new", async (req, res, next) => {
   try { return res.json(await listProducts({}, {}, 12)); } catch (error) { return next(error); }
 });
 
-router.get("/", async (req, res, next) => {
-  try { return res.json(await listProducts(req.query)); } catch (error) { return next(error); }
-});
+router.get("/", publicList("products", listProducts, 1000));
 
 router.get("/:slug/related", async (req, res, next) => {
   try {
@@ -79,9 +80,8 @@ router.get("/:slug", async (req, res, next) => {
 
 function createWorkRouter() {
   const works = express.Router();
-  works.get("/", async (req, res, next) => {
-    try { return res.json((await Work.find({ status: "published" }).sort({ order: 1, name: 1 })).map(serializeWork)); } catch (error) { return next(error); }
-  });
+  works.get("/", publicList("works", async () =>
+    (await Work.find({ status: "published" }).sort({ order: 1, name: 1 })).map(serializeWork)));
   works.get("/:slug", async (req, res, next) => {
     try {
       const work = await Work.findOne({ slug: String(req.params.slug).toLowerCase(), status: "published" });
@@ -94,17 +94,15 @@ function createWorkRouter() {
 
 function createCategoryRouter() {
   const categories = express.Router();
-  categories.get("/", async (req, res, next) => {
-    try { return res.json(await Category.find({ active: true }).sort({ sortOrder: 1, name: 1 })); } catch (error) { return next(error); }
-  });
+  categories.get("/", publicList("categories", () =>
+    Category.find({ active: true }).sort({ sortOrder: 1, name: 1 })));
   return categories;
 }
 
 function createCollectionRouter() {
   const collections = express.Router();
-  collections.get("/", async (req, res, next) => {
-    try { return res.json(await Collection.find({ status: "published" }).sort({ order: 1, name: 1 })); } catch (error) { return next(error); }
-  });
+  collections.get("/", publicList("collections", () =>
+    Collection.find({ status: "published" }).sort({ order: 1, name: 1 })));
   collections.get("/:slug", async (req, res, next) => {
     try {
       const collection = await Collection.findOne({ slug: String(req.params.slug).toLowerCase(), status: "published" });

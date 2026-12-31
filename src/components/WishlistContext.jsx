@@ -1,7 +1,7 @@
 // Estado compartido de deseos: local para visitantes y persistente en la cuenta del cliente.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { clienteGet, clientePut, setCustomerCsrfToken } from "../api/client.js";
+import { clienteGet, clientePut, hasCustomerSessionToken, setCustomerCsrfToken } from "../api/client.js";
 import { clearWishlist, readWishlist, WISHLIST_EVENT, writeWishlist } from "../utils/wishlistStorage.js";
 
 const WishlistContext = createContext(null);
@@ -46,8 +46,19 @@ export function WishlistProvider({ children }) {
   const [account, setAccount] = useState(false);
   const [syncError, setSyncError] = useState("");
 
+  // Reutiliza únicamente la comprobación anónima durante la navegación rápida.
+  // Un inicio de sesión o el regreso desde otra pestaña fuerza una nueva lectura.
+  const guestUntil = useRef(0);
+  useEffect(() => {
+    const reset = () => { guestUntil.current = 0; };
+    document.addEventListener("visibilitychange", reset);
+    return () => document.removeEventListener("visibilitychange", reset);
+  }, []);
+
   // Detecta inicio/cierre de sesión al cambiar de página y fusiona los deseos del navegador con la cuenta.
   useEffect(() => {
+    if (!hasCustomerSessionToken() && guestUntil.current > Date.now()) return;
+    guestUntil.current = 0;
     let active = true;
     async function hydrate() {
       try {
@@ -73,6 +84,7 @@ export function WishlistProvider({ children }) {
       } catch (failure) {
         if (active === false) return;
         if (failure.status === 401) {
+          guestUntil.current = Date.now() + 30000;
           setCustomerCsrfToken("");
           setAccount(false);
           setItems(uniqueProducts(readWishlist()));

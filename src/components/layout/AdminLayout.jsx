@@ -13,7 +13,7 @@ export default function AdminLayout() {
     const main = document.getElementById("admin-main");
     if (main !== null) main.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
-  }, [location.pathname, location.search]);
+  }, [location.pathname, section]);
 
   return (
     <div className={styles.shell}>

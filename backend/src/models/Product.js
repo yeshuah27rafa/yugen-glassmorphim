@@ -12,6 +12,7 @@ const productSchema = new mongoose.Schema({
   slug: { type: String, required: true, unique: true, trim: true, lowercase: true, maxlength: 180 },
   sku: { type: String, trim: true, uppercase: true, sparse: true, unique: true, maxlength: 80 },
   description: { type: String, default: "", maxlength: 8000 },
+  curatorNote: { type: String, trim:true, maxlength:1200 },
   contexto: { type: String, default: "", maxlength: 8000 },
   format: { type: String, default: "", maxlength: 120 },
   category: { type: String, required: true, trim: true, lowercase: true, maxlength: 80 },

@@ -1,3 +1,6 @@
+import {money,label} from "./orderUtils.js";
+import Orders from "./Orders.jsx";
+import Reports from "./Reports.jsx";
 import { coverUrl } from "../../utils/editorial.js";
 import ContentStudio from "./ContentStudio.jsx";
 import { GroupPreview, ImageChoices } from "./VisualPreview.jsx";
@@ -7,10 +10,6 @@ import { useEffect, useMemo, useState } from "react";
 import { apiDelete, apiGet, apiPost, apiPut } from "../../api/client.js";
 import { useApi } from "../../hooks/useApi.js";
 import DataState from "../DataState.jsx";
-
-function money(cents, currency = "USD") {
-  return new Intl.NumberFormat("es-PA", { style: "currency", currency }).format((Number(cents) || 0) / 100);
-}
 
 function Dashboard({ onNavigate }) {
   const state = useApi("/admin/dashboard");
@@ -65,53 +64,9 @@ function Inventory() {
   </section>;
 }
 
-const labels = {awaiting_payment:"Esperando pago",payment_review:"Pago en revisión",payment_rejected:"Pago rechazado",confirmed:"Confirmado",preparing:"En preparación",ready_for_pickup:"Listo para retirar",in_transit:"En camino",delivered:"Entregado",canceled:"Cancelado",refunded:"Reembolsado",pending:"Pendiente",proof_submitted:"Referencia recibida",verified:"Verificado",rejected:"Rechazado",pickup:"Retiro",local_delivery:"Entrega local",national_shipping:"Envío nacional",ordered:"Solicitada",partially_received:"Recepción parcial",received:"Recibida",disabled:"Desactivada",active:"Activo",inactive:"Inactivo",under_review:"En revisión",local_wholesale:"Mayorista local",published:"Publicada",draft:"Borrador",archived:"Archivada"};
-const label = key => labels[key] || key;
-const NEXT_STATES = { awaiting_payment:["canceled"],payment_rejected:["canceled"],confirmed: ["preparing"], preparing: ["ready_for_pickup", "in_transit"], ready_for_pickup: ["delivered"], in_transit: ["delivered"] };
-function Orders() {
-  const params = new URLSearchParams(window.location.search);
-  const [filter, setFilter] = useState(params.get("status") || "");
-  const orders = useApi("/admin/orders" + (filter ? "?status="+encodeURIComponent(filter) : ""));
-  const [selected, setSelected] = useState(params.get("id"));
-  const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useState("");
-  const [note, setNote] = useState("");
-  const [detail, setDetail] = useState({ status: "idle", data: null, error: "", reload: () => {} });
-  const [detailVersion, setDetailVersion] = useState(0);
-  useEffect(() => {
-    if (selected && window.innerWidth <= 1050) document.querySelector(".admin-ops__order-detail")?.scrollIntoView({block:"start"});
-  }, [selected]);
-  const reloadDetail = () => setDetailVersion((value) => value + 1);
-  useEffect(() => {
-    let active = true;
-    if (!selected) { setDetail({ status: "idle", data: null, error: "", reload: reloadDetail }); return () => { active = false; }; }
-    setDetail({ status: "loading", data: null, error: "", reload: reloadDetail });
-    apiGet(`/admin/orders/${selected}`).then((data) => { if (active) setDetail({ status: "ready", data, error: "", reload: reloadDetail }); }).catch((error) => { if (active) setDetail({ status: "error", data: null, httpStatus:error.status, error: error.message, reload: reloadDetail }); });
-    return () => { active = false; };
-  }, [selected, detailVersion]);
-  async function decide(decision) {
-    setBusy(true); setFeedback("");
-    try { await apiPost(`/admin/orders/${selected}/payment-decision`, { decision, note }); await Promise.all([orders.reload(), detail.reload()]); setNote(""); setFeedback(decision === "verified" ? "Pago verificado y pedido confirmado." : "Pago rechazado; el pedido queda disponible para revisión del cliente."); }
-    catch (error) { setFeedback(error.message || "No pudimos guardar la decisión."); }
-    finally { setBusy(false); }
-  }
-  async function transition(status) {
-    setBusy(true); setFeedback("");
-    try { await apiPost(`/admin/orders/${selected}/status`, { status, note }); await Promise.all([orders.reload(), detail.reload()]); setNote(""); setFeedback("Estado actualizado."); }
-    catch (error) { setFeedback(error.message || "No pudimos actualizar el pedido."); }
-    finally { setBusy(false); }
-  }
-  return <section className="admin-panel admin-ops" aria-labelledby="admin-orders-title">
-    <header className="admin-panel__head"><div><p className="micro">F.22 · Atención y pago</p><h1 id="admin-orders-title">Pedidos</h1><p className="status">Un comprobante o una referencia no confirma el pago. Verifícalo antes de preparar el pedido.</p></div><button className="btn-ghost" type="button" onClick={()=>{orders.reload();reloadDetail();}}>Actualizar</button></header>
-    <label className="field">Filtrar por estado<select value={filter} onChange={e=>{ setFilter(e.target.value); setSelected(null); setFeedback(""); }}><option value="">Todos los pedidos</option>{Object.keys(labels).slice(0,10).map(k=><option key={k} value={k}>{label(k)}</option>)}</select></label>
-    <div className="admin-ops__orders-layout"><div className="admin-table-wrap"><DataState state={orders} emptyText="No hay pedidos para esta selección." render={(items) => <table className="admin-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody>{items.map((order) => <tr key={order._id} className={selected === order._id ? "is-selected" : ""}><td><button className="link-button" type="button" onClick={() => { setSelected(order._id); setNote(""); setFeedback(""); }}>{order.code}</button></td><td>{order.customerSnapshot?.name}<small className="admin-table__sub">{order.customerSnapshot?.email}</small></td><td>{money(order.totalCents, order.currency)}</td><td>{label(order.payment?.status)}</td><td>{label(order.status)}</td></tr>)}</tbody></table>} /></div>
-    {selected ? <aside className="admin-ops__order-detail"><DataState state={detail.data && detail.data._id !== selected ? {status:"loading"} : detail} emptyText="No se encontró el pedido." render={(order) => <><div className="admin-panel__head"><div><p className="micro">Detalle individual</p><h2>{order.code}</h2></div><button className="link-button" type="button" onClick={() => setSelected(null)}>Cerrar</button></div><p><strong>{order.customerSnapshot?.name}</strong><br/>{order.customerSnapshot?.email}<br/>{order.customerSnapshot?.phone}</p><ul className="admin-ops__order-lines">{order.items?.map((item, index) => <li key={`${item.product}-${index}`}><span>{item.quantity} × {item.nameSnapshot}</span><strong>{money(item.lineTotalCents, order.currency)}</strong></li>)}</ul><p>Total <strong>{money(order.totalCents,order.currency)}</strong></p><p>Entrega: {label(order.delivery?.method)} · {order.delivery?.addressSnapshot?.line1} {order.delivery?.addressSnapshot?.city}</p><p>{order.delivery?.instructions}</p><p>Pago: <strong>{label(order.payment?.status)}</strong>{order.payment?.customerReference ? <><br/>Referencia: {order.payment.customerReference}</> : null}</p>{order.payment?.hasProof ? <a className="link-button" href={`/api/admin/orders/${selected}/payment-proof`} target="_blank" rel="noreferrer">Abrir comprobante privado</a> : null}{order.payment?.rejectionReason ? <p>Motivo anterior: {order.payment.rejectionReason}</p> : null}<label className="field">Nota interna / motivo de rechazo<textarea rows="3" maxLength="1000" value={note} onChange={(event) => setNote(event.target.value)}/></label>{feedback ? <p className="status" role="status">{feedback}</p> : null}{order.status === "payment_review" ? <div className="form-foot"><button className="button" disabled={busy} onClick={() => decide("verified")}>Verificar pago</button><button className="btn-ghost" disabled={busy} onClick={() => decide("rejected")}>Rechazar pago</button></div> : null}{(NEXT_STATES[order.status] || []).length ? <label className="field">Siguiente estado<select disabled={busy} value="" onChange={(event) => { if (event.target.value && (event.target.value !== "canceled" || window.confirm("¿Cancelar y liberar las reservas?"))) transition(event.target.value); }}><option value="">Seleccionar…</option>{NEXT_STATES[order.status].filter(state=>state!==(order.delivery.method==="pickup"?"in_transit":"ready_for_pickup")).map((state) => <option key={state} value={state}>{label(state)}</option>)}</select></label> : null}<div className="admin-ops__timeline"><h3>Historial</h3>{order.events?.map((event, index) => <p key={`${event.type}-${index}`}><strong>{label(event.to) || event.type}</strong><span>{new Date(event.at).toLocaleString("es-PA")}</span>{event.note ? <small>{event.note}</small> : null}</p>)}</div></>} /></aside> : <div className="admin-ops__order-detail admin-ops__order-empty"><p className="micro">F.26 · Detalle de pedido</p><h2>Selecciona un pedido</h2><p>Verás los productos, el estado del pago, los datos de entrega y el historial.</p></div>}</div>
-  </section>;
-}
-
-function Customers() {
+function Customers({onNavigate}) {
   const customers = useApi("/admin/customers");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(()=>new URLSearchParams(location.search).get("id") || "");
   const [detail, setDetail] = useState(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -130,7 +85,7 @@ function Customers() {
   }
   return <section className="admin-panel admin-ops" aria-labelledby="admin-customers-title"><header className="admin-panel__head"><div><p className="micro">F.23 · Comunidad</p><h1 id="admin-customers-title">Cuentas de clientes</h1><p className="status">Consulta perfiles, actividad de compra y estado de acceso.</p></div><button className="btn-ghost" type="button" onClick={customers.reload}>Actualizar</button></header>
     <div className="admin-ops__orders-layout"><div className="admin-table-wrap"><DataState state={customers} emptyText="Aún no hay cuentas de clientes." render={(items) => <table className="admin-table"><thead><tr><th>Cliente</th><th>Cuenta</th><th>Pedidos</th><th>Total comprado</th></tr></thead><tbody>{items.map((customer) => <tr key={customer._id} className={selected === customer._id ? "is-selected" : ""}><td><button className="link-button" type="button" onClick={() => { setSelected(customer._id); setFeedback(""); }}>{customer.name}</button><small className="admin-table__sub">{customer.email}</small></td><td>{label(customer.status)}</td><td>{customer.orderCount || 0}</td><td>{money(customer.spendCents || 0)}</td></tr>)}</tbody></table>} /></div>
-    <aside className="admin-ops__order-detail">{detail?.status === "loading" ? <p className="status">Cargando cuenta…</p> : detail?.status === "error" ? <p className="status status--error">{detail.error}</p> : detail?.data ? <><p className="micro">Perfil de cliente</p><h2>{detail.data.customer.name}</h2><p>{detail.data.customer.email}<br/>{detail.data.customer.phone || "Sin teléfono"}</p><p>Cuenta: <strong>{label(detail.data.customer.status)}</strong><br/>Registro: {new Date(detail.data.customer.createdAt).toLocaleDateString("es-PA")}</p><button className="btn-ghost" type="button" disabled={busy} onClick={() => updateStatus(detail.data.customer)}>{detail.data.customer.status === "active" ? "Desactivar acceso" : "Reactivar acceso"}</button>{feedback ? <p className="status" role="status">{feedback}</p> : null}<h3>Historial de pedidos</h3>{detail.data.orders.length ? <ul className="admin-ops__order-lines">{detail.data.orders.map((order) => <li key={order._id}><span>{order.code}<small className="admin-table__sub">{label(order.status)}</small></span><strong>{money(order.totalCents, order.currency)}</strong></li>)}</ul> : <p className="status">Todavía no tiene pedidos.</p>}</> : <><p className="micro">Perfil de cliente</p><h2>Selecciona una cuenta</h2><p>Consulta sus datos y el historial de compra.</p></>}</aside></div>
+    <aside className="admin-ops__order-detail">{detail?.status === "loading" ? <p className="status">Cargando cuenta…</p> : detail?.status === "error" ? <p className="status status--error">{detail.error}</p> : detail?.data ? <><p className="micro">Perfil de cliente</p><h2>{detail.data.customer.name}</h2><p>{detail.data.customer.email}<br/>{detail.data.customer.phone || "Sin teléfono"}</p><p>Cuenta: <strong>{label(detail.data.customer.status)}</strong><br/>Registro: {new Date(detail.data.customer.createdAt).toLocaleDateString("es-PA")}</p><button className="btn-ghost" type="button" disabled={busy} onClick={() => updateStatus(detail.data.customer)}>{detail.data.customer.status === "active" ? "Desactivar acceso" : "Reactivar acceso"}</button>{feedback ? <p className="status" role="status">{feedback}</p> : null}<h3>Historial de pedidos</h3>{detail.data.orders.length ? <ul className="admin-ops__order-lines">{detail.data.orders.map((order) => <li key={order._id}><span><button className="link-button" onClick={()=>onNavigate("pedidos",{id:order._id})}>{order.code} ↗</button><small className="admin-table__sub">{label(order.status)}</small></span><strong>{money(order.totalCents, order.currency)}</strong></li>)}</ul> : <p className="status">Todavía no tiene pedidos.</p>}</> : <><p className="micro">Perfil de cliente</p><h2>Selecciona una cuenta</h2><p>Consulta sus datos y el historial de compra.</p></>}</aside></div>
   </section>;
 }
 
@@ -238,22 +193,14 @@ function Collections() {
   </section>;
 }
 
-function Reports() {
-  const [days, setDays] = useState(()=>new URLSearchParams(window.location.search).get("days")==="7" ? "7" : "30");
-  const report = useApi(`/admin/reports?days=${days}`);
-  return <section className="admin-panel admin-ops" aria-labelledby="admin-reports-title"><header className="admin-panel__head"><div><p className="micro">F.28 · Actividad comercial</p><h1 id="admin-reports-title">Reportes</h1><p className="status">Ingresos confirmados, pedidos e inventario para orientar las decisiones de compra.</p></div><label className="field">Periodo<select value={days} onChange={(event) => setDays(event.target.value)}><option value="7">Últimos 7 días</option><option value="30">Últimos 30 días</option></select></label></header>
-    {report.status === "loading" ? <p className="status">Preparando el reporte…</p> : report.status === "error" ? <p className="status status--error">{report.error}</p> : <><div className="admin-ops__section"><h2>Ventas verificadas</h2>{report.data.sales.length ? <div className="admin-ops__metrics">{report.data.sales.map((item) => <article key={item._id}><span>{item.count} pedidos · {item._id}</span><strong>{money(item.revenueCents, item._id)}</strong></article>)}</div> : <p className="status">No hay pagos verificados en este periodo.</p>}</div><div className="admin-ops__orders-layout"><div className="admin-ops__section"><h2>Pedidos por estado</h2><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Estado</th><th>Cantidad</th></tr></thead><tbody>{report.data.ordersByStatus.map((item) => <tr key={item._id}><td>{label(item._id)}</td><td>{item.count}</td></tr>)}</tbody></table></div><h2>Piezas más vendidas</h2>{report.data.bestSellers.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Pieza</th><th>Unidades</th><th>Ventas</th></tr></thead><tbody>{report.data.bestSellers.map((item) => <tr key={item._id}><td>{item.name}</td><td>{item.units}</td><td>{money(item.revenueCents)}</td></tr>)}</tbody></table></div> : <p className="status">Aún no hay ventas verificadas.</p>}</div><div className="admin-ops__section"><h2>Inventario para reponer</h2><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Pieza</th><th>Disponible</th><th>Reorden</th></tr></thead><tbody>{report.data.stock.map((item) => <tr key={item._id}><td>{item.name}</td><td>{item.availableUnits}</td><td>{item.reorderPoint}</td></tr>)}</tbody></table></div><p className="status">Proveedores activos: {report.data.activeSuppliers}</p></div></div></>}
-  </section>;
-}
-
 export default function AdminOperations({ section, onNavigate }) {
   if (section === "resumen") return <Dashboard onNavigate={onNavigate}/>;
   if (section === "inventario") return <Inventory/>;
-  if (section === "pedidos") return <Orders/>;
-  if (section === "clientes") return <Customers/>;
+  if (section === "pedidos") return <Orders onNavigate={onNavigate}/>;
+  if (section === "clientes") return <Customers onNavigate={onNavigate}/>;
   if (section === "proveedores") return <Suppliers/>;
   if (section === "colecciones") return <Collections/>;
-  if (section === "reportes") return <Reports/>;
+  if (section === "reportes") return <Reports onNavigate={onNavigate}/>;
   if (section === "contenido") return <ContentStudio/>;
   return null;
 }

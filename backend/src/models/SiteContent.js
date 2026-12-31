@@ -6,6 +6,8 @@ const siteContentSchema = new mongoose.Schema({
   heroTitle: { type: String, default: "Un lugar para las piezas que permanecen.", maxlength: 180 },
   heroDescription: { type: String, default: "Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.", maxlength: 1000 },
   archiveVersion: Number,
+  catalogIntro: { type:String, maxlength:300 },
+  catalogProductId: { type:String, maxlength:24 },
   portraitUrl: { type: String, maxlength: 2000 },
   leadProductId: { type: String, maxlength: 24 },
   manifestoTitle: { type: String, maxlength: 180 },

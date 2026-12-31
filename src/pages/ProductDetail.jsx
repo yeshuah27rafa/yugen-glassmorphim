@@ -60,6 +60,11 @@ function Detail({ p }) {
         </fieldset>}
         {max > 0 && <fieldset><legend>Cantidad</legend><Stepper name={p.name} value={Math.min(qty,max)} max={max} change={setQty}/></fieldset>}
         <div className="actions"><Buy full p={p} qty={Math.max(1,Math.min(qty,max))}/><Save full p={p}/></div>
+        {p.curatorNote?.trim() && <section className="curator-note" aria-labelledby="why-here">
+          <small className="micro">Yūgen　/　Nota de curaduría</small>
+          <h2 id="why-here">Por qué está aquí</h2>
+          <p>{p.curatorNote.trim()}</p>
+        </section>}
         <div className="panel guarantees">
           <Link to={contact}><Award/><span>Edición y autenticidad<small>Consultar la tirada y el certificado de esta pieza.</small></span></Link>
           <Link to="/manifiesto#paso-3"><Package/><span>Conservación<small>Cómo cuidar y guardar tu pieza.</small></span></Link>

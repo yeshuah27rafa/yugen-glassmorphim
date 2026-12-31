@@ -112,7 +112,7 @@ export function ProductLink({ p, children, ...props }) {
   const { pathname, search } = useLocation();
   return <Link to={productPath(p)} state={{ origin: pathname + search }} {...props}>{children}</Link>;
 }
-export function Card({ p, hero = false }) {
+export function Card({ p, hero = false, preview = false }) {
   const { show } = useShop();
   return <article className={"card panel" + (hero ? " hero-card" : "")}>
     <div className="mat">
@@ -125,7 +125,7 @@ export function Card({ p, hero = false }) {
       <b>{money(p.price)}{!hero && p.price != null && " USD"}</b>
       {hero ? <div className="tags"><span>{kind(p)}</span><span>{p.collection?.name || p.category}</span></div> :
         <small className="spread"><span>{kind(p)} · {dimensions(p).split(" × ")[0]}{dimensions(p).includes(" × ") && " mm"}</span><Stock p={p}/></small>}
-      <div className="actions"><Buy p={p}/><Save p={p}/></div>
+      {!preview && <div className="actions"><Buy p={p}/><Save p={p}/></div>}
     </div>
   </article>;
 }

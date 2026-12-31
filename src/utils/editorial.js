@@ -13,6 +13,7 @@ export function editorialContent(raw = {}) {
     if (values[key] == null || (!values.archiveVersion && values[key] === old)) values[key] = current;
   }
   return {
+    catalogIntro:"Hay escenas que vuelven en forma de una figura, una página o una carta. Encuentra la tuya por tipo de pieza, obra o colección.", catalogProductId:"",
     heroImageUrl:"", portraitUrl:"", leadProductId:"", manifestoImageUrl:"",
     manifestoTitle:"Lo que queda al apagar la pantalla.",
     manifestoIntro:"De Lain nos quedó el zumbido de los cables. De Mima, el rojo de un vestido. De Violet, las ganas de escribir una carta.",

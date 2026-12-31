@@ -11,6 +11,7 @@ import "@fontsource-variable/archivo/index.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./styles/archivo.css";
 import "./styles/studio.css";
+import "./styles/commerce.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

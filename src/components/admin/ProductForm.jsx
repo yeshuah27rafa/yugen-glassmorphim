@@ -16,7 +16,7 @@ function toDraft(product) {
   if (product === null) {
     return {
       name: "", slug: "", format: "", category: "pin", work: "", price: "", stock: 0,
-      availability: "en_stock", status: "draft", description: "", contexto: "", featured: false, recommended: false, featuredOrder: 0, recommendedOrder: 0,
+      availability: "en_stock", status: "draft", curatorNote: "", description: "", contexto: "", featured: false, recommended: false, featuredOrder: 0, recommendedOrder: 0,
       images: [{ url: "", alt: "", isMain: true }], specs: []
     };
   }
@@ -29,6 +29,7 @@ function toDraft(product) {
     stock: product.stock,
     availability: product.availabilityMode === "preorder" ? "pedido_exterior" : "en_stock",
     status: product.status || "draft",
+    curatorNote: product.curatorNote || "",
     description: product.description || "",
     contexto: product.contexto || "",
     featured: product.featured === true,
@@ -287,6 +288,11 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
         <textarea rows="3" value={draft.description} onFocus={()=>focusField("description")} onChange={(event) => setField("description", event.target.value)} />
       </label>
 
+      <label className="field">
+        Por qué está aquí (opcional)
+        <textarea rows="4" maxLength="1200" value={draft.curatorNote} onFocus={()=>focusField("curatorNote")} onChange={e=>setField("curatorNote",e.target.value)} placeholder="¿Qué te hizo elegir esta pieza para Yūgen?"/>
+        <span className="status">Nota pública de curaduría · {draft.curatorNote.length}/1200. Déjala vacía para ocultar la sección.</span>
+      </label>
       <label className="field">
         Ficha contextual (opcional, máximo 1200 caracteres)
         <textarea rows="4" maxLength="1200" value={draft.contexto} onFocus={()=>focusField("contexto")} onChange={(event) => setField("contexto", event.target.value)} />

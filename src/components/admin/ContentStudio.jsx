@@ -1,3 +1,4 @@
+import Catalog from "../../pages/Catalog.jsx";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Monitor, Smartphone, Tablet, ArrowUpRight } from "lucide-react";
@@ -28,6 +29,10 @@ const groups = [
     ["manifestoImageUrl","Imagen de apertura",".essay header img","image"],
     ["manifestoHeading","Título del segundo bloque",".essay section h2",180,true],
     ["manifestoBody","Texto del segundo bloque",".essay section p",2000]
+  ]],
+  ["Catálogo", [
+    ["catalogIntro","Introducción del catálogo",".catalog-intro p",300],
+    ["catalogProductId","Pieza de apertura",".catalog-story","piece"]
   ]]
 ];
 const devices = [["Escritorio",1280,800,Monitor],["Tableta",820,1080,Tablet],["Móvil",390,810,Smartphone]];
@@ -38,7 +43,7 @@ const pick = raw => {
 };
 
 // El portal conserva el contexto React pero evalúa las reglas adaptables al tamaño de cada dispositivo.
-function Scene({draft,field,focusField,manifesto}) {
+function Scene({draft,field,focusField,group}) {
   const [device,setDevice] = useState(0);
   const [doc,setDoc] = useState(null);
   const [available,resize] = useState(0);
@@ -106,7 +111,7 @@ function Scene({draft,field,focusField,manifesto}) {
       </div>
     </div>
     {doc && createPortal(<div onClickCapture={select} onAuxClickCapture={select}>
-      <ShopProvider previewContent={draft}>{manifesto ? <Manifiesto/> : <Home/>}</ShopProvider>
+      <ShopProvider previewContent={draft}>{group===3 ? <Catalog preview/> : group===2 ? <Manifiesto/> : <Home/>}</ShopProvider>
     </div>,doc.body)}
     <p><i/> {field[1]} <span>· {devices[device][0]}</span></p>
     {failed===field[0] && <small role="alert">La imagen no cargó. Revisa la dirección antes de publicar.</small>}
@@ -126,8 +131,8 @@ function Editor({data}) {
   const group=groups.findIndex(([,fields])=>fields.includes(field));
   const changed=all.filter(([key])=>initial[key]!==draft[key]);
   const featured=(products.data || []).filter(p=>p.featured);
-  const items=featured.length ? featured : products.data || [];
-  const active=items.find(p=>p._id===draft.leadProductId);
+  const items=group===3 ? (products.data || []).filter(p=>p.mainImage?.url) : featured.length ? featured : products.data || [];
+  const active=items.find(p=>p._id===draft[group===3?"catalogProductId":"leadProductId"]);
   useEffect(()=>{
     if(!changed.length) return;
     function warn(e){e.preventDefault();e.returnValue="";}
@@ -158,7 +163,7 @@ function Editor({data}) {
     <div className="studio-bar">
       <div className="studio-tabs">{groups.map(([title,fields],i)=><button key={title} type="button" aria-pressed={group===i}
         onClick={()=>setField(fields[0])}>{title}{fields.some(f=>changed.includes(f))?" •":""}</button>)}</div>
-      <a href={group===2?"/manifiesto":group===1?"/#seleccion":"/"} target="_blank" rel="noreferrer">Ver publicación <ArrowUpRight/></a>
+      <a href={group===3?"/catalogo":group===2?"/manifiesto":group===1?"/#seleccion":"/"} target="_blank" rel="noreferrer">Ver publicación <ArrowUpRight/></a>
     </div>
     <div className="studio-body">
       <fieldset disabled={busy} className="studio-fields">
@@ -173,13 +178,13 @@ function Editor({data}) {
             type==="piece" ? <><select {...props}><option value="">Automática según selección</option>
               {draft[key] && !active && <option value={draft[key]}>Pieza no disponible · Se usará la selección</option>}
               {items.map(p=><option key={p._id} value={p._id}>{p.name}</option>)}</select>
-              <small>La foto y el precio se editan en Piezas. Solo se muestran piezas publicadas de la selección.</small></> :
+              <small>{group===3?"La imagen enlaza a la ficha. Elige una pieza publicada con foto.":"La foto y el precio se editan en Piezas. Solo se muestran piezas publicadas de la selección."}</small></> :
             type>200 ? <textarea {...props} rows="3" maxLength={type}/> : <input {...props} maxLength={type}/>}
           </div>;
         })}
         {group===1 && <p>La selección reúne piezas publicadas marcadas como destacadas. Edita su imagen y disponibilidad desde Piezas.</p>}
       </fieldset>
-      <Scene draft={draft} field={field} focusField={focusField} manifesto={group===2}/>
+      <Scene draft={draft} field={field} focusField={focusField} group={group}/>
     </div>
     <footer><span role="status">{message || (changed.length ? changed.length+" sin guardar" : "Al día")}</span>
       {error && <span role="alert">{error}</span>}

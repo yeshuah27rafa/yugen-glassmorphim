@@ -12,7 +12,7 @@ const { AppError } = require("../services/errors");
 const { requireCsrf, requireSession } = require("../services/sessionService");
 
 const idSchema = z.string().regex(/^[a-f\d]{24}$/i);
-const productSchema = z.object({ name: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), sku: z.string().trim().max(80).optional(), description: z.string().max(8000).optional(), contexto: z.string().max(8000).optional(), category: z.string().trim().min(1).max(80), format: z.string().max(120).optional(), work: z.union([idSchema, z.literal("")]).nullable().optional(), priceCents: z.number().int().nonnegative().nullable().optional(), price: z.union([z.number(), z.string().regex(/^\d*(?:\.\d{0,2})?$/)]).nullable().optional(), stock: z.number().int().nonnegative().max(100000).optional(), currency: z.enum(["USD", "PAB"]).optional(), status: z.enum(["draft", "published", "archived"]).optional(), availabilityMode: z.enum(["stock", "preorder", "on_request"]).optional(), availability: z.enum(["en_stock", "agotado", "pedido_exterior"]).optional(), images: z.array(z.object({ url: z.string().max(2000), alt: z.string().max(240).optional(), isMain: z.boolean().optional(), order: z.number().int().nonnegative().optional() })).max(30).optional(), featured: z.boolean().optional(), featuredOrder: z.number().int().nonnegative().optional(), recommended: z.boolean().optional(), recommendedOrder: z.number().int().nonnegative().optional(), specifications: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional(), specs: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional() });
+const productSchema = z.object({ name: z.string().trim().min(1).max(180), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(180), sku: z.string().trim().max(80).optional(), description: z.string().max(8000).optional(), contexto: z.string().max(8000).optional(), curatorNote: z.string().trim().max(1200).optional(), category: z.string().trim().min(1).max(80), format: z.string().max(120).optional(), work: z.union([idSchema, z.literal("")]).nullable().optional(), priceCents: z.number().int().nonnegative().nullable().optional(), price: z.union([z.number(), z.string().regex(/^\d*(?:\.\d{0,2})?$/)]).nullable().optional(), stock: z.number().int().nonnegative().max(100000).optional(), currency: z.enum(["USD", "PAB"]).optional(), status: z.enum(["draft", "published", "archived"]).optional(), availabilityMode: z.enum(["stock", "preorder", "on_request"]).optional(), availability: z.enum(["en_stock", "agotado", "pedido_exterior"]).optional(), images: z.array(z.object({ url: z.string().max(2000), alt: z.string().max(240).optional(), isMain: z.boolean().optional(), order: z.number().int().nonnegative().optional() })).max(30).optional(), featured: z.boolean().optional(), featuredOrder: z.number().int().nonnegative().optional(), recommended: z.boolean().optional(), recommendedOrder: z.number().int().nonnegative().optional(), specifications: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional(), specs: z.array(z.object({ label: z.string().max(100), value: z.string().max(500) })).max(40).optional() });
 function normalizeProduct(data) {
   const normalized = { ...data };
   if (normalized.priceCents === undefined && normalized.price !== undefined) normalized.priceCents = normalized.price === null || normalized.price === "" ? null : Math.round(Number(normalized.price) * 100);
@@ -346,6 +346,7 @@ function createAdminOperationsRouter(config) {
     const data = parse(z.object({
       archiveVersion:z.literal(1).optional(), portraitUrl:image.optional(), manifestoImageUrl:image.optional(),
       manifestoTitle:z.string().trim().min(1).max(180).optional(), manifestoIntro:z.string().max(1000).optional(),
+      catalogIntro:z.string().trim().max(300).optional(), catalogProductId:z.union([idSchema,z.literal("")]).optional(),
       leadProductId:z.union([idSchema,z.literal("")]).optional(),
       heroKicker: z.string().max(120), heroTitle: z.string().trim().min(1).max(180), heroDescription: z.string().max(1000), heroImageUrl: image, featuredEyebrow: z.string().max(160), featuredTitle: z.string().trim().min(1).max(180), manifestoHeading: z.string().trim().min(1).max(180), manifestoBody: z.string().max(2000) }), req.body);
     const content = await SiteContent.findOneAndUpdate({ key: "main" }, { $set: data, $setOnInsert: { key: "main" } }, { upsert: true, new: true, runValidators: true });
@@ -359,7 +360,7 @@ function createAdminOperationsRouter(config) {
     const today = new Date(now.getTime() - 5 * 3600000).toISOString().slice(0,10);
     const since = new Date(Date.parse(today + "T00:00:00-05:00") - (range-1)*86400000);
     const verified = { "payment.status": "verified", "payment.reviewedAt": { $gte: since, $lte: now } };
-    const [daily, ordersByStatus, bestSellers, stock, suppliers] = await Promise.all([
+    const [daily, ordersByStatus, bestSellers, stock, suppliers, entries] = await Promise.all([
       Order.aggregate([{ $match: verified }, { $group: {
         _id: { currency: "$currency", date: { $dateToString: { date: "$payment.reviewedAt", timezone: "America/Panama", format: "%Y-%m-%d" } } },
         count: { $sum: 1 }, revenueCents: { $sum: "$totalCents" }
@@ -367,7 +368,10 @@ function createAdminOperationsRouter(config) {
       Order.aggregate([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: "$status", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
       Order.aggregate([{ $match: verified }, { $unwind: "$items" }, { $group: { _id: "$items.product", name: { $first: "$items.nameSnapshot" }, units: { $sum: "$items.quantity" }, revenueCents: { $sum: "$items.lineTotalCents" } } }, { $sort: { units: -1 } }, { $limit: 10 }]),
       Product.aggregate([{ $match: { status: { $ne: "archived" } } }, { $project: { name: 1, sku: 1, onHand: "$inventory.onHand", reserved: "$inventory.reserved", reorderPoint: "$inventory.reorderPoint", availableUnits: { $subtract: ["$inventory.onHand", "$inventory.reserved"] } } }, { $match: { $expr: { $lte: ["$availableUnits", "$reorderPoint"] } } }, { $sort: { availableUnits: 1 } }, { $limit: 20 }]),
-      Supplier.countDocuments({ status: "active" })
+      Supplier.countDocuments({ status: "active" }),
+      req.query.detail === "1" ? Order.find({ $or: [verified, { createdAt:{ $gte:since, $lte:now } }] })
+        .select("code customer customerSnapshot.name items currency status subtotalCents shippingCents taxCents totalCents payment.status payment.reviewedAt createdAt")
+        .sort({createdAt:-1}).lean() : undefined
     ]);
     const totals = new Map();
     for (const day of daily) {
@@ -376,7 +380,7 @@ function createAdminOperationsRouter(config) {
       total.revenueCents += day.revenueCents;
       totals.set(day.currency, total);
     }
-    return res.json({ rangeDays: range, today, daily, sales: [...totals.values()], ordersByStatus, bestSellers, stock, activeSuppliers: suppliers });
+    return res.json({ rangeDays: range, since, until:now, entries, today, daily, sales: [...totals.values()], ordersByStatus, bestSellers, stock, activeSuppliers: suppliers });
   }));
   return router;
 }

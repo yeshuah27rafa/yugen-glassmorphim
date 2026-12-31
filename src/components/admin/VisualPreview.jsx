@@ -39,7 +39,8 @@ export function PiecePreview({draft,works,reserved=0,index,choose,mainImage,dirt
       <p data-lit={field==="format"}>{draft.format}</p>
       <div><strong data-lit={field==="price"}>{draft.price==="" ? "Consultar" : money(draft.price)}</strong>
         <span data-lit={field==="stock"}>{draft.availability==="pedido_exterior"?"Bajo pedido":available ? available+" disponibles":"Agotado"}</span></div>
-      {field==="description" || field==="contexto" ? <p data-lit="true">{draft[field] || "Texto de la ficha"}</p> :
+      {field==="curatorNote" ? <div className="note-check"><b>Por qué está aquí</b><p>{draft.curatorNote.trim() || "Sección oculta en la tienda"}</p></div> :
+      field==="description" || field==="contexto" ? <p data-lit="true">{draft[field] || "Texto de la ficha"}</p> :
         <p>{!mainImage ? "Sin foto principal. Se usará una ilustración." : primary ? "Imagen principal en catálogo, ficha y bolsa." : "Imagen secundaria en la galería de la ficha."}</p>}
       <small>{draft.status==="published"?"Publicada":"Fuera de la tienda"}{draft.featured?" · Destacada":""}{draft.recommended?" · Recomendada":""}</small>
     </div>

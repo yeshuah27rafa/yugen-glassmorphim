@@ -9,6 +9,25 @@ const pieces = [
   ["lamina","lain-linea-abierta","Lain · Línea abierta","lain","obra","Impresión en papel · 210 × 297 mm",2800,7,"Los cables de la calle dibujan otra red sobre el cielo de Lain."]
 ];
 
+async function seedNotes() {
+  const db = mongoose.connection;
+  if (db.name !== "yugen_renovacion_preview") throw new Error("Base de pruebas requerida");
+  const marks = db.collection("preview_setup");
+  const key = { _id:"archive-notes-v1" };
+  if (await marks.findOne(key)) return;
+  await db.transaction(async session => {
+    if (await marks.findOne(key,{session})) return;
+    for (const [sku,curatorNote] of [
+      ["DEMO-ART-EVA","Queríamos ver cuánto de la Unidad 01 cabía en una solapa. Bastan el ángulo del cuerno y el encuentro del verde con el violeta para reconocerla al otro lado de la calle."],
+      ["DEMO-ART-CARTAS","Nos gustó que estas postales pudieran salir del archivo. Al escribir una y enviarla, haces lo que Violet hacía por otros cada día."],
+      ["DEMO-ART-FIGURA","Elegimos este instante de Mima porque, incluso con el micrófono en la mano, parece estar escuchando. Esa pausa antes de dejar el escenario es la que recordamos de Perfect Blue."]
+    ]) {
+      await Product.updateOne({sku,curatorNote:{$exists:false}},{$set:{curatorNote}},{session,timestamps:false});
+    }
+    await marks.insertOne({...key,at:new Date()},{session});
+  });
+}
+
 async function seedArchive() {
   const db = mongoose.connection;
   if (db.name !== "yugen_renovacion_preview") throw new Error("Base de pruebas requerida");
@@ -32,4 +51,4 @@ async function seedArchive() {
     await marks.insertOne({...key,at:new Date()},{session});
   });
 }
-module.exports = { seedArchive };
+module.exports = { seedArchive: async () => { await seedArchive(); await seedNotes(); } };

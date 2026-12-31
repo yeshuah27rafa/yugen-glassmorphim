@@ -12,6 +12,8 @@ function useGroups(seriesMode) {
 function Cover({ item }) {
   const url = item.coverImage?.url || item.cover;
   if (url && !url.startsWith("/assets/yugen-samples/works/")) return <img src={url} alt=""/>;
+  const cover = {lain:"lain","perfect-blue":"mima",evangelion:"eva","violet-evergarden":"cartas","archivo-nocturno":"red","memoria-y-vinculos":"cartas","identidades-en-conflicto":"mima"}[item.slug];
+  if (cover) return <img src={"/assets/archivo/"+cover+".webp"} alt=""/>;
   if (item.series && item.pieces[0]?.mainImage && !["lain","violet-evergarden"].includes(item.slug)) return <img src={item.pieces[0].mainImage?.url} alt=""/>;
   return <div className={"atlas art-" + (item.slug === "lain" ? 1 : item.slug === "violet-evergarden" ? 2 : item.art)}/>;
 }
@@ -44,7 +46,7 @@ export default function Colecciones({ seriesMode = false }) {
   if (directory.status !== "ready") return <div className="wrap page">{directory.error || "Cargando…"}</div>;
   return <div className="wrap page">
     <div className="crumb"><Link to="/">Inicio</Link> / <Link to={base}>{label}</Link>{item && " / " + item.name}</div>
-    <LoadState>{!slug ? <><h1>{label} // 幽玄</h1><CollectionTiles seriesMode={seriesMode}/>{!items.length && <p>Aún no hay publicaciones.</p>}</> : !item ?
+    <LoadState>{!slug ? <><h1>{label}</h1><p>{seriesMode ? "Explora las piezas de cada película o serie." : "Una misma idea conecta obras distintas."}</p><CollectionTiles seriesMode={seriesMode}/>{!items.length && <p>Aún no hay publicaciones.</p>}</> : !item ?
       <div className="empty">Esta página no está disponible.<Link className="btn" to={base}>Ver {label}</Link></div> :
       <>
         <div className="collection-cover panel"><Cover item={item}/><div><span className="micro">Yūgen // {item.series ? "Serie" : "Colección"}</span><h1>{item.name}</h1><p>{item.synopsis || item.summary || item.description || item.pieces.length + " ediciones en el archivo"}</p></div></div>

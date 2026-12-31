@@ -21,7 +21,7 @@ export default function Contacto() {
   }
   return <div className="wrap page contact">
     <div className="crumb"><Link to="/">Yūgen</Link> / Tienda / Contacto</div>
-    <h1>Centro de contacto // お問い合わせ</h1>
+    <h1>Contacto</h1>
     <p>Consultas sobre ediciones, entregas y pedidos en Panamá.</p>
     <div className="contact-grid">
       <form className="panel cuenta-form" onSubmit={compose}>

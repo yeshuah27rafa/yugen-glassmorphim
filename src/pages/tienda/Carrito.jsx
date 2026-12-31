@@ -28,13 +28,13 @@ export default function Carrito() {
       <Link className="text-link" to="/catalogo"><ArrowLeft/> Continuar explorando el catálogo</Link>
       {!count ? <div className="panel empty"><h1>Tu bolsa está vacía</h1><Link className="btn ivory" to="/catalogo">Ver catálogo</Link></div> :
         <div className="bag-grid">
-          <section><h1>Mi bolsa de compras // 買い物かご</h1><p>{count} {count === 1 ? "artículo seleccionado" : "artículos seleccionados"}</p>
+          <section><h1>Tu bolsa</h1><p>{count} {count === 1 ? "artículo seleccionado" : "artículos seleccionados"}</p>
             {lines.map(({productId,quantity}) => {
               const item = review.data?.find(l => l.productId === productId);
               const p = {...products.find(x => x._id === productId), ...item};
               return <article className="bag-row panel" key={productId}>
                 {p.slug ? <ProductLink p={p} className="line-title"><span className="miniature"><Art p={p}/></span>
-                  <span><b>{p.name}</b><small>{p.collection?.name}</small><small>{p.format}</small><Stock p={p}/></span></ProductLink> : <b>{loading ? "Verificando pieza…" : "Edición no disponible"}</b>}
+                  <span><b>{p.name}</b><small>{p.work?.title}</small><small>{p.format}</small><Stock p={p}/></span></ProductLink> : <b>{loading ? "Verificando pieza…" : "Edición no disponible"}</b>}
                 <Stepper name={p.name || "pieza"} value={quantity} max={Math.min(10,p.availableUnits || 0)} change={q => setCartQuantity(productId,q)}/>
                 <b>{p.price != null ? money(p.price * quantity) + " USD" : "—"}</b>
                 <div className="actions">{p.slug && <Save p={p} full/>}<button className="btn" onClick={() => removeFromCart(productId)}><X/> Eliminar</button></div>
@@ -43,7 +43,7 @@ export default function Carrito() {
             })}
           </section>
           <aside>
-            <section className="panel summary"><h2>Resumen de compra // 要約</h2>
+            <section className="panel summary"><h2>Resumen de compra</h2>
               {review.error && <div role="alert">{review.error} <button className="btn" onClick={() => {setReview({});setRetry(r => r+1);}}>Reintentar</button></div>}
               <p className="spread">Subtotal <b>{invalid ? "—" : money(subtotal) + " USD"}</b></p>
               <p className="spread">Entrega <span>Según el método elegido</span></p>

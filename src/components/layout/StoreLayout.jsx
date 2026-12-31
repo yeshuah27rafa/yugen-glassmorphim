@@ -1,23 +1,27 @@
 import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Heart, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
-
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { ArrowUpRight, Heart, Menu, Search, UserRound } from "lucide-react";
 import { WishlistProvider, useWishlist } from "../WishlistContext.jsx";
-import { ShopProvider, money, useShop } from "../Shop.jsx";
+import { Modal, ShopProvider, useShop } from "../Shop.jsx";
 
-function Brand({ home }) {
-  return <Link to="/" className="brand" aria-label="Yūgen Santuario · Inicio">
-    <span lang="ja">幽玄</span><span>YŪGEN<small>SANTUARIO{!home && " / ARCHIVO"}</small></span>
-  </Link>;
+const sections = [["Catálogo","/catalogo"], ["Colecciones","/colecciones"], ["Obras","/obras"], ["Manifiesto","/manifiesto"]];
+function Brand() {
+  return <Link to="/" className="wordmark" aria-label="Yūgen Santuario · Inicio">YŪGEN <span lang="ja">/ 幽玄</span></Link>;
 }
-const sections = [["Catálogo","/catalogo"], ["Colecciones","/colecciones"], ["Obras","/obras"], ["Manifiesto","/manifiesto"], ["Tienda","/contacto"]];
 function Header() {
-  const { count, total, content } = useShop();
+  const { count, workState } = useShop();
   const { count: saved, account } = useWishlist();
   const { pathname, hash, search } = useLocation();
-  const home = pathname === "/";
   const [panel, open] = useState("");
+  const [compact, setCompact] = useState(false);
   const navigate = useNavigate();
+  const profile = account ? "/cuenta" : "/cuenta/entrar";
+  useEffect(() => {
+    const scroll = () => setCompact(window.scrollY > 100);
+    scroll();
+    window.addEventListener("scroll",scroll,{passive:true});
+    return () => window.removeEventListener("scroll",scroll);
+  },[]);
   useEffect(() => {
     open("");
     document.getElementById("main")?.focus({preventScroll:true});
@@ -27,39 +31,43 @@ function Header() {
   function searchCatalog(e) {
     e.preventDefault();
     const q = new FormData(e.currentTarget).get("q").trim();
-    if (q) { navigate("/catalogo?q=" + encodeURIComponent(q)); open(""); }
+    if (q) { navigate("/catalogo?q=" + encodeURIComponent(q)); open(""); window.scrollTo(0,0); }
   }
-  return <header className={"mast" + (home ? " home-bar" : "")} onKeyDown={e => { if (e.key === "Escape") open(""); }}>
-    {home && <div className="edition">{content.heroKicker || "EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO"}</div>}
-    <div className="bar wrap">
-      <button className="icon hamburger" aria-label="Menú" aria-expanded={panel === "menu"} onClick={() => open(panel === "menu" ? "" : "menu")}>{panel === "menu" ? <X/> : <Menu/>}</button>
-      <Brand home={home}/>
-      <nav aria-label="Principal" className={panel === "menu" ? "expanded" : ""}>
-        {sections.map(([title, path]) => <Link key={path} to={path} onClick={() => open("")} aria-current={pathname + hash === path || pathname.startsWith(path + "/") || (pathname.startsWith("/producto/") && path === "/catalogo") ? "page" : undefined}>{title}</Link>)}
-      </nav>
-      <div className="utilities">
-        <button className="icon" aria-label="Buscar" aria-expanded={panel === "search"} onClick={() => open(panel === "search" ? "" : "search")}>{panel === "search" ? <X/> : <Search/>}</button>
-        <Link aria-label={"Lista de deseos, " + saved} to="/favoritos"><Heart/><span>({saved})</span></Link>
-        <Link aria-label={"Bolsa de compra, " + count} to="/carrito"><ShoppingBag/><span>({count}<i> · {money(total)}</i>)</span></Link>
-        <Link aria-label="Mi cuenta" to={account ? "/cuenta" : "/cuenta/entrar"}><UserRound/><em>Mi cuenta</em></Link>
-      </div>
+  const links = sections.map(([title, path],i) => <NavLink key={path} to={path} onClick={() => open("")}><sup>0{i+1}</sup>{title}</NavLink>);
+  return <header className={"index-bar"+(compact?" condensed":"")}>
+    <Brand/><span className="place">{compact ? "幽玄  /  ARCHIVO" : "SANTUARIO  —  PANAMÁ"}</span>
+    <nav aria-label="Principal">{links}</nav>
+    <div className="index-tools">
+      <button aria-label="Buscar" onClick={() => open("search")}><Search/></button>
+      <Link aria-label="Mi cuenta" to={profile}><UserRound/></Link>
+      <Link aria-label={"Lista de deseos, " + saved} to="/favoritos"><Heart fill={saved ? "currentColor" : "none"}/></Link>
+      <Link className="bag-link" aria-label={"Bolsa de compra, " + count} to="/carrito">Bolsa ({count})</Link>
+      <button aria-label="Menú" onClick={() => open("menu")}><Menu/></button>
     </div>
-    {panel === "search" && <form role="search" className="find wrap" onSubmit={searchCatalog}>
-      <input name="q" type="search" autoFocus aria-label="Buscar piezas o colecciones" defaultValue={new URLSearchParams(search).get("q") || ""} required placeholder="Buscar por pieza, serie o colección…"/>
-      <button className="btn gold">Buscar</button></form>}
+    {panel && <Modal className="index-drawer" close={() => open("")} title={panel==="menu" ? "Menú" : "Buscar"}>
+      <Brand/>
+      <form role="search" onSubmit={searchCatalog}>
+        <input name="q" type="search" autoFocus={panel==="search"} aria-label="Buscar piezas o colecciones" defaultValue={new URLSearchParams(search).get("q") || ""} required placeholder="Buscar piezas, obras, colecciones…"/>
+        <button aria-label="Enviar búsqueda"><ArrowUpRight/></button>
+      </form>
+      {panel==="menu" ? <><nav>{links}<Link to="/contacto"><sup>05</sup>Contacto</Link></nav>
+        <Link to={profile}>Mi cuenta ↗</Link><Link to="/favoritos">Favoritos ({saved}) ↗</Link><Link to="/carrito">Bolsa ({count}) ↗</Link></> :
+        <><p className="micro">Explorar por obra</p>{workState.data?.map(w=><Link key={w._id} to={"/obras/"+w.slug}>{w.name} ↗</Link>)}</>}
+    </Modal>}
   </header>;
 }
 function Store() {
+  const {pathname} = useLocation();
   return <>
     <a className="skip-link" href="#main">Saltar al contenido</a>
     <Header/>
-    <main id="main" tabIndex={-1}><Outlet/></main>
-    <footer className="site-foot"><div className="wrap"><Brand home/>
-      <div><b>Archivo</b><Link to="/catalogo">Catálogo</Link><Link to="/colecciones">Colecciones</Link><Link to="/manifiesto">Manifiesto</Link></div>
-      <div><b>Coleccionista</b><Link to="/favoritos">Lista de deseos</Link><Link to="/carrito">Bolsa de compra</Link><Link to="/cuenta/entrar">Mi cuenta</Link></div>
-      <div><b>Yūgen Panamá</b><Link to="/contacto">Contacto</Link><Link to="/contacto#entregas">Envíos y retiros</Link><Link to="/manifiesto#proceso">Proceso de archivo</Link></div>
-      <small>© YŪGEN SANTUARIO · 幽玄  · Catálogo de prueba · Sin cobros</small>
-    </div></footer>
+    <main id="main" tabIndex={-1}><div className="chapter" key={pathname}><Outlet/></div></main>
+    <footer className="archive-foot"><Brand/>
+      <div><b>Archivo</b>{sections.map(([label,to])=><Link key={to} to={to}>{label}</Link>)}</div>
+      <div><b>Coleccionista</b><Link to="/favoritos">Favoritos</Link><Link to="/carrito">Bolsa</Link><Link to="/cuenta">Mi cuenta</Link></div>
+      <div><b>Panamá</b><Link to="/contacto">Contacto</Link><Link to="/contacto#entregas">Envíos y retiros</Link><Link to="/manifiesto#proceso">Conservación</Link></div>
+      <small>© YŪGEN SANTUARIO · 幽玄　 /　 Catálogo de prueba · Sin cobros</small>
+    </footer>
   </>;
 }
 export default function StoreLayout() {

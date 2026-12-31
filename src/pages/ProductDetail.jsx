@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, Award, Package, Truck, ZoomIn } from "lucide-react";
 import { Art, Buy, LoadState, Modal, Save, Stepper, money, stock, useShop } from "../components/Shop.jsx";
@@ -14,11 +14,14 @@ function Detail({ p }) {
   const max = Math.min(stock(p),10) - (lines.find(l => l.productId === p._id)?.quantity || 0);
   const back = state?.origin?.startsWith("/obras/") || state?.origin?.startsWith("/colecciones") || state?.origin?.startsWith("/catalogo") ? state.origin : "/catalogo";
   const images = [p.mainImage,...(p.images || []).filter(i => i.url !== p.mainImage?.url)];
-  const modes = ["Plano general","Detalle","Enmarcado",...images.slice(1).map((_,i) => "Imagen " + (i+2))];
-  const image = images[view > 2 ? view-2 : 0];
+  const swipe = useRef(null);
+  const framed = p.category === "obra";
+  const modes = ["Plano general","Detalle",...(framed ? ["Enmarcado"] : []),...images.slice(1).map((_,i) => "Imagen " + (i+2))];
+  const shot = i => images[Math.max(0,i - (framed ? 2 : 1))];
+  const image = shot(view);
   function select(i) {
     setView(i);
-    setFrame(i === 2 ? frame || 1 : 0);
+    setFrame(framed && i === 2 ? frame || 1 : 0);
   }
   const contact = "/contacto?pieza=" + encodeURIComponent(p.name);
   return <>
@@ -26,18 +29,26 @@ function Detail({ p }) {
     <Link className="btn back" to={back}><ArrowLeft/> Volver {back.startsWith("/colecciones") ? "a la colección" : back.startsWith("/obras") ? "a la obra" : "al catálogo"}</Link>
     <div className="detail">
       <div>
-        <button className={"gallery panel mount-" + frame + (view === 1 ? " closeup" : "")} aria-label="Ampliar imagen" onClick={() => setZoom(true)}>
+        <button className={"gallery panel mount-" + frame + (view === 1 ? " closeup" : "")} aria-label="Ampliar imagen" onClick={() => setZoom(true)}
+          onTouchStart={e=>{ swipe.current=e.touches[0]; }}
+          onTouchEnd={e=>{
+            if (!swipe.current) return;
+            const dx=e.changedTouches[0].clientX-swipe.current.clientX;
+            const dy=e.changedTouches[0].clientY-swipe.current.clientY;
+            if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)) select((view+(dx<0?1:-1)+modes.length)%modes.length);
+            swipe.current=null;
+          }}>
           <Art p={p} image={image} eager/><span className="btn"><ZoomIn/> Ampliar detalle</span>
         </button>
         <div className="thumbs">{modes.map((name,i) =>
           <button key={name} aria-pressed={view === i} onClick={() => select(i)}>
-            <div className={"panel" + (i === 1 ? " closeup" : i === 2 ? " mount-1" : "")}><Art p={p} image={images[i > 2 ? i-2 : 0]}/></div>
+            <div className={"panel" + (i === 1 ? " closeup" : framed && i === 2 ? " mount-1" : "")}><Art p={p} image={shot(i)}/></div>
             <small>0{i+1} {name}</small>
           </button>)}</div>
       </div>
       <article className="panel specs">
         <div className="micro amber">{p.collection?.name || p.category} // {p.work?.title}</div>
-        <h1>{p.name}</h1><p>{p.sku?.startsWith("DEMO-") ? p.format : p.description}</p>
+        <h1>{p.name}</h1><p>{p.sku?.startsWith("DEMO-") && !p.sku.startsWith("DEMO-ART-") ? p.format : p.description}</p>
         <div className="cost"><b className="price">{money(p.price)}{p.price != null && " USD"}</b> · {stock(p)} unidades disponibles</div>
         <div className="physical"><p><b>Formato</b> · {p.format || p.presentation || p.category}</p>
           {p.sku && <p><b>Referencia</b> · {p.sku}</p>}
@@ -51,7 +62,7 @@ function Detail({ p }) {
         <div className="actions"><Buy full p={p} qty={Math.max(1,Math.min(qty,max))}/><Save full p={p}/></div>
         <div className="panel guarantees">
           <Link to={contact}><Award/><span>Edición y autenticidad<small>Consultar la tirada y el certificado de esta pieza.</small></span></Link>
-          <Link to="/manifiesto#paso-3"><Package/><span>Conservación<small>Cómo proteger la edición y conservar el papel.</small></span></Link>
+          <Link to="/manifiesto#paso-3"><Package/><span>Conservación<small>Cómo cuidar y guardar tu pieza.</small></span></Link>
           <Link to="/contacto#entregas"><Truck/><span>Entrega en Panamá<small>Consultar opciones de envío y retiro.</small></span></Link>
         </div>
       </article>

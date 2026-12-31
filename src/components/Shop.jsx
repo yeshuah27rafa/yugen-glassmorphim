@@ -68,7 +68,7 @@ export function ShopProvider({ children }) {
 
 export function LoadState({ children }) {
   const { catalog } = useShop();
-  if (catalog.status === "loading") return <p className="empty" role="status">Cargando las ediciones…</p>;
+  if (catalog.status === "loading") return <div className="loading-editions" role="status" aria-label="Cargando las ediciones"><i/><i/><i/></div>;
   if (catalog.status === "error") return <div className="empty" role="alert">{catalog.error}<button className="btn" onClick={catalog.reload}>Reintentar</button></div>;
   return children;
 }
@@ -95,7 +95,7 @@ export function Save({ p, full = false }) {
     onClick={async () => {
       const result = await toggle(p);
       notify({text: result.ok ? (saved ? "Quitada de tu lista de deseos" : "Guardada en tu lista de deseos") : result.message || "No se pudo guardar."});
-    }}><Heart fill={saved ? "currentColor" : "none"}/>{saved ? "Guardada" : full ? "Añadir a wishlist" : "Wishlist"}</button>;
+    }}><Heart fill={saved ? "currentColor" : "none"}/>{saved ? "Guardada" : full ? "Guardar en favoritos" : "Guardar"}</button>;
 }
 export function Buy({ p, qty = 1, full = false, label }) {
   const { add, lines } = useShop();
@@ -104,7 +104,7 @@ export function Buy({ p, qty = 1, full = false, label }) {
   if (!limit) return <Link className="btn" to={"/contacto?pieza=" + encodeURIComponent(p.name)}>Consultar</Link>;
   if (inCart >= limit) return <Link className="btn" to="/carrito"><Check/> Ver bolsa</Link>;
   return <button className={"btn buy" + (full ? " gold" : "")} disabled={qty + inCart > limit} onClick={() => add(p, qty)}>
-    <ShoppingCart/>{label || "Añadir al carrito"}{full && !label && " — " + money(qty * p.price) + " USD"}
+    <ShoppingCart/>{label || "Añadir a la bolsa"}{full && !label && " — " + money(qty * p.price) + " USD"}
   </button>;
 }
 export function ProductLink({ p, children, ...props }) {
@@ -115,7 +115,7 @@ export function Card({ p, hero = false }) {
   const { show } = useShop();
   return <article className={"card panel" + (hero ? " hero-card" : "")}>
     <div className="mat">
-      <ProductLink p={p} aria-label={"Ver " + p.name}><Art p={p} eager={hero}/></ProductLink>
+      <ProductLink p={p} aria-label={"Ver " + p.name}><Art p={p} eager={hero}/>{p.images?.find(i => i.url !== p.mainImage?.url) && <span className="other-shot"><Art p={p} image={p.images.find(i => i.url !== p.mainImage?.url)}/></span>}</ProductLink>
       <button className="btn quick" aria-label={"Vista rápida de " + p.name} onClick={() => show(p)}><Eye/><span>Vista rápida</span></button>
     </div>
     <div className="card-body">
@@ -145,7 +145,7 @@ function QuickView({ p, close }) {
   const max = Math.min(stock(p), 10) - (lines.find(l => l.productId === p._id)?.quantity || 0);
   return <Modal close={close} title={"Vista rápida de " + p.name} className="peek">
     <div className="peek-art"><Art p={p} eager/></div>
-    <div className="peek-info"><span className="micro">{p.collection?.name}</span><h2>{p.name}</h2>
+    <div className="peek-info"><span className="micro">{p.work?.title || p.collection?.name}</span><h2>{p.name}</h2>
       <p>{p.format}</p><Stock p={p}/><b className="price">{money(p.price)}</b>
       {max > 0 && <Stepper name={p.name} value={qty} max={max} change={setQty}/>}
       <div className="actions"><Buy p={p} qty={qty}/><Save p={p}/></div>

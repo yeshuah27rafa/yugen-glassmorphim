@@ -7,6 +7,9 @@ import "./styles/index.css";
 import "./styles/shop.css";
 import "./styles/operations.css";
 import "./styles/layout.css";
+import "@fontsource-variable/archivo/index.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "./styles/archivo.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

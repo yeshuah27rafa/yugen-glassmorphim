@@ -55,7 +55,7 @@ export default function CuentaEntrar() {
 
 
   return <section className="access panel">
-    <header><span lang="ja">幽玄</span><div><h1>Acceso al santuario // Collector access</h1>
+    <header><span lang="ja">幽玄</span><div><h1>Tu cuenta</h1>
       <p>{preview ? "La vista pública permite explorar como invitado. El registro requiere el servidor de pruebas." : location.state?.message || "Ingresa a tu archivo personal o regístrate como coleccionista."}</p></div></header>
     {preview ? <div className="access-grid">
       <section><h2>Lista de deseos // お気に入り</h2><p>Revisa las ediciones que has guardado en este navegador.</p>

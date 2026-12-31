@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, X } from "lucide-react";
-import { Card, LoadState, groups, kind, stock, useShop } from "../components/Shop.jsx";
+import { Card, LoadState, Modal, groups, kind, stock, useShop } from "../components/Shop.jsx";
 
 const normalize = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 export function sorted(items, order) {
@@ -48,18 +48,7 @@ export default function Catalog() {
   function filter(key,value,label,n) {
     return <label key={value}><input type="checkbox" checked={active(key,value)} onChange={() => update(key,value,true)}/>{label}{n != null && <span>({n})</span>}</label>;
   }
-  return <div className="wrap page">
-    <div className="catalog-head">
-      <div><div className="crumb"><Link to="/">Yūgen / Santuario</Link> / Catálogo // Selección 003</div>
-        <h1>CATÁLOGO DE EDICIONES // 幽玄</h1>
-        <p role="status">{visible.length} {visible.length === 1 ? "pieza mostrada" : "piezas mostradas"} · {q ? <button className="clear" onClick={() => update("q","")}>Búsqueda «{q}» <X/></button> : "Colecciones de culto y ediciones limitadas"}</p>
-      </div>
-      <div className="chips">{["",...types].map(slug =>
-        <button className="btn" key={slug} aria-pressed={slug ? active("categoria",slug) : !params.has("categoria")} onClick={() => update("categoria",slug)}>[ {slug ? title(slug) : "Todo"} ]</button>)}</div>
-    </div>
-    <div className="catalog-layout">
-      <button className="btn filters-toggle" aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal/>{expanded ? "Ver resultados" : "Filtros y orden"}</button>
-      <aside className={"panel filters" + (expanded ? " expanded" : "")}>
+  const filters = <aside className={"panel filters" + (expanded ? " expanded" : "")}>
         <fieldset><legend>Filtros / Categoría</legend>{types.map(t => filter("categoria",t,title(t),products.filter(p => p.category === t).length))}</fieldset>
         <fieldset><legend>Obra</legend>{workState.data?.map(w => filter("obra",w.slug,w.name))}</fieldset>
         <fieldset><legend>Colección</legend>{collections.map(c => filter("coleccion",c.slug,c.name))}</fieldset>
@@ -68,7 +57,22 @@ export default function Catalog() {
         <fieldset>{filter("stock","1","Solo en stock")}{filter("ultimas","1","Últimas unidades")}{products.some(p => p.availability === "pedido_exterior") && filter("pedido","1","Bajo pedido")}</fieldset>
         <Sort value={params.get("orden")} change={v => update("orden",v)}/>
         <button className="btn" onClick={() => set({})}>Restablecer filtros</button>
-      </aside>
+      </aside>;
+  return <div className="wrap page">
+    <div className="catalog-head">
+      <div><div className="crumb"><Link to="/">Yūgen / Santuario</Link> / Catálogo</div>
+        <h1>Catálogo</h1>
+        <p role="status">{visible.length} {visible.length === 1 ? "pieza mostrada" : "piezas mostradas"} · {q ? <button className="clear" onClick={() => update("q","")}>Búsqueda «{q}» <X/></button> : "Colecciones de culto y ediciones limitadas"}</p>
+      </div>
+      <div className="chips">{["",...types].map(slug =>
+        <button className="btn" key={slug} aria-pressed={slug ? active("categoria",slug) : !params.has("categoria")} onClick={() => update("categoria",slug)}>{slug ? title(slug) : "Todo"}</button>)}</div>
+    </div>
+    <div className="catalog-layout">
+      <button className="btn filters-toggle" aria-expanded={expanded} onClick={() => toggle(!expanded)}><SlidersHorizontal/>{expanded ? "Ver resultados" : "Filtros y orden"}</button>
+      {expanded ? <Modal title="Filtrar catálogo" className="filter-sheet" close={()=>toggle(false)}>
+        <h2>Filtros y orden</h2>{filters}
+        <button className="btn gold" onClick={()=>toggle(false)}>Ver resultados ({visible.length})</button>
+      </Modal> : filters}
       <LoadState>{visible.length ? <div className="products">{visible.map(p => <Card key={p._id} p={p}/>)}</div> :
         <div className="empty"><h2>No hay piezas con esta selección</h2><button className="btn" onClick={() => set({})}>Ver todo el catálogo</button></div>}</LoadState>
     </div>

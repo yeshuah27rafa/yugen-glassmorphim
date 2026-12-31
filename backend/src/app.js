@@ -17,7 +17,7 @@ function createApp(config) {
   const app = express();
   if (config.trustProxy > 0) app.set("trust proxy", config.trustProxy);
   app.disable("x-powered-by");
-  app.use(helmet());
+  app.use(helmet({ contentSecurityPolicy: { directives: { "img-src": ["'self'", "data:", "https:"] } } }));
   if (config.serveWeb) app.use((req, res, next) => {
     res.set("X-Robots-Tag", "noindex, nofollow");
     next();

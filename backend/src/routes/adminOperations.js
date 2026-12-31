@@ -342,22 +342,41 @@ function createAdminOperationsRouter(config) {
   const siteContentDefaults = { heroKicker: "YŪGEN SANTUARIO / 幽玄", heroTitle: "Un lugar para las piezas que permanecen.", heroDescription: "Arte, objetos y ediciones vinculadas a historias que dejan algo en nosotros.", heroImageUrl: "", featuredEyebrow: "OBRAS DESTACADAS // FEATURED WORKS", featuredTitle: "Piezas para detenerse.", manifestoHeading: "La conexión va antes que la categoría.", manifestoBody: "No seleccionamos nuestro catálogo únicamente por lo que una obra representa, sino también por lo que nos hace sentir y por cómo consigue expresarlo." };
   router.get("/content", asyncRoute(async (req, res) => res.json((await SiteContent.findOne({ key: "main" }).lean()) || siteContentDefaults)));
   router.put("/content", asyncRoute(async (req, res) => {
-    const data = parse(z.object({ heroKicker: z.string().max(120), heroTitle: z.string().trim().min(1).max(180), heroDescription: z.string().max(1000), heroImageUrl: z.string().max(2000).refine((value) => value === "" || value.startsWith("/assets/") || /^https:\/\//i.test(value)), featuredEyebrow: z.string().max(160), featuredTitle: z.string().trim().min(1).max(180), manifestoHeading: z.string().trim().min(1).max(180), manifestoBody: z.string().max(2000) }), req.body);
+    const image = z.string().trim().max(2000).refine(value => !value || value.startsWith("/assets/") || /^https:\/\//i.test(value));
+    const data = parse(z.object({
+      archiveVersion:z.literal(1).optional(), portraitUrl:image.optional(), manifestoImageUrl:image.optional(),
+      manifestoTitle:z.string().trim().min(1).max(180).optional(), manifestoIntro:z.string().max(1000).optional(),
+      leadProductId:z.union([idSchema,z.literal("")]).optional(),
+      heroKicker: z.string().max(120), heroTitle: z.string().trim().min(1).max(180), heroDescription: z.string().max(1000), heroImageUrl: image, featuredEyebrow: z.string().max(160), featuredTitle: z.string().trim().min(1).max(180), manifestoHeading: z.string().trim().min(1).max(180), manifestoBody: z.string().max(2000) }), req.body);
     const content = await SiteContent.findOneAndUpdate({ key: "main" }, { $set: data, $setOnInsert: { key: "main" } }, { upsert: true, new: true, runValidators: true });
     await AuditLog.create({ actor: adminId(req), action: "site_content_updated", entityType: "site_content", entityId: content._id });
     return res.json(content);
   }));
   router.get("/reports", asyncRoute(async (req, res) => {
     const range = Number(req.query.days) === 30 ? 30 : 7;
-    const since = new Date(Date.now() - range * 24 * 60 * 60 * 1000);
-    const [sales, ordersByStatus, bestSellers, stock, suppliers] = await Promise.all([
-      Order.aggregate([{ $match: { "payment.status": "verified", "payment.reviewedAt": { $gte: since } } }, { $group: { _id: "$currency", count: { $sum: 1 }, revenueCents: { $sum: "$totalCents" } } }]),
+    // El comercio opera en Panamá (UTC-5). Incluye hoy y los días naturales anteriores.
+    const now = new Date();
+    const today = new Date(now.getTime() - 5 * 3600000).toISOString().slice(0,10);
+    const since = new Date(Date.parse(today + "T00:00:00-05:00") - (range-1)*86400000);
+    const verified = { "payment.status": "verified", "payment.reviewedAt": { $gte: since, $lte: now } };
+    const [daily, ordersByStatus, bestSellers, stock, suppliers] = await Promise.all([
+      Order.aggregate([{ $match: verified }, { $group: {
+        _id: { currency: "$currency", date: { $dateToString: { date: "$payment.reviewedAt", timezone: "America/Panama", format: "%Y-%m-%d" } } },
+        count: { $sum: 1 }, revenueCents: { $sum: "$totalCents" }
+      } }, { $project: { _id: 0, currency: "$_id.currency", date: "$_id.date", count: 1, revenueCents: 1 } }, { $sort: { date: 1 } }]),
       Order.aggregate([{ $match: { createdAt: { $gte: since } } }, { $group: { _id: "$status", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
-      Order.aggregate([{ $match: { "payment.status": "verified", "payment.reviewedAt": { $gte: since } } }, { $unwind: "$items" }, { $group: { _id: "$items.product", name: { $first: "$items.nameSnapshot" }, units: { $sum: "$items.quantity" }, revenueCents: { $sum: "$items.lineTotalCents" } } }, { $sort: { units: -1 } }, { $limit: 10 }]),
+      Order.aggregate([{ $match: verified }, { $unwind: "$items" }, { $group: { _id: "$items.product", name: { $first: "$items.nameSnapshot" }, units: { $sum: "$items.quantity" }, revenueCents: { $sum: "$items.lineTotalCents" } } }, { $sort: { units: -1 } }, { $limit: 10 }]),
       Product.aggregate([{ $match: { status: { $ne: "archived" } } }, { $project: { name: 1, sku: 1, onHand: "$inventory.onHand", reserved: "$inventory.reserved", reorderPoint: "$inventory.reorderPoint", availableUnits: { $subtract: ["$inventory.onHand", "$inventory.reserved"] } } }, { $match: { $expr: { $lte: ["$availableUnits", "$reorderPoint"] } } }, { $sort: { availableUnits: 1 } }, { $limit: 20 }]),
       Supplier.countDocuments({ status: "active" })
     ]);
-    return res.json({ rangeDays: range, sales, ordersByStatus, bestSellers, stock, activeSuppliers: suppliers });
+    const totals = new Map();
+    for (const day of daily) {
+      const total = totals.get(day.currency) || { _id: day.currency, count: 0, revenueCents: 0 };
+      total.count += day.count;
+      total.revenueCents += day.revenueCents;
+      totals.set(day.currency, total);
+    }
+    return res.json({ rangeDays: range, today, daily, sales: [...totals.values()], ordersByStatus, bestSellers, stock, activeSuppliers: suppliers });
   }));
   return router;
 }

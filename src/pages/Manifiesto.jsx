@@ -10,10 +10,10 @@ const notes = [
 export default function Manifiesto() {
   const {content} = useShop();
   return <div className="essay">
-    <header><img src="/assets/archivo/lain.webp" alt="Lain entre monitores encendidos"/>
+    <header><img src={content.manifestoImageUrl || "/assets/archivo/lain.webp"} alt=""/>
       <div><span className="micro">04 / Manifiesto　 幽玄</span>
-        <h1>Lo que queda al apagar la pantalla.</h1>
-        <p>De Lain nos quedó el zumbido de los cables. De Mima, el rojo de un vestido. De Violet, las ganas de escribir una carta.</p>
+        <h1>{content.manifestoTitle}</h1>
+        <p>{content.manifestoIntro}</p>
       </div>
     </header>
     <section><h2>{content.manifestoHeading || "El archivo de Yūgen"}</h2>

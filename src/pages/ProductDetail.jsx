@@ -48,12 +48,12 @@ function Detail({ p }) {
       </div>
       <article className="panel specs">
         <div className="micro amber">{p.collection?.name || p.category} // {p.work?.title}</div>
-        <h1>{p.name}</h1><p>{p.sku?.startsWith("DEMO-") && !p.sku.startsWith("DEMO-ART-") ? p.format : p.description}</p>
+        <h1>{p.name}</h1><p>{p.description && p.description !== "Ficha y existencias de demostración. Datos de prueba de la renovación Yūgen." ? p.description : p.format}</p>
         <div className="cost"><b className="price">{money(p.price)}{p.price != null && " USD"}</b> · {stock(p)} unidades disponibles</div>
         <div className="physical"><p><b>Formato</b> · {p.format || p.presentation || p.category}</p>
           {p.sku && <p><b>Referencia</b> · {p.sku}</p>}
           {(p.specs || []).map((s,i) => <p key={i}><b>{s.label || s.name}</b> · {s.value}</p>)}
-          {p.contexto && !p.sku?.startsWith("DEMO-") && <p>{p.contexto}</p>}
+          {p.contexto && p.contexto !== "Contenido de demostración para revisar el catálogo y la ficha de producto." && <p>{p.contexto}</p>}
         </div>
         {p.category === "obra" && <fieldset><legend>Vista previa del marco · Se vende sin marco</legend>
           <div className="chips">{mounts.map((m,i) => <button className="btn" key={m} aria-pressed={frame === i} onClick={() => {setFrame(i);setView(i ? 2 : 0);}}>{m}</button>)}</div>

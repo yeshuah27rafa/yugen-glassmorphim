@@ -91,7 +91,7 @@ export default function AdminCatalogManager() {
         <div>
           <p className="micro">Estructura de la tienda</p>
           <h1 id="admin-categories-title">Categorías</h1>
-          <p className="status">Controla qué filtros aparecen en el catálogo y qué paneles se muestran en la portada.</p>
+          <p className="status">Controla los filtros del catálogo y los enlaces bajo Piezas seleccionadas.</p>
         </div>
         {editing === null ? <button className="button" type="button" onClick={() => edit(null)}>Nueva categoría</button> : null}
       </header>
@@ -106,20 +106,20 @@ export default function AdminCatalogManager() {
           <div className="admin-grid">
             <label className="field">Nombre visible<input value={draft.name} maxLength={60} onChange={(event) => update("name", event.target.value)} required /></label>
             <label className="field">Identificador / slug<input value={draft.slug} maxLength={40} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => update("slug", event.target.value.toLowerCase())} required /><span className="status">Se usa en enlaces y filtros. Evita cambiarlo cuando ya tenga piezas.</span></label>
-            <label className="field">Texto de la tarjeta<textarea rows="2" maxLength={180} value={draft.description} onChange={(event) => update("description", event.target.value)} /></label>
-            <label className="field">Carácter / microtexto<input value={draft.kanji} maxLength={12} onChange={(event) => update("kanji", event.target.value)} /><span className="status">Opcional; puede ser texto japonés, símbolo o dejarse vacío.</span></label>
+            <label className="field">Descripción interna<textarea rows="2" maxLength={180} value={draft.description} onChange={(event) => update("description", event.target.value)} /></label>
+            <label className="field">Carácter / microtexto interno<input value={draft.kanji} maxLength={12} onChange={(event) => update("kanji", event.target.value)} /><span className="status">Opcional; puede ser texto japonés, símbolo o dejarse vacío.</span></label>
             <label className="field">Semilla de ilustración<input value={draft.seed} maxLength={80} onChange={(event) => update("seed", event.target.value)} /><span className="status">Modifica la ilustración SVG generada cuando no se usa una imagen propia.</span></label>
             <label className="field">Imagen de categoría · reemplaza la ilustración<input type="text" value={draft.imageUrl} placeholder="https://… o /assets/…" onChange={(event) => update("imageUrl", event.target.value)} /><span className="status">Usa una URL pública o un archivo dentro de /assets/. Si dejas el campo vacío, se usa la ilustración generada a partir de la semilla.</span></label>
             <label className="field">Orden<input type="number" min="0" max="9999" step="1" required value={draft.sortOrder} onChange={(event) => update("sortOrder", event.target.value)} /><span className="status">Número entero de prioridad; los valores menores aparecen primero.</span></label>
             <label className="field field--check"><input type="checkbox" checked={draft.active} onChange={(event) => update("active", event.target.checked)} />Visible en el catálogo y filtros</label>
-            <label className="field field--check"><input type="checkbox" checked={draft.showOnHome} onChange={(event) => update("showOnHome", event.target.checked)} />Mostrar en «Formas de llevarse una obra»</label>
+            <label className="field field--check"><input type="checkbox" checked={draft.showOnHome} onChange={(event) => update("showOnHome", event.target.checked)} />Mostrar en los enlaces de portada</label>
           </div>
           </section>
           <section className="admin-form__section" aria-labelledby="category-preview-title">
-            <header className="admin-form__section-head"><div><p className="micro">02 · Apariencia</p><h3 id="category-preview-title">Vista previa</h3></div><p>Comprueba la imagen y el texto antes de guardar.</p></header>
-          <div className="admin-category-editor-preview">
+            <header className="admin-form__section-head"><div><p className="micro">02 · Apariencia</p><h3 id="category-preview-title">Vista previa</h3></div><p>La tienda usa el nombre en los filtros y enlaces. La ilustración se conserva como referencia interna.</p></header>
+          <div className="category-live"><span className="micro">Catálogo</span><b>{draft.active ? draft.name || "Categoría" : "Desactivada"}</b><span className="micro">Portada</span><b>{draft.active && draft.showOnHome ? (draft.name || "Categoría")+" ↗" : "Oculta"}</b></div><div className="admin-category-editor-preview">
             <div className="admin-category-editor-preview__art"><CategoryArtwork category={{ ...draft, slug: draft.slug || "otro", name: draft.name || "Categoría" }} /></div>
-            <div><p className="micro">Vista previa</p><h3>{draft.name || "Nombre de la categoría"}</h3><p>{draft.description || "El texto breve aparecerá en la portada."}</p>{draft.imageUrl ? <button className="link-button" type="button" onClick={() => update("imageUrl", "")}>Usar ilustración generada ↺</button> : <span className="status">Ilustración generada activa.</span>}</div>
+            <div><p className="micro">Vista previa</p><h3>{draft.name || "Nombre de la categoría"}</h3><p>{draft.description || "Descripción interna de la categoría."}</p>{draft.imageUrl ? <button className="link-button" type="button" onClick={() => update("imageUrl", "")}>Usar ilustración generada ↺</button> : <span className="status">Ilustración generada activa.</span>}</div>
           </div>
           </section>
           <div className="form-foot">

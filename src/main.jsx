@@ -10,6 +10,7 @@ import "./styles/layout.css";
 import "@fontsource-variable/archivo/index.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./styles/archivo.css";
+import "./styles/studio.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

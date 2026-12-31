@@ -1,3 +1,5 @@
+import { GroupPreview, ImageChoices } from "./VisualPreview.jsx";
+import { coverUrl } from "../../utils/editorial.js";
 // components/admin/AdminWorks.jsx
 // Mantiene el índice editorial de obras y su visibilidad/orden en la portada.
 import { useEffect, useState } from "react";
@@ -12,14 +14,15 @@ const EMPTY = { title: "", slug: "", year: "", synopsis: "", cover: "", sortOrde
 function WorkArtwork({ work, className = "" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [work.cover]);
-  if (work.cover && failed === false) return <img className={className} src={work.cover} alt="" loading="lazy" onError={() => setFailed(true)} />;
+  const url = coverUrl(work.slug,work.cover);
+  if (url && failed === false) return <img className={className} src={url} alt="" loading="lazy" onError={() => setFailed(true)} />;
   return <PieceArt category="otro" seed={work.title} className={className} />;
 }
 
 function toDraft(work) {
   return work ? {
     title: work.title || "", slug: work.slug || "", year: work.year || "", synopsis: work.synopsis || work.summary || "",
-    cover: work.cover || "", sortOrder: work.sortOrder || 0, catalogOrder: Number.isInteger(work.catalogOrder) ? work.catalogOrder : "", showOnHome: work.showOnHome !== false
+    cover: coverUrl(work.slug,work.cover), sortOrder: work.sortOrder || 0, catalogOrder: Number.isInteger(work.catalogOrder) ? work.catalogOrder : "", showOnHome: work.showOnHome !== false
   } : { ...EMPTY };
 }
 
@@ -94,6 +97,7 @@ export default function AdminWorks() {
       {editing !== null ? (
         <form className="admin-form" onSubmit={save}>
           <h2>{editing === "new" ? "Nueva obra" : `Editar: ${draft.title}`}</h2>
+          <GroupPreview draft={draft}/>
           <section className="admin-form__section" aria-labelledby="work-info-title">
             <header className="admin-form__section-head"><div><p className="micro">01 · Identidad</p><h3 id="work-info-title">Información de la obra</h3></div><p>Nombre, enlace y posición dentro del índice editorial.</p></header>
           <div className="admin-grid">
@@ -101,17 +105,14 @@ export default function AdminWorks() {
             <label className="field">Slug<input value={draft.slug} pattern="[a-z0-9]+(-[a-z0-9]+)*" onChange={(event) => update("slug", event.target.value.toLowerCase())} required /><span className="status">Se utiliza en el enlace de la obra.</span></label>
             <label className="field">Año<input type="number" min="1900" max="2200" value={draft.year} onChange={(event) => update("year", event.target.value)} /></label>
             <label className="field">Orden en Obras<input type="number" min="0" max="9999" value={draft.sortOrder} onChange={(event) => update("sortOrder", Number(event.target.value))} /><span className="status">Los números menores aparecen primero.</span></label>
-            <label className="field">Portada de la obra<input type="text" value={draft.cover} placeholder="https://… o /assets/…" onChange={(event) => update("cover", event.target.value)} /><span className="status">Esta imagen aparece en el índice y en la página propia de la obra. Puedes usar una URL pública o una ruta local de /assets/.</span></label>
+            <label className="field">Portada de la obra<input type="text" value={draft.cover} placeholder="Automática · /assets/… o https://…" onChange={(event) => update("cover", event.target.value)} /><span className="status">Esta imagen aparece en el índice y en la página propia de la obra.</span></label><ImageChoices value={draft.cover} onChange={cover=>update("cover",cover)}/>
             <label className="field field--check"><input type="checkbox" checked={draft.showOnHome} onChange={(event) => update("showOnHome", event.target.checked)} />Mostrar en el índice de la portada</label>
           </div>
           </section>
           <section className="admin-form__section" aria-labelledby="work-presentation-title">
             <header className="admin-form__section-head"><div><p className="micro">02 · Presentación</p><h3 id="work-presentation-title">Portada y descripción</h3></div><p>Estos datos aparecen en el índice de Home y en la página propia de la obra.</p></header>
           <label className="field">Sinopsis / descripción<textarea rows="4" maxLength={2000} value={draft.synopsis} onChange={(event) => update("synopsis", event.target.value)} /></label>
-          <div className="admin-work-preview">
-            <div className="admin-work-preview__image"><WorkArtwork work={{ cover: draft.cover, title: draft.title || "Obra" }} /></div>
-            <div><p className="micro">Vista previa</p><h3>{draft.title || "Nombre de la obra"}</h3><p>{draft.synopsis || "La descripción aparecerá en la página de la obra."}</p></div>
-          </div>
+
           </section>
           <div className="form-foot">
             <button className="button" type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar obra"}</button>

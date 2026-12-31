@@ -1,3 +1,4 @@
+import { PiecePreview, ImageChoices } from "./VisualPreview.jsx";
 // components/admin/ProductForm.jsx
 // Formulario de alta y edición: datos, precio opcional, disponibilidad, imágenes, características y ficha.
 import { useEffect, useState } from "react";
@@ -47,6 +48,8 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   const categoryChoices = categories.filter((category) => category.active !== false || (product && category.slug === product.category));
   const [draft, setDraft] = useState(() => toDraft(product));
   const [initialDraft, setInitialDraft] = useState(() => toDraft(product));
+  const [photo,choosePhoto] = useState(-1);
+  const [field,focusField] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const productKey = product ? product._id : "new";
@@ -74,23 +77,27 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   const mainImage = draft.images.find((image) => image.isMain && image.url) || draft.images.find((image) => image.url);
 
   function setField(key, value) {
+    focusField(key);
     setDraft((current) => Object.assign({}, current, { [key]: value }));
   }
 
   // Imágenes
   function updateImage(index, key, value) {
+    focusField("image");
     setDraft((current) => Object.assign({}, current, {
       images: current.images.map((image, position) => (position === index ? Object.assign({}, image, { [key]: value }) : image))
     }));
   }
 
   function setMainImage(index) {
+    choosePhoto(index);
     setDraft((current) => Object.assign({}, current, {
       images: current.images.map((image, position) => Object.assign({}, image, { isMain: position === index }))
     }));
   }
 
   function addImage() {
+    choosePhoto(draft.images.length);
     setDraft((current) => {
       if (current.images.length >= MAX_IMAGES) return current;
       const first = current.images.length === 0;
@@ -101,6 +108,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   }
 
   function removeImage(index) {
+    choosePhoto(-1);
     setDraft((current) => {
       const remaining = current.images.filter((_, position) => position !== index);
       const hasMain = remaining.some((image) => image.isMain);
@@ -137,7 +145,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
     setError("");
     try {
       const slug = draft.slug.trim() || draft.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const images = draft.images.filter(i => i.url.trim());
+      const images = draft.images.filter(i => i.url.trim()).map(i=>({...i,url:i.url.trim()}));
       if (images.length && !images.some(i => i.isMain)) images[0] = { ...images[0], isMain: true };
       const payload = { ...draft, slug, stock: Number(draft.stock), images };
       if (!isNew && draft.availability === initialDraft.availability) delete payload.availability;
@@ -157,7 +165,9 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
   }
 
   return (
-    <form className="admin-form" onSubmit={handleSubmit}>
+    <form className="admin-form visual-editor" data-unsaved={isDirty} onSubmit={handleSubmit}>
+      <PiecePreview draft={draft} works={works} reserved={product?.reserved} index={photo} choose={choosePhoto} mainImage={mainImage} field={field} dirty={isDirty}/>
+      <div className="piece-fields">
       <h2>{isNew ? "Nueva pieza" : `Editar: ${product.name}`}</h2>
       {isDirty ? <p className="status" role="status">Hay cambios sin guardar.</p> : null}
       {categoriesState && categoriesState.status === "error" ? (
@@ -169,7 +179,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
         <div className="admin-grid">
         <label className="field">
           Nombre
-          <input value={draft.name} onChange={(event) => setField("name", event.target.value)} required />
+          <input onFocus={()=>focusField("name")} value={draft.name} onChange={(event) => setField("name", event.target.value)} required />
         </label>
         <label className="field">
           Enlace (slug)
@@ -211,14 +221,14 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
           ) : null}
         </label>
         <label className="field">
-          Formato<input value={draft.format} maxLength={120} onChange={event => setField("format", event.target.value)} placeholder="Serigrafía · 120 × 180 mm"/>
+          Formato<input onFocus={()=>focusField("format")} value={draft.format} maxLength={120} onChange={event => setField("format", event.target.value)} placeholder="Serigrafía · 120 × 180 mm"/>
         </label>
         <label className="field">
           Precio (USD, vacío = consultar)
           <input
             type="number"
             min="0"
-            step="0.01"
+            step="0.01" onFocus={()=>focusField("price")}
             value={draft.price}
             onChange={(event) => setField("price", event.target.value)}
           />
@@ -229,7 +239,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
             type="number"
             min="0"
             step="1"
-            value={draft.stock}
+            value={draft.stock} onFocus={()=>focusField("stock")}
             onChange={(event) => setField("stock", event.target.value)}
           />
         </label>
@@ -255,7 +265,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
             checked={draft.featured}
             onChange={(event) => setField("featured", event.target.checked)}
           />
-          Destacada en el hero
+          Destacada en portada
         </label>
         <label className="field field--check">
           <input
@@ -265,7 +275,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
           />
           Recomendación editorial
         </label>
-        {draft.featured ? <label className="field">Orden en el Hero<input type="number" min="0" max="9999" step="1" value={draft.featuredOrder} onChange={(event) => setField("featuredOrder", Number(event.target.value))} /><span className="status">Un número menor aparece antes. Si coinciden, se usa la fecha de edición.</span></label> : null}
+        {draft.featured ? <label className="field">Orden de destacadas<input type="number" min="0" max="9999" step="1" value={draft.featuredOrder} onChange={(event) => setField("featuredOrder", Number(event.target.value))} /><span className="status">La primera pieza se elige en Contenido. Las piezas de la selección editorial tienen prioridad.</span></label> : null}
         {draft.recommended ? <label className="field">Orden en recomendaciones<input type="number" min="0" max="9999" step="1" value={draft.recommendedOrder} onChange={(event) => setField("recommendedOrder", Number(event.target.value))} /><span className="status">Un número menor aparece antes. Si coinciden, se usa la fecha de edición.</span></label> : null}
         </div>
       </section>
@@ -274,24 +284,25 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
         <header className="admin-form__section-head"><div><p className="micro">02 · Contenido</p><h3 id="product-editorial-title">Descripción y contexto</h3></div><p>Explica lo necesario y, cuando haya una conexión concreta que aportar, compártela sin inventar significados.</p></header>
       <label className="field">
         Descripción
-        <textarea rows="3" value={draft.description} onChange={(event) => setField("description", event.target.value)} />
+        <textarea rows="3" value={draft.description} onFocus={()=>focusField("description")} onChange={(event) => setField("description", event.target.value)} />
       </label>
 
       <label className="field">
         Ficha contextual (opcional, máximo 1200 caracteres)
-        <textarea rows="4" maxLength="1200" value={draft.contexto} onChange={(event) => setField("contexto", event.target.value)} />
+        <textarea rows="4" maxLength="1200" value={draft.contexto} onFocus={()=>focusField("contexto")} onChange={(event) => setField("contexto", event.target.value)} />
       </label>
 
       </section>
 
       <section className="admin-form__section" aria-labelledby="product-images-title">
         <header className="admin-form__section-head"><div><p className="micro">03 · Apariencia</p><h3 id="product-images-title">Imágenes del producto</h3></div><p>La imagen principal se usa en tarjetas, portada, detalle y carrito.</p></header>
-        {mainImage ? <div className="admin-form__image-preview"><img src={mainImage.url} alt={mainImage.alt || `Vista previa de ${draft.name || "la pieza"}`} /><p><strong>Vista previa principal</strong>{mainImage.alt || "Sin texto alternativo"}</p></div> : <p className="status">Añade una imagen para ver la vista previa.</p>}
       <fieldset className="admin-fieldset">
         <legend>Galería (máximo {MAX_IMAGES} imágenes)</legend>
         <p className="status">Usa una URL pública o una ruta local dentro de /assets/. Los recursos de muestra del proyecto también se pueden conservar al editar la pieza.</p>
         {draft.images.map((image, index) => (
-          <div className="admin-row" key={index}>
+          <div className="admin-row gallery-row" key={index} onFocus={()=>{choosePhoto(index);focusField("image");}} data-selected={photo===index}>
+            <b>Foto {index+1}</b>
+            {image.url && <img alt={image.alt || "Foto "+(index+1)} src={image.url}/>}
             <input
               type="text"
               placeholder="https://… o /assets/…"
@@ -309,7 +320,8 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
               <input type="radio" name="main-image" checked={image.isMain} onChange={() => setMainImage(index)} />
               Principal
             </label>
-            <button type="button" className="link-button link-button--danger" onClick={() => removeImage(index)}>Quitar</button>
+            <button type="button" className="link-button link-button--danger" onClick={() => removeImage(index)}>Quitar foto</button>
+            <ImageChoices value={image.url} onChange={url=>{choosePhoto(index);updateImage(index,"url",url);}}/>
           </div>
         ))}
         {draft.images.length < MAX_IMAGES ? (
@@ -345,6 +357,7 @@ export default function ProductForm({ product, worksState, categoriesState, onSa
       </fieldset>
       </section>
 
+      </div>
       <div className="form-foot">
         <button className="button" type="submit" disabled={sending || worksReady === false || categoriesReady === false || categoryChoices.length === 0}>
           {sending ? "Guardando…" : "Guardar cambios"}

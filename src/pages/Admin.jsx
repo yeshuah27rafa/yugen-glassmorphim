@@ -37,10 +37,13 @@ export default function Admin() {
 
   // Limpia filtros anteriores y aplica los del indicador que abrió el módulo.
   function goToSection(key, filters = {}) {
+    if (key !== section && document.querySelector(".admin-page [data-unsaved=true]") &&
+        !window.confirm("Hay cambios sin guardar. ¿Salir y descartarlos?")) return;
     setSection(key);
+    window.scrollTo(0,0);
     const next = new URLSearchParams(searchParams);
     next.set("section", key);
-    ["edit", "id", "status", "filter", "availability", "stock"].forEach((name) => next.delete(name));
+    ["edit", "id", "status", "filter", "availability", "stock", "days"].forEach((name) => next.delete(name));
     Object.entries(filters).forEach(([name, value]) => { if (value !== "") next.set(name, value); });
     setSearchParams(next, { replace: true });
   }

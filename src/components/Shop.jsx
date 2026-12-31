@@ -1,3 +1,4 @@
+import { editorialContent } from "../utils/editorial.js";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Check, Eye, Heart, Minus, Plus, ShoppingCart, X } from "lucide-react";
@@ -16,7 +17,7 @@ export const kind = p => p.format?.split(" · ")[0] || p.category;
 export const dimensions = p => p.format?.split(" · ")[1] || p.presentation || "";
 export const groups = values => [...new Set(values.filter(Boolean))];
 
-export function ShopProvider({ children }) {
+export function ShopProvider({ children, previewContent }) {
   const catalog = useApi("/products");
   const { data: content } = useApi("/content/home");
   const collectionState = useApi("/collections");
@@ -55,7 +56,7 @@ export function ShopProvider({ children }) {
     const added = eligible.filter(p => addToCart(p._id, 1, stock(p)).ok).length;
     notify({ text: added + " de " + eligible.length + " piezas nuevas añadidas." + (added < eligible.length ? " La bolsa está llena." : ""), cart: true });
   }
-  return <ShopContext.Provider value={{ products, lines, count, total, add, addSelection, notify, show, catalog, content: content || {}, categories: categories || [], collectionState, workState, collections }}>
+  return <ShopContext.Provider value={{ products, lines, count, total, add, addSelection, notify, show, catalog, content: previewContent || editorialContent(content || {}), categories: categories || [], collectionState, workState, collections }}>
     {children}
     {quick && <QuickView p={quick} close={() => show(null)} />}
     {notice && <aside className="toast panel" role="status">

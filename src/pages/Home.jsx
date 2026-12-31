@@ -18,7 +18,7 @@ function Opening({selection, works}) {
   const [index, choose] = useState(0);
   const p = selection[index] || selection[0];
   const path = slug => works.some(w=>w.slug===slug) ? "/obras/"+slug : "/obras";
-  const custom = content.heroTitle && content.heroTitle !== "YŪGEN SANTUARIO / 幽玄";
+  const custom = content.heroTitle.length > 22;
   return <section className="opening" aria-label="Portada">
     <Link className="still terminal" to={path("lain")}>
       <picture>{!content.heroImageUrl && <source media="(min-width:701px) and (max-aspect-ratio: 1/1)" srcSet={file("lain")}/>}
@@ -26,14 +26,14 @@ function Opening({selection, works}) {
       <span>01 / Serial Experiments Lain <ArrowUpRight/></span>
     </Link>
     <Link className="still portrait" to={path("perfect-blue")}>
-      <img src={file("mima")} alt="Perfect Blue · Mima"/>
+      <img src={content.portraitUrl || file("mima")} alt="Perfect Blue · Mima"/>
       <span>02 / Perfect Blue <ArrowUpRight/></span>
     </Link>
     <div className={"opening-copy"+(custom?" custom-copy":"")}>
-      <div className="issue"><span className="signal"/> {content.heroKicker && content.heroKicker !== "EDICIÓN II · SANTUARIO DE ARTE Y COLECCIONISMO" ? content.heroKicker : "Selección  /  01"}</div>
-      <h1 className={custom?"custom-title":""}>{custom ? content.heroTitle : <>Objetos<br/>de culto.</>}</h1>
+      <div className="issue"><span className="signal"/> {content.heroKicker}</div>
+      <h1 className={custom?"custom-title":""}>{content.heroTitle==="Objetos de culto." ? <>Objetos<br/>de culto.</> : content.heroTitle}</h1>
       <div className="opening-note">
-        <p>{content.heroDescription && content.heroDescription !== "Edición de coleccionista — Piezas de culto, arte y santuario." ? content.heroDescription : "Anime, manga y cultura material desde Panamá."}</p>
+        <p>{content.heroDescription}</p>
         <Link to="/catalogo">Ver catálogo <ArrowUpRight/></Link>
       </div>
     </div>
@@ -61,10 +61,10 @@ function Shelf({items}) {
     el.scrollTo({left,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
   }
   return <section id="seleccion" className="archive-block">
-    <div className="block-title"><h2><sup>01</sup>{content.featuredTitle && content.featuredTitle!=="Piezas para detenerse." ? content.featuredTitle : "Piezas seleccionadas"}</h2>
+    <div className="block-title"><h2><sup>01</sup>{content.featuredTitle}</h2>
       <Link to="/catalogo">Ver catálogo <ArrowUpRight/></Link>
       {items.length>1 && <Controls move={move} label="Ficha"/>}</div>
-    {content.featuredEyebrow && !content.featuredEyebrow.startsWith("OBRAS DESTACADAS") && <p>{content.featuredEyebrow}</p>}
+    {content.featuredEyebrow && <p>{content.featuredEyebrow}</p>}
     <LoadState><div className="object-rail" ref={rail}>{items.map((p,i)=>
       <article key={p._id} className={"entry "+(i%3===0?"paper":"ink")}>
         <ProductLink p={p} className="entry-image"><Art p={p}/></ProductLink>
@@ -79,16 +79,19 @@ function Shelf({items}) {
 }
 
 export default function Home() {
-  const {products,workState,categories,collections} = useShop();
+  const {products,workState,categories,collections,content} = useShop();
   const home = useRef(null);
   const works = (workState.data || []).filter(w=>w.showOnHome!==false);
   const featured = products.filter(p=>p.featured);
   const items = featured.length ? featured : products;
   const picked = bySlug.map(slug=>items.find(p=>p.slug===slug)).filter(Boolean);
-  const selection = [...picked,...items.filter(p=>!picked.includes(p))];
+  const lead = items.find(p=>p._id===content.leadProductId);
+  const ordered = [...picked,...items.filter(p=>!picked.includes(p))];
+  const selection = lead ? [lead,...ordered.filter(p=>p!==lead)] : ordered;
   const shelf = selection.length > 1 ? [selection[1],selection[0],...selection.slice(2)] : selection;
   useEffect(()=>{
     const node = home.current;
+    if (node.ownerDocument !== document) return;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     function scroll() {
       const y = reduce.matches ? 0 : Math.min(Math.max(0,window.scrollY),innerHeight*1.5);

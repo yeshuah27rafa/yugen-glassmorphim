@@ -1,3 +1,4 @@
+import { coverUrl } from "../utils/editorial.js";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Card, LoadState, groups, stock, useShop } from "../components/Shop.jsx";
 import { Sort, sorted } from "./Catalog.jsx";
@@ -10,10 +11,8 @@ function useGroups(seriesMode) {
   }));
 }
 function Cover({ item }) {
-  const url = item.coverImage?.url || item.cover;
-  if (url && !url.startsWith("/assets/yugen-samples/works/")) return <img src={url} alt=""/>;
-  const cover = {lain:"lain","perfect-blue":"mima",evangelion:"eva","violet-evergarden":"cartas","archivo-nocturno":"red","memoria-y-vinculos":"cartas","identidades-en-conflicto":"mima"}[item.slug];
-  if (cover) return <img src={"/assets/archivo/"+cover+".webp"} alt=""/>;
+  const url = coverUrl(item.slug,item.coverImage?.url || item.cover);
+  if (url) return <img src={url} alt=""/>;
   if (item.series && item.pieces[0]?.mainImage && !["lain","violet-evergarden"].includes(item.slug)) return <img src={item.pieces[0].mainImage?.url} alt=""/>;
   return <div className={"atlas art-" + (item.slug === "lain" ? 1 : item.slug === "violet-evergarden" ? 2 : item.art)}/>;
 }
@@ -49,7 +48,7 @@ export default function Colecciones({ seriesMode = false }) {
     <LoadState>{!slug ? <><h1>{label}</h1><p>{seriesMode ? "Explora las piezas de cada película o serie." : "Una misma idea conecta obras distintas."}</p><CollectionTiles seriesMode={seriesMode}/>{!items.length && <p>Aún no hay publicaciones.</p>}</> : !item ?
       <div className="empty">Esta página no está disponible.<Link className="btn" to={base}>Ver {label}</Link></div> :
       <>
-        <div className="collection-cover panel"><Cover item={item}/><div><span className="micro">Yūgen // {item.series ? "Serie" : "Colección"}</span><h1>{item.name}</h1><p>{item.synopsis || item.summary || item.description || item.pieces.length + " ediciones en el archivo"}</p></div></div>
+        <div className="collection-cover panel"><Cover item={item}/><div><span className="micro">Yūgen // {item.series ? "Serie" : "Colección"}</span><h1>{item.name}</h1><p>{item.synopsis || item.summary || item.description || item.pieces.length + " ediciones en el archivo"}</p>{item.summary && item.description && item.summary!==item.description && <p>{item.description}</p>}</div></div>
         {!seriesMode && <div className="chips">{workState.data?.filter(w=>item.works?.includes(w._id)).map(w=><Link key={w._id} className="btn" to={"/obras/"+w.slug}>{w.name} →</Link>)}</div>}
         <div className="toolbar"><b>{pieces.length} ediciones</b>
           {!item.series && <label><input type="checkbox" checked={grouped} onChange={() => change("series",grouped ? "" : "1")}/>Agrupar por serie</label>}

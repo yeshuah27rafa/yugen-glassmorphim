@@ -49,6 +49,7 @@ export default function AdminPanel({ email, onLogout, logoutError, initialProduc
   }
 
   function handleSaved() {
+    window.dispatchEvent(new Event("yugen:catalog-updated"));
     setFormDirty(false);
     setEditing(null);
     setNotice({ kind: "success", text: "Cambios guardados." });
